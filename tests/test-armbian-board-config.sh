@@ -15,22 +15,22 @@ KERNEL_TARGET="current,edge,vendor"
 BOOT_FDT_FILE="rockchip/rk3588-orangepi-5-plus.dtb"
 EOF
 
-"$validator" "$valid_config"
+bash "$validator" "$valid_config"
 
 invalid_config="$tmp_dir/invalid.conf"
 sed 's/rockchip-rk3588/other-family/' "$valid_config" >"$invalid_config"
-if "$validator" "$invalid_config" >/dev/null 2>&1; then
+if bash "$validator" "$invalid_config" >/dev/null 2>&1; then
   printf 'ERROR: validator accepted an incorrect board family.\n' >&2
   exit 1
 fi
 
 sed 's/current,edge,vendor/current,edge/' "$valid_config" >"$invalid_config"
-if "$validator" "$invalid_config" >/dev/null 2>&1; then
+if bash "$validator" "$invalid_config" >/dev/null 2>&1; then
   printf 'ERROR: validator accepted a board config without the vendor kernel target.\n' >&2
   exit 1
 fi
 
-if "$validator" "$tmp_dir/missing.conf" >/dev/null 2>&1; then
+if bash "$validator" "$tmp_dir/missing.conf" >/dev/null 2>&1; then
   printf 'ERROR: validator accepted a missing board config.\n' >&2
   exit 1
 fi
