@@ -1,4 +1,4 @@
-name: Pinned AMDGPU kernel configuration
+name: Pinned AMDGPU kernel build
 
 on:
   push:
@@ -11,9 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  kernel-config:
-    name: Resolve AMDGPU/KFD options against pinned RK35xx source
+  kernel-build:
+    name: Cross-build pinned RK35xx kernel and AMDGPU/KFD modules
     runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - name: Check out project
         uses: actions/checkout@v7
@@ -43,12 +44,14 @@ jobs:
           path: linux-rockchip
           persist-credentials: false
 
-      - name: Install Kconfig host tools
+      - name: Install ARM64 kernel build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes bison flex
+          sudo apt-get install --yes \
+            bc bison build-essential dwarves flex \
+            gcc-aarch64-linux-gnu libelf-dev libssl-dev
 
-      - name: Resolve the board vendor config with AMDGPU/KFD enabled
+      - name: Resolve and validate the pinned vendor configuration
         working-directory: linux-rockchip
         run: |
           set -euo pipefail
@@ -60,5 +63,12 @@ jobs:
             --enable PCIEAER
           make ARCH=arm64 olddefconfig
           bash "$GITHUB_WORKSPACE/scripts/validate-amdgpu-kernel-config.sh" .config
-          echo "Resolved kernel options:"
-          grep -E '^CONFIG_(DRM_AMDGPU|HSA_AMD|DRM_AMDGPU_USERPTR|PCI_MSI|PCI_MSI_IRQ_DOMAIN|PCIEAER|FW_LOADER_COMPRESS|FW_LOADER_COMPRESS_ZSTD)=' .config
+
+      - name: Cross-build kernel image and modules
+        working-directory: linux-rockchip
+        run: |
+          set -euo pipefail
+          make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j2 Image modules
+          test -s arch/arm64/boot/Image
+          test -s drivers/gpu/drm/amd/amdgpu/amdgpu.ko
+          file arch/arm64/boot/Image drivers/gpu/drm/amd/amdgpu/amdgpu.ko
