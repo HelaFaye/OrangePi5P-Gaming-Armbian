@@ -59,10 +59,12 @@ Vulkan, OpenGL, PRIME render offload, and KFD/ROCm are distinct stacks. Validate
 
 ## 6. Armbian build strategy
 
-Use the current Armbian framework's actual Orange Pi 5 Plus board configuration and supported hooks. The handoff's proposed `BOARD=orangepi5-plus`, vendor kernel, Noble release, KDE desktop, and kernel config fragment must be checked against the selected framework commit before being encoded.
+Use the current Armbian framework's actual Orange Pi 5 Plus board configuration and supported hooks. The upstream board definition currently identifies the board as `Orange Pi 5+`, uses `BOARDFAMILY=rockchip-rk3588`, selects `rockchip/rk3588-orangepi-5-plus.dtb`, and advertises `KERNEL_TARGET=current,edge,vendor`. The vendor branch is therefore a valid current selection; CI fetches the board definition at an exact upstream commit SHA and validates these fields.
+
+The current published Armbian board catalog lists Debian 13 (Trixie) minimal and Ubuntu 26.04 (Resolute) KDE Plasma images with the vendor kernel. The earlier Noble assumption is stale for the currently published desktop target. Use the documented Trixie minimal command for the first source-build smoke test, then pin and validate the Resolute KDE build configuration for the intended desktop image.
 
 Prefer:
-- Pinned Armbian framework and external source revisions.
+- Pinned Armbian framework and external source revisions. The metadata CI records the currently tested Armbian main SHA, but production builds must pin a selected commit rather than follow main.
 - Userpatches/config fragments over editing generated build trees.
 - Idempotent image customization.
 - Explicit package availability checks.
