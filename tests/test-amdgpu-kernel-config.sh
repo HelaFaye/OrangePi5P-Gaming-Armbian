@@ -13,8 +13,6 @@ source "$USERPATCHES_PATH/config/sources/families/rk35xx.conf"
 reset_kernel_options() {
   opts_y=()
   opts_m=()
-  opts_n=()
-  declare -gA opts_val=()
   kernel_config_modifying_hashes=()
 }
 
@@ -28,14 +26,12 @@ custom_kernel_config__orangepi5_mi50_amdgpu_kfd
 
 # The hook must not affect another board or another kernel branch.
 reset_kernel_options
-BOARD=some-other-board
-BRANCH=vendor
+export BOARD=some-other-board BRANCH=vendor
 custom_kernel_config__orangepi5_mi50_amdgpu_kfd
 [[ ${#opts_y[@]} -eq 0 && ${#opts_m[@]} -eq 0 && ${#kernel_config_modifying_hashes[@]} -eq 0 ]]
 
 reset_kernel_options
-BOARD=orangepi5-plus
-BRANCH=current
+export BOARD=orangepi5-plus BRANCH=current
 custom_kernel_config__orangepi5_mi50_amdgpu_kfd
 [[ ${#opts_y[@]} -eq 0 && ${#opts_m[@]} -eq 0 && ${#kernel_config_modifying_hashes[@]} -eq 0 ]]
 
