@@ -7,7 +7,7 @@ tmp_dir="$(mktemp -d)"
 trap 'rm -rf -- "$tmp_dir"' EXIT
 
 report_dir="$tmp_dir/report"
-"$collector" "$report_dir" >"$tmp_dir/collector.stdout"
+bash "$collector" "$report_dir" >"$tmp_dir/collector.stdout"
 
 expected_files=(
   00-summary.txt
