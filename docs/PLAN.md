@@ -17,6 +17,8 @@
 - [x] Verify current upstream Armbian Orange Pi 5 Plus board metadata and confirm the vendor kernel target is advertised; CI rechecks the moving upstream branch at a recorded SHA.
 - [x] Select and pin the Armbian framework, vendor kernel source, U-Boot source, and initial desktop/release combination.
 - [x] Add a board/vendor-scoped Armbian custom kernel-config hook requesting AMDGPU as a module, HSA/KFD, PCI MSI, and PCIe AER; add final-.config validation and fixture tests.
+- [x] Select Ubuntu's `linux-firmware-amd-graphics` package for the Orange Pi 5 Plus vendor image; verify its Resolute file list includes the pinned driver's Vega 20 firmware names.
+- [ ] Build the image and verify the firmware files are present and load successfully on the actual target.
 - [ ] Run the pinned kernel's actual `olddefconfig`, verify the resolved AMDGPU/KFD/PCIe/SMMU options, and compile the resulting kernel/module.
 - [ ] Test driver binding, firmware loading, render-node creation, reset/recovery, and sustained stability on the physical target.
 

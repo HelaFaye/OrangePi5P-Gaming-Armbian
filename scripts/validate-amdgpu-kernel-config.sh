@@ -64,6 +64,8 @@ require_y HSA_AMD
 require_y DRM_AMDGPU_USERPTR
 require_y MMU
 require_y MMU_NOTIFIER
+require_y FW_LOADER_COMPRESS
+require_y FW_LOADER_COMPRESS_ZSTD
 
 # Host PCIe, MSI delivery, error reporting, and the RK3588 DesignWare host.
 require_y PCI

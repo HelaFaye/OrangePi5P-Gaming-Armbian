@@ -85,3 +85,12 @@ These references are leads for further validation, not proof that the target com
 - Added CI coverage for the new hook and validator tests on x86-64 and native ARM64 runners.
 - The current AMD ROCm 7.14.1 GPU compatibility matrix does not list MI50/gfx906; the older ROCm 6.3.0 documentation lists MI50 as deprecated. Any older MI50 ROCm route must be documented as community/unsupported, not AMD-supported.
 - Not yet done: run the actual pinned kernel `olddefconfig`, inspect its resolved .config, compile the kernel/module, package matching firmware, boot the image, verify MI50 binding/KFD, or execute a real GPU workload. No hardware or image qualification is claimed.
+
+
+## 2026-12-16 — Vega 20 firmware package selection
+
+- Inspected the pinned kernel's AMDGPU firmware declarations for GFX9, SDMA, PSP, SMC, VCE, and UVD.
+- Confirmed Ubuntu Resolute publishes `linux-firmware-amd-graphics` as an architecture-independent package. The Resolute-updates file list includes the Vega 20 firmware filenames declared by the pinned driver, including the GFX, SDMA, PSP, SMC, and media blobs, compressed as `.bin.zst`.
+- Added that package to `PACKAGE_LIST_FAMILY` only for `orangepi5-plus/vendor`; no firmware binaries are copied into this repository.
+- Extended the final kernel-config validator to require `CONFIG_FW_LOADER_COMPRESS=y` and `CONFIG_FW_LOADER_COMPRESS_ZSTD=y`, both already present in the pinned vendor config. Added tests for firmware package scoping and the compression prerequisites.
+- This is package-source and configuration evidence only. A real image build must still verify the installed files and kernel firmware-load results; no physical MI50 driver test has been performed.

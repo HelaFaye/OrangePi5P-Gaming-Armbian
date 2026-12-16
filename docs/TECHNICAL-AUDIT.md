@@ -30,7 +30,7 @@ The pinned baseline kernel config and source have now been inspected. Armbian's 
 
 PR #1 now adds a board- and vendor-branch-scoped Armbian `custom_kernel_config` hook requesting AMDGPU as a module, HSA/KFD, PCI MSI, and PCIe AER. The MSI request matters because the pinned Rockchip host-controller Kconfig depends on `PCI_MSI_IRQ_DOMAIN`. A separate validator checks the post-`olddefconfig` configuration, including AMDGPU, HSA, userptr, PCIe host-controller, AER, and ARM SMMU options. CI tests the hook and validator using fixtures; it has not run the actual kernel's Kconfig resolution or built the kernel.
 
-A successful module build is only a compile result; it does not prove the driver will bind or execute correctly on this AArch64 platform. Matching `vega20` firmware files must be packaged and loaded before runtime tests. HSA SVM/DEVICE_PRIVATE is not enabled by this first-stage hook. Do not add global PCI resource-reallocation or SMMU bypass settings without target logs establishing the need.
+A successful module build is only a compile result; it does not prove the driver will bind or execute correctly on this AArch64 platform. The board-scoped family config now selects Ubuntu's `linux-firmware-amd-graphics` package. Ubuntu Resolute-updates publishes the Vega 20 firmware names referenced by the pinned driver as compressed `.bin.zst` files, and the pinned vendor config enables the Zstandard firmware loader. This does not prove the files are present in a built image or that the driver loads them successfully; that must be checked after the image build. HSA SVM/DEVICE_PRIVATE is not enabled by this first-stage hook. Do not add global PCI resource-reallocation or SMMU bypass settings without target logs establishing the need.
 
 Separate validation stages:
 1. PCIe endpoint enumerates.
@@ -110,9 +110,9 @@ At pinned Linux RK35xx commit `ca8deded5f725d8079cbb1520d50a8765c49f7ab`:
 - `drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c` includes AMD vendor/device IDs mapped to `CHIP_VEGA20`, the GFX9 family used by gfx906.
 - `drivers/gpu/drm/amd/amdkfd/Kconfig` defines `HSA_AMD` with `ARM64` among the accepted architectures. It selects AMDGPU userptr support, HMM mirror, and MMU notifier support.
 - The Rockchip PCIe host Kconfig depends on `PCI_MSI_IRQ_DOMAIN`; the new config hook requests PCI MSI and AER along with AMDGPU/KFD.
-- The Armbian `custom_kernel_config` hook is deliberately scoped to `BOARD=orangepi5-plus` and `BRANCH=vendor`. AMDGPU is requested as a module; HSA/KFD is enabled through the AMDGPU build.
+- The Armbian `custom_kernel_config` hook is deliberately scoped to `BOARD=orangepi5-plus` and `BRANCH=vendor`. AMDGPU is requested as a module; HSA/KFD is enabled through the AMDGPU build. The family package list selects `linux-firmware-amd-graphics` only for this same board/branch.
 
-The new validator must be run against the final `.config` after Armbian's `olddefconfig`, because the source config plus hook request is not proof that every requested Kconfig symbol survives dependency resolution. The CI fixtures test only the hook's scoping and validator behavior. No kernel build, firmware package, image, driver binding, render node, Vulkan, KFD discovery, or compute test has been completed.
+The new validator must be run against the final `.config` after Armbian's `olddefconfig`, because the source config plus hook request is not proof that every requested Kconfig symbol survives dependency resolution. The validator includes Zstandard firmware-loader prerequisites because Ubuntu supplies these Vega 20 firmware blobs compressed. The CI fixtures test only the hook's scoping and validator behavior. The Ubuntu firmware package is selected but has not been verified inside a built image or loaded by the kernel. No kernel build, image, driver binding, render node, Vulkan, KFD discovery, or compute test has been completed.
 
 ### ROCm support boundary
 
@@ -124,3 +124,7 @@ References:
 - [Pinned Rockchip PCIe controller Kconfig](https://github.com/armbian/linux-rockchip/blob/ca8deded5f725d8079cbb1520d50a8765c49f7ab/drivers/pci/controller/Kconfig)
 - [AMD ROCm 6.3.0 system requirements](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-6.3.0/reference/system-requirements.html)
 - [AMD ROCm 7.14.1 compatibility matrix](https://rocm.docs.amd.com/en/docs-7.14.1/compatibility/compatibility-matrix.html)
+
+
+- [Ubuntu Resolute AMDGPU firmware package](https://packages.ubuntu.com/resolute/linux-firmware-amd-graphics)
+- [Ubuntu Resolute-updates Vega 20 firmware file list](https://packages.ubuntu.com/resolute-updates/all/linux-firmware-amd-graphics/filelist)

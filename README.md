@@ -2,7 +2,7 @@
 
 This repository is intended to hold a reproducible Armbian image recipe for an Orange Pi 5 Plus (RK3588, 16 GB) paired with an AMD Instinct MI50 32 GB accelerator through an M.2-to-OCuLink PCIe connection.
 
-**Current status: pinned build foundation with a source-checked AMDGPU/KFD configuration hook; no kernel/image build or hardware qualification yet.** The repository contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, a pinned stock desktop profile, a guarded build entrypoint, a board-scoped AMDGPU/KFD kernel-config hook, config validators, tests, and GitHub Actions checks. The hook has not yet been applied through `olddefconfig` or compiled, and MI50 firmware/userspace integration remains outstanding.
+**Current status: pinned build foundation with a source-checked AMDGPU/KFD configuration hook; no kernel/image build or hardware qualification yet.** The repository contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, a pinned stock desktop profile, a guarded build entrypoint, a board-scoped AMDGPU/KFD kernel-config hook, config validators, tests, and GitHub Actions checks. The hook has not yet been applied through `olddefconfig` or compiled. The profile selects Ubuntu's `linux-firmware-amd-graphics` package for the board, but firmware installation/loading and ROCm/HIP userspace remain unverified.
 
 ## Target architecture
 

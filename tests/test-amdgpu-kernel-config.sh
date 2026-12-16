@@ -8,7 +8,9 @@ trap 'rm -rf -- "$tmp_dir"' EXIT
 export USERPATCHES_PATH="$root/userpatches"
 source "$USERPATCHES_PATH/config/armbian-build.lock"
 source "$USERPATCHES_PATH/config-orange-pi-gaming.conf"
+PACKAGE_LIST_FAMILY=ethtool
 source "$USERPATCHES_PATH/config/sources/families/rk35xx.conf"
+[[ "$PACKAGE_LIST_FAMILY" == "ethtool linux-firmware-amd-graphics" ]]
 
 reset_kernel_options() {
   opts_y=()
@@ -24,7 +26,21 @@ custom_kernel_config__orangepi5_mi50_amdgpu_kfd
 [[ " ${opts_y[*]} " == *" PCIEAER "* ]]
 [[ " ${kernel_config_modifying_hashes[*]} " == *" orangepi5-mi50-amdgpu-kfd=v1 "* ]]
 
-# The hook must not affect another board or another kernel branch.
+# The package dependency must not affect another board or another kernel branch.
+(
+  export BOARD=some-other-board BRANCH=vendor
+  PACKAGE_LIST_FAMILY=ethtool
+  source "$USERPATCHES_PATH/config/sources/families/rk35xx.conf"
+  [[ "$PACKAGE_LIST_FAMILY" == "ethtool" ]]
+)
+(
+  export BOARD=orangepi5-plus BRANCH=current
+  PACKAGE_LIST_FAMILY=ethtool
+  source "$USERPATCHES_PATH/config/sources/families/rk35xx.conf"
+  [[ "$PACKAGE_LIST_FAMILY" == "ethtool" ]]
+)
+
+# The kernel option hook must not affect another board or another branch.
 reset_kernel_options
 export BOARD=some-other-board BRANCH=vendor
 custom_kernel_config__orangepi5_mi50_amdgpu_kfd
@@ -44,6 +60,8 @@ CONFIG_HSA_AMD=y
 CONFIG_DRM_AMDGPU_USERPTR=y
 CONFIG_MMU=y
 CONFIG_MMU_NOTIFIER=y
+CONFIG_FW_LOADER_COMPRESS=y
+CONFIG_FW_LOADER_COMPRESS_ZSTD=y
 CONFIG_PCI=y
 CONFIG_PCI_MSI=y
 CONFIG_PCI_MSI_IRQ_DOMAIN=y

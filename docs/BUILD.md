@@ -61,8 +61,9 @@ The vendor-family userpatches file contains a board- and branch-scoped `custom_k
 | `CONFIG_HSA_AMD` | `y` | Enable the HSA/KFD code path in the AMDGPU build. |
 | `CONFIG_PCI_MSI` | `y` | Enable the PCI MSI interrupt domain required by the RK3588 Rockchip PCIe host Kconfig. |
 | `CONFIG_PCIEAER` | `y` | Enable PCIe Advanced Error Reporting for diagnostics. |
+| Firmware package | `linux-firmware-amd-graphics` | Install Ubuntu's split AMDGPU firmware package through `PACKAGE_LIST_FAMILY`, only for this board/branch. |
 
-KFD's Kconfig selects AMDGPU user-pointer support, HMM mirror, and MMU notifier support when its dependencies resolve. The existing vendor config already includes the RK3588 DesignWare PCIe host, Rockchip PCIe host, ARM SMMU v3, and generic DRM. The hook is scoped so it does not change other RK35xx boards or non-vendor branches, and it records a kernel-config hash marker for Armbian's artifact cache.
+KFD's Kconfig selects AMDGPU user-pointer support, HMM mirror, and MMU notifier support when its dependencies resolve. The existing vendor config already includes the RK3588 DesignWare PCIe host, Rockchip PCIe host, ARM SMMU v3, and generic DRM. The hook is scoped so it does not change other RK35xx boards or non-vendor branches, and it records a kernel-config hash marker for Armbian's artifact cache. The package is not vendored in this repository. Ubuntu's Resolute-updates file list for `linux-firmware-amd-graphics` includes `vega20_ce`, `pfp`, `me`, `mec`, `mec2`, `rlc`, `sdma`, `sdma1`, `sos`, `asd`, `ta`, `smc`, and the VCE/UVD firmware files as compressed `.bin.zst` files. The pinned vendor config already enables `CONFIG_FW_LOADER_COMPRESS=y` and `CONFIG_FW_LOADER_COMPRESS_ZSTD=y`; the final-config validator now checks both.
 
 After Armbian has run kernel `olddefconfig`, validate the resulting kernel build config (not the source defconfig) with:
 
@@ -72,7 +73,7 @@ scripts/validate-amdgpu-kernel-config.sh /path/to/kernel-build/.config
 
 The validator checks that AMDGPU is built-in or modular, HSA/KFD and AMDGPU userptr are enabled, and the PCIe/MSI/AER, RK3588 host-controller, and ARM SMMU prerequisites survive Kconfig resolution. Its fixture tests prove the hook's board/branch scoping and the validator's positive/negative behavior. They do **not** prove that the actual pinned kernel resolves the options, compiles, loads firmware, binds the MI50, or executes GPU work.
 
-The initial hook does not enable HSA SVM/DEVICE_PRIVATE, change PCI resource-reallocation policy, add boot arguments, package firmware, install ROCm/HIP userspace, or alter GPU VBIOS/power settings. These require separate evidence and changes. In particular, confirm the exact board's BAR assignment and SMMU/DMA behavior before attempting global PCIe or IOMMU workarounds.
+The initial hook does not enable HSA SVM/DEVICE_PRIVATE, change PCI resource-reallocation policy, add boot arguments, install ROCm/HIP userspace, or alter GPU VBIOS/power settings. Although the AMD firmware package is now selected, a real image build must confirm the expected files are present and the pinned driver actually loads them. These remaining items require separate evidence and changes. In particular, confirm the exact board's BAR assignment and SMMU/DMA behavior before attempting global PCIe or IOMMU workarounds.
 
 AMD's current ROCm support matrix no longer lists MI50/gfx906 as an officially supported accelerator. Keep any older ROCm 6.3.x path explicitly labelled community/unsupported; do not make vendor-support claims based on successful KFD discovery or an old userspace build.
 
@@ -96,3 +97,5 @@ AMD's current ROCm support matrix no longer lists MI50/gfx906 as an officially s
 - [Pinned Linux RK35xx source commit](https://github.com/armbian/linux-rockchip/commit/ca8deded5f725d8079cbb1520d50a8765c49f7ab)
 - [Pinned Radxa U-Boot source commit](https://github.com/radxa/u-boot/commit/39cd993e5d6296635438e84f4576b3a9bf76f86e)
 - [Current KDE Plasma desktop package definition](https://github.com/armbian/configng/blob/main/tools/modules/desktops/yaml/kde-plasma.yaml)
+- [Ubuntu Resolute AMDGPU firmware package](https://packages.ubuntu.com/resolute/linux-firmware-amd-graphics)
+- [Ubuntu Resolute-updates AMDGPU firmware file list](https://packages.ubuntu.com/resolute-updates/all/linux-firmware-amd-graphics/filelist)
