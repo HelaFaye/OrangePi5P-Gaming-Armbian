@@ -84,7 +84,7 @@ These references are leads for further validation, not proof that the target com
 - Added `scripts/validate-amdgpu-kernel-config.sh` to validate the final post-`olddefconfig` .config, and fixture tests for valid/missing AMDGPU/KFD options and board/branch scoping.
 - Added CI coverage for the new hook and validator tests on x86-64 and native ARM64 runners.
 - The current AMD ROCm 7.14.1 GPU compatibility matrix does not list MI50/gfx906; the older ROCm 6.3.0 documentation lists MI50 as deprecated. Any older MI50 ROCm route must be documented as community/unsupported, not AMD-supported.
-- Not yet done: run the actual pinned kernel `olddefconfig`, inspect its resolved .config, compile the kernel/module, package matching firmware, boot the image, verify MI50 binding/KFD, or execute a real GPU workload. No hardware or image qualification is claimed.
+- Not yet done: run the actual pinned kernel `olddefconfig`, inspect its resolved .config, compile the kernel/module, build the image, confirm the selected firmware package's files in the rootfs, verify firmware loading and MI50 binding/KFD, or execute a real GPU workload. No hardware or image qualification is claimed.
 
 
 ## 2026-12-16 — Vega 20 firmware package selection

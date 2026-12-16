@@ -80,7 +80,7 @@ AMD's current ROCm support matrix no longer lists MI50/gfx906 as an officially s
 ## Safety and qualification boundaries
 
 - The wrapper only builds an image. It does not flash storage, write SPI/eMMC, change firmware settings, flash a GPU VBIOS, or alter power/clock settings.
-- The current profile starts from the stock KDE Plasma Armbian base and adds only a source-config hook requesting AMDGPU/KFD kernel options. It does not yet build/verify the kernel, install MI50 firmware, ROCm/HIP, MI50-specific Vulkan components, game launchers, emulators, or inference backends.
+- The current profile starts from the stock KDE Plasma Armbian base, requests AMDGPU/KFD kernel options, and selects Ubuntu's `linux-firmware-amd-graphics` package for the Orange Pi 5 Plus vendor image. It does not yet build/verify the kernel or confirm the package and firmware-load results in an image; ROCm/HIP userspace, MI50-specific Vulkan integration, game launchers, emulators, and inference backends remain unimplemented.
 - Do not interpret the vendor kernel build, a successful image build, PCIe enumeration, AMDGPU binding, DRM render-node creation, Vulkan enumeration, KFD discovery, or `rocminfo` output as equivalent evidence. The project validation gates remain separate.
 - Hardware qualification still requires the actual Orange Pi 5 Plus, exact M.2-to-OCuLink chain, external PSU, cooling arrangement, and exact Radeon-flashed MI50 variant.
 - Review and redact the output of `scripts/collect-hardware-report.sh` before sharing it; hardware IDs and kernel logs can be identifying.
