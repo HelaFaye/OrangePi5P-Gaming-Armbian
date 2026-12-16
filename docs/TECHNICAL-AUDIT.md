@@ -59,12 +59,14 @@ Vulkan, OpenGL, PRIME render offload, and KFD/ROCm are distinct stacks. Validate
 
 ## 6. Armbian build strategy
 
-Use the current Armbian framework's actual Orange Pi 5 Plus board configuration and supported hooks. The upstream board definition currently identifies the board as `Orange Pi 5+`, uses `BOARDFAMILY=rockchip-rk3588`, selects `rockchip/rk3588-orangepi-5-plus.dtb`, and advertises `KERNEL_TARGET=current,edge,vendor`. The vendor branch is therefore a valid current selection; CI fetches the board definition at an exact upstream commit SHA and validates these fields.
+Use the current Armbian framework's actual Orange Pi 5 Plus board configuration and supported hooks. The pinned board definition identifies the board as `Orange Pi 5+`, uses `BOARDFAMILY=rockchip-rk3588`, selects `rockchip/rk3588-orangepi-5-plus.dtb`, and advertises `KERNEL_TARGET=current,edge,vendor`. The vendor branch is selected for the initial stock desktop profile.
 
-The current published Armbian board catalog lists Debian 13 (Trixie) minimal and Ubuntu 26.04 (Resolute) KDE Plasma images with the vendor kernel. The earlier Noble assumption is stale for the currently published desktop target. Use the documented Trixie minimal command for the first source-build smoke test, then pin and validate the Resolute KDE build configuration for the intended desktop image.
+The pinned stock desktop profile selects Ubuntu 26.04 (Resolute) with KDE Plasma minimal. The upstream board catalog also documents a Trixie minimal configuration, which remains a useful low-footprint framework smoke-test option but is not the selected desktop profile. The project build guide records the selected framework, board-definition checksum, vendor kernel source commit, and U-Boot source commit.
+
+A critical family detail: the Orange Pi 5 Plus vendor family config selects `LINUXFAMILY=rk35xx`. Its source-family override must therefore be placed under `userpatches/config/sources/families/rk35xx.conf`, not the similarly named RK3588 family path. The guarded build entrypoint verifies the framework revision, clean checkout, remote origin, board checksum, and board metadata before it invokes the named Armbian user configuration. Its preflight-only mode does not start a build.
 
 Prefer:
-- Pinned Armbian framework and external source revisions. The metadata CI records the currently tested Armbian main SHA, but production builds must pin a selected commit rather than follow main.
+- Pinned Armbian framework and external source revisions; the separate live metadata check can still detect upstream board changes without silently moving the production build pins.
 - Userpatches/config fragments over editing generated build trees.
 - Idempotent image customization.
 - Explicit package availability checks.
@@ -83,7 +85,7 @@ Do not treat package installation as application validation.
 
 ## 8. Preliminary verdict
 
-<em>Not yet qualified.</em> The repository was empty, so there is no code-level implementation to audit. Desk research identifies PCIe resource allocation and ARM64 KFD/ROCm execution as major unknowns. The next meaningful work is to capture the exact board/card identities and live PCIe resource topology, then select and pin the Armbian/kernel baseline. Only after those gates should image customization and application integration be implemented.
+<em>Not yet qualified.</em> This initial feasibility assessment was written before the diagnostic and build foundation was added. Desk research still identifies PCIe resource allocation and ARM64 KFD/ROCm execution as major unknowns. The stock Armbian desktop baseline has since been pinned (see Section 9), but image creation and MI50-specific customization remain gated by the exact board/card identities, live PCIe topology, and kernel feasibility.
 
 ## 9. Pinned build baseline — 2026-12-16
 
