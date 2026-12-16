@@ -2,14 +2,14 @@
 
 This repository is intended to hold a reproducible Armbian image recipe for an Orange Pi 5 Plus (RK3588, 16 GB) paired with an AMD Instinct MI50 32 GB accelerator through an M.2-to-OCuLink PCIe connection.
 
-**Current status: documentation baseline only.** The repository was empty when work began. No build scripts, kernel patches, image artifacts, or hardware qualification results existed to audit. The initial commits establish engineering controls and an evidence-driven implementation plan; they do not claim a bootable or GPU-qualified image.
+**Current status: CI and diagnostic foundation; no image build yet.** The repository was empty when work began. It now contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, tests, and GitHub Actions checks. There are still no kernel patches, image customization scripts, image artifacts, or hardware qualification results. Nothing here claims a bootable or GPU-qualified image.
 
 ## Target architecture
 
 - Board: Orange Pi 5 Plus, RK3588, 16 GB RAM.
 - Accelerator: Radeon-flashed AMD Instinct MI50 32 GB, Vega 20 / gfx906.
 - Link: board M.2 PCIe connection to OCuLink adapter/cabling and externally powered GPU.
-- OS/build framework: Armbian, with board/kernel branch and Ubuntu/Debian release to be selected only after checking current upstream support.
+- OS/build framework: Armbian. Current upstream board metadata advertises `current`, `edge`, and `vendor` kernel targets. `vendor` is the working candidate; release selection is being updated against current published images rather than retaining the older Noble handoff assumption.
 - Intended workloads: desktop gaming/emulation and GPU-accelerated inference, with CPU fallback.
 
 ## Engineering gates
@@ -31,6 +31,12 @@ See [the technical audit](docs/TECHNICAL-AUDIT.md), [the plan](docs/PLAN.md), an
 - VBIOS flashing and proprietary/copyrighted game payload provisioning are explicitly outside the automated image build.
 - CI, cross-compilation, and emulation are not substitutes for testing on the actual Orange Pi 5 Plus and exact MI50 card.
 
+## Continuous integration
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs on x64 and native ARM64 GitHub-hosted runners. It performs Bash syntax checks, ShellCheck, diagnostic-collector smoke tests, board-metadata validator tests, and actionlint validation. A scheduled job also rechecks the current upstream Armbian Orange Pi 5 Plus board configuration at a recorded commit SHA.
+
+These checks validate scripts and upstream metadata; they do not build a bootable Armbian image or emulate the RK3588 PCIe root complex. GitHub's standard runners expose 14 GB of storage, while Armbian documents roughly 50 GB of free disk for builds, so a full image build is not placed on the standard runner path.
+
 ## Build status
 
-No build entrypoint is published yet. Implementation begins after the hardware/software feasibility gates and the selected Armbian framework revision are documented.
+No image build entrypoint is published yet. The initial reproducible build baseline should use the Armbian-supported Orange Pi 5 Plus vendor branch. For an initial lightweight build-framework validation, the official board page documents `RELEASE=trixie`, `BUILD_MINIMAL=yes`, and `BUILD_DESKTOP=no`; the current desktop catalog also lists Ubuntu 26.04 (Resolute) KDE Plasma on the vendor kernel. The desktop release and KDE configuration need to be pinned and tested before implementing the image customization layer.
