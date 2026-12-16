@@ -14,7 +14,8 @@
 - [ ] Validate link training and stability at the negotiated speed/width.
 - [ ] Validate all endpoint BARs, including 64-bit and prefetchable windows; record any firmware or kernel resource reassignment.
 - [ ] Confirm MSI/MSI-X operation and DMA/IOMMU behavior.
-- [ ] Select Armbian board configuration and kernel branch based on current upstream source and the required peripherals.
+- [x] Verify current upstream Armbian Orange Pi 5 Plus board metadata and confirm the vendor kernel target is advertised; CI rechecks the moving upstream branch at a recorded SHA.
+- [ ] Select and pin the exact Armbian framework revision, vendor kernel source revision, and desktop/release combination.
 - [ ] Build AMDGPU as a module and verify required DRM/KFD options against the selected kernel source.
 - [ ] Test driver binding, firmware loading, render-node creation, reset/recovery, and sustained stability on the physical target.
 
@@ -37,9 +38,10 @@
 
 ## Phase 4 — Reproducible image and CI
 
-- [ ] Pin Armbian framework and external source revisions.
+- [ ] Pin Armbian framework and external source revisions (the metadata CI records but does not yet pin the selected production build revision).
 - [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
-- [ ] Add CI for static validation, configuration checks, and cross-builds where feasible.
+- [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
+- [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.
 
