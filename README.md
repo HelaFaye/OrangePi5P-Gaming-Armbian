@@ -40,3 +40,15 @@ These checks validate scripts and upstream metadata; they do not build a bootabl
 ## Build status
 
 No image build entrypoint is published yet. The initial reproducible build baseline should use the Armbian-supported Orange Pi 5 Plus vendor branch. For an initial lightweight build-framework validation, the official board page documents `RELEASE=trixie`, `BUILD_MINIMAL=yes`, and `BUILD_DESKTOP=no`; the current desktop catalog also lists Ubuntu 26.04 (Resolute) KDE Plasma on the vendor kernel. The desktop release and KDE configuration need to be pinned and tested before implementing the image customization layer.
+
+## Pinned build baseline
+
+The first stock desktop build profile and its source pins are documented in [the build guide](docs/BUILD.md). It targets Ubuntu 26.04 Resolute with KDE Plasma on the Orange Pi 5 Plus vendor kernel. This is a starting Armbian desktop image, not an MI50-enabled or hardware-qualified image.
+
+Run the non-building preflight against an existing clean Armbian checkout at the pinned revision:
+
+```bash
+scripts/build-image.sh --check /path/to/armbian/build
+```
+
+Do not treat a successful preflight, image build, or CI run as PCIe, graphics, or MI50 compute qualification.

@@ -84,3 +84,13 @@ Do not treat package installation as application validation.
 ## 8. Preliminary verdict
 
 <em>Not yet qualified.</em> The repository was empty, so there is no code-level implementation to audit. Desk research identifies PCIe resource allocation and ARM64 KFD/ROCm execution as major unknowns. The next meaningful work is to capture the exact board/card identities and live PCIe resource topology, then select and pin the Armbian/kernel baseline. Only after those gates should image customization and application integration be implemented.
+
+## 9. Pinned build baseline — 2026-12-16
+
+The initial stock desktop profile is now pinned and implemented in PR #1. The Armbian framework revision is `906a5aed259d29c20329a098445dbfe31d094e78`; the board configuration checksum is `207f793cadd8fc9812ca005d4e39f8ebf9befb1f25402f2da322215ccda9329e`. The selected vendor sources are Linux RK35xx commit `ca8deded5f725d8079cbb1520d50a8765c49f7ab` and Radxa U-Boot commit `39cd993e5d6296635438e84f4576b3a9bf76f86e`.
+
+An important Armbian configuration detail is that the Orange Pi 5 Plus vendor family configuration selects `LINUXFAMILY=rk35xx`. Therefore the project kernel/U-Boot source override belongs at `userpatches/config/sources/families/rk35xx.conf`; a `rockchip-rk3588.conf` override would not target the family selected by this vendor profile.
+
+The chosen userspace is Ubuntu 26.04 Resolute with KDE Plasma minimal tier. Armbian's vendor desktop hook enables the Panthor overlay for the RK3588 integrated GPU on modern releases. This is unrelated to the external MI50 and does not imply MI50 graphics or compute support.
+
+The new guarded build entrypoint and profile tests pass CI. This validates the recipe's configuration and preflight logic only. No image has yet been built from this recipe, and no physical Orange Pi 5 Plus/MI50 validation has been performed. All PCIe, AMDGPU, DRM, Vulkan, KFD/ROCm, power/thermal, and workload gates in this audit remain outstanding.
