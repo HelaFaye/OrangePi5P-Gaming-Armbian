@@ -8,7 +8,9 @@
 - Repository code search returned no files.
 - No existing `AGENTS.md`, Armbian configuration, scripts, patches, workflows, or test suite were available to inspect.
 - Added repository engineering instructions and a documentation-only baseline.
-- No build scripts or kernel changes have been made.
+- Added `scripts/collect-hardware-report.sh`, a read-only collector for PCIe configuration, BAR/resource data, negotiated link properties, driver binding, kernel logs, boot arguments, kernel config, and device-tree identity. It does not flash firmware or change system settings.
+- The diagnostic script has not yet been run on the target board; its output is expected to be reviewed and redacted before sharing.
+- No image build scripts or kernel patches have been made.
 - No image has been built and no physical hardware test has been performed.
 
 ### Initial findings
