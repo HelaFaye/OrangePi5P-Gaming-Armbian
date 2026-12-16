@@ -45,6 +45,12 @@ The Armbian framework, the selected vendor kernel source, and the selected U-Boo
 
 This is a pinned source baseline, not a claim of bit-for-bit reproducible images. Distribution package repositories, package versions, build-host toolchains, some framework-downloaded tools, and other external artifacts still need a separately captured build manifest/SBOM and, where practical, immutable version or checksum pins.
 
+### Desktop package definition boundary
+
+The desktop package set is resolved by the separate `armbian-config` / `configng` desktop module during root-filesystem creation. The current upstream [KDE Plasma desktop definition](https://github.com/armbian/configng/blob/main/tools/modules/desktops/yaml/kde-plasma.yaml) lists Ubuntu `resolute` for `arm64` and `amd64`, and includes a `minimal` tier override. This confirms that the selected desktop combination is represented in the current upstream package definition; it does not pin the version of `armbian-config` or the YAML commit that a future image build will consume.
+
+The `--check` preflight validates the pinned framework checkout and board metadata only. It does not install `armbian-config`, resolve APT packages, or test the desktop module. A real image build must confirm that the package repository supplies a compatible `armbian-config` version and that the complete Resolute/ARM64 KDE Plasma minimal package set resolves. Record the exact package versions and repository metadata in the build manifest before claiming reproducibility.
+
 ## Safety and qualification boundaries
 
 - The wrapper only builds an image. It does not flash storage, write SPI/eMMC, change firmware settings, flash a GPU VBIOS, or alter power/clock settings.
@@ -64,3 +70,4 @@ This is a pinned source baseline, not a claim of bit-for-bit reproducible images
 - [Pinned RK35xx vendor kernel configuration](https://github.com/armbian/build/blob/906a5aed259d29c20329a098445dbfe31d094e78/config/sources/families/include/rockchip_vendor_common.inc)
 - [Pinned Linux RK35xx source commit](https://github.com/armbian/linux-rockchip/commit/ca8deded5f725d8079cbb1520d50a8765c49f7ab)
 - [Pinned Radxa U-Boot source commit](https://github.com/radxa/u-boot/commit/39cd993e5d6296635438e84f4576b3a9bf76f86e)
+- [Current KDE Plasma desktop package definition](https://github.com/armbian/configng/blob/main/tools/modules/desktops/yaml/kde-plasma.yaml)

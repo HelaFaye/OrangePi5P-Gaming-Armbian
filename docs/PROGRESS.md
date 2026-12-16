@@ -67,6 +67,7 @@ These references are leads for further validation, not proof that the target com
 - Added `scripts/build-image.sh`. It requires an existing clean Armbian checkout at the locked commit and validates its origin and board-definition checksum. Its `--check` mode performs preflight only; it does not clone, fetch, pull, reset, or change the supplied checkout.
 - Added profile/source-override smoke tests, a dedicated GitHub Actions workflow, and the initial build instructions in `docs/BUILD.md`.
 - Local validation passed: Bash syntax checks and `bash tests/test-build-image.sh`.
+- Verified that the current upstream `armbian/configng` KDE Plasma definition lists Ubuntu Resolute for `arm64` and `amd64` and defines a minimal tier. This package-definition source is consumed separately through `armbian-config`; its version/YAML revision is not pinned by the framework lock, and actual APT/package resolution still requires a real image build.
 - GitHub Actions passed for PR #1 commit `d47a6160153ad67b99feaf6fd2f63d1f030d4e16`: the dedicated pinned-profile workflow and all four existing CI jobs (x64 shell tests, native ARM64 shell tests, workflow lint, and live Armbian board metadata validation).
 - PR #1 is open for review: https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/1
 - No Armbian image was built in this work. No Orange Pi 5 Plus/MI50 hardware test was performed. PCIe resource assignment, AMDGPU binding, DRM, Vulkan, KFD/ROCm, power, cooling, and application qualification remain open.
