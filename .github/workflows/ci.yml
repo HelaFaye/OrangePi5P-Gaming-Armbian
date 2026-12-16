@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell:
+    name: Shell lint and script tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+
+      - name: Check Bash syntax
+        run: |
+          while IFS= read -r -d '' file; do
+            bash -n "$file"
+          done < <(find scripts tests -type f -name '*.sh' -print0)
+
+      - name: Run ShellCheck
+        run: shellcheck --severity=warning scripts/*.sh tests/*.sh
+
+      - name: Test hardware report collector
+        run: bash tests/test-collector.sh
+
+      - name: Test Armbian board metadata validator
+        run: bash tests/test-armbian-board-config.sh
+
+      - name: Check whitespace errors
+        run: git diff --check
+
+  workflow:
+    name: Workflow lint
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.x"
+          cache: false
+
+      - name: Validate GitHub Actions workflows
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+
+  armbian-board-metadata:
+    name: Validate current Armbian board metadata
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Fetch and record current upstream board definition
+        id: upstream
+        env:
+          ARMBIAN_REPOSITORY: https://github.com/armbian/build.git
+        run: |
+          framework_sha="$(git ls-remote "$ARMBIAN_REPOSITORY" refs/heads/main | awk 'NR == 1 { print $1 }')"
+          if [[ ! "$framework_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Could not resolve Armbian build framework main HEAD." >&2
+            exit 1
+          fi
+
+          board_config="$RUNNER_TEMP/orangepi5-plus.conf"
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/armbian/build/$framework_sha/config/boards/orangepi5-plus.conf" \
+            --output "$board_config"
+
+          echo "Armbian framework revision: $framework_sha"
+          sha256sum "$board_config"
+          echo "framework_sha=$framework_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Validate board name, SoC family, DTB, and vendor kernel target
+        run: bash scripts/validate-armbian-board-config.sh "$RUNNER_TEMP/orangepi5-plus.conf"
+
+      - name: Record tested upstream revision
+        run: echo "Validated Armbian build framework revision ${{ steps.upstream.outputs.framework_sha }}"
