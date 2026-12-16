@@ -88,6 +88,9 @@ jobs:
           sha256sum "$board_config"
           echo "framework_sha=$framework_sha" >> "$GITHUB_OUTPUT"
 
+      - name: Check upstream board configuration Bash syntax
+        run: bash -n "$RUNNER_TEMP/orangepi5-plus.conf"
+
       - name: Validate board name, SoC family, DTB, and vendor kernel target
         run: bash scripts/validate-armbian-board-config.sh "$RUNNER_TEMP/orangepi5-plus.conf"
 
