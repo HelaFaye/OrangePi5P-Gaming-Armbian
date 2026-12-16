@@ -1,0 +1,84 @@
+# Initial technical feasibility audit
+
+**Scope:** Orange Pi 5 Plus (RK3588, 16 GB) + Radeon-flashed AMD Instinct MI50 32 GB through an M.2-to-OCuLink PCIe connection.
+
+**Evidence level:** desk research only. No target hardware, PCIe logs, build tree, or image was available during this audit.
+
+## 1. PCIe topology and resource allocation — blocking gate
+
+The proposed connection must be treated as a PCIe host/endpoint integration problem, not simply an adapter compatibility question.
+
+Required evidence from the actual board:
+- Which RK3588 root port and device-tree node serve the M.2 slot.
+- Negotiated link generation and width with the complete adapter/cable/card chain.
+- Root-complex outbound and inbound address windows.
+- Endpoint BAR sizes, types, and assigned CPU/bus addresses.
+- MSI/MSI-X, DMA mask, IOMMU/SMMU, and reset behavior.
+- Whether U-Boot/firmware resource assignments survive the kernel handoff.
+
+The Linux Rockchip DesignWare PCIe driver is useful implementation evidence, but source code alone cannot prove the Orange Pi board's configured host windows or the MI50 endpoint's BAR allocation. Do not add `pci=realloc=off` or other global PCI resource overrides without a captured failure and a demonstrated fix.
+
+## 2. MI50 power, cooling, and firmware
+
+The exact 32 GB card variant matters. Record PCI vendor/device and subsystem IDs, board label, VBIOS version, memory configuration, and whether display output is actually supported by that firmware.
+
+The accelerator requires a separate power and thermal design. Do not assume the SBC's supply or the M.2 connector powers the card. Verify the card's own power connectors, PSU capacity, airflow, junction-temperature monitoring, and safe shutdown behavior. Avoid automated VBIOS flashing, PowerPlay table injection, or overclocking.
+
+## 3. Kernel and AMDGPU
+
+The selected Armbian kernel must be inspected at its pinned source revision. Check AMDGPU, DRM, HSA/KFD, PCIe, IOMMU, firmware-loading, and relevant userspace ABI options. A successful module build is only a compile result; it does not prove the driver will bind or execute correctly on this AArch64 platform.
+
+Separate validation stages:
+1. PCIe endpoint enumerates.
+2. BARs and resources are assigned without conflicts.
+3. AMDGPU binds and loads firmware.
+4. DRM device and render node appear.
+5. KFD exposes the expected GPU.
+6. Userspace runtime initializes.
+7. GPU memory allocation works.
+8. Compute queue creation works.
+9. A real GPU kernel executes and passes correctness checks.
+10. Sustained workloads complete without reset, hangs, or thermal/power faults.
+
+## 4. ROCm/HIP on AArch64
+
+The public AMD MI50 driver download page surfaced Linux packages identified for x86-64 distributions. This does not prove that no ARM64 path exists, but it is insufficient to claim vendor-supported ROCm on this target.
+
+A public community report for a different AMD GPU/platform describes ARM64 KFD discovery and memory allocation succeeding while queue creation fails. Treat that as a warning about validation depth, not as direct MI50 evidence.
+
+Do not advertise ROCm/HIP support until the exact runtime, thunk, compiler, code object, kernel driver, and real kernel execution have all been tested on the target.
+
+## 5. Vulkan, Mesa, and PRIME
+
+Vulkan, OpenGL, PRIME render offload, and KFD/ROCm are distinct stacks. Validate each independently.
+
+- Confirm that the MI50 is exposed by the selected Mesa/RADV build and that a real Vulkan workload executes.
+- Do not assume `DRI_PRIME=1!` selects the MI50; device ordering and driver exposure must be measured.
+- Do not assume `GGML_VK_VISIBLE_DEVICES=0` identifies the MI50; enumerate devices and verify llama.cpp's reported backend/device.
+- Treat `AMD_VULKAN_ICD` as an application-specific setting unless the target application's documentation establishes otherwise. Prefer the Vulkan loader's documented driver-selection mechanism where needed.
+
+## 6. Armbian build strategy
+
+Use the current Armbian framework's actual Orange Pi 5 Plus board configuration and supported hooks. The handoff's proposed `BOARD=orangepi5-plus`, vendor kernel, Noble release, KDE desktop, and kernel config fragment must be checked against the selected framework commit before being encoded.
+
+Prefer:
+- Pinned Armbian framework and external source revisions.
+- Userpatches/config fragments over editing generated build trees.
+- Idempotent image customization.
+- Explicit package availability checks.
+- No unpinned remote shell installers in release builds.
+- Build manifests, checksums, package inventories, and CI logs.
+
+## 7. Gaming, emulation, and inference
+
+Do not treat package installation as application validation.
+
+- xemu: verify ARM64 availability, renderer requirements, input/audio behavior, and legal user-supplied firmware/media handling.
+- Gamescope: verify the required DRM/KMS and Vulkan features on the actual display path.
+- FEX: verify current AArch64 host support, x86-64 guest ABI, and Vulkan thunk configuration from upstream documentation.
+- llama.cpp: build and run each backend separately; record model, quantization, context length, memory use, and correctness/performance results.
+- CPU fallback must remain available when the MI50 backend is absent or fails.
+
+## 8. Preliminary verdict
+
+<em>Not yet qualified.</em> The repository was empty, so there is no code-level implementation to audit. Desk research identifies PCIe resource allocation and ARM64 KFD/ROCm execution as major unknowns. The next meaningful work is to capture the exact board/card identities and live PCIe resource topology, then select and pin the Armbian/kernel baseline. Only after those gates should image customization and application integration be implemented.
