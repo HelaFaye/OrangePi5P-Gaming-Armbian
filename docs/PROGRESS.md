@@ -72,3 +72,16 @@ These references are leads for further validation, not proof that the target com
 - PR #1 is open for review: https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/1
 - No Armbian image was built in this work. No Orange Pi 5 Plus/MI50 hardware test was performed. PCIe resource assignment, AMDGPU binding, DRM, Vulkan, KFD/ROCm, power, cooling, and application qualification remain open.
 - The RK3588 vendor desktop's Panthor overlay concerns the integrated RK3588 GPU; it is not MI50 support or evidence about the external accelerator.
+
+
+## 2026-12-16 — AMDGPU/KFD kernel configuration audit
+
+- Audited the exact pinned Armbian vendor kernel configuration `linux-rk35xx-vendor.config` and the pinned `armbian/linux-rockchip` source at `ca8deded5f725d8079cbb1520d50a8765c49f7ab`.
+- Found that the stock vendor config includes generic DRM, the RK3588 DesignWare/Rockchip PCIe host drivers, ARM SMMU v3, and CMA, but omits `CONFIG_DRM_AMDGPU` and `CONFIG_HSA_AMD`.
+- Confirmed the pinned kernel source contains AMDGPU Vega 20 device IDs (gfx906) and KFD's Kconfig permits ARM64. This establishes source-code presence and Kconfig eligibility only, not successful AArch64 compilation or hardware support.
+- Confirmed that the Rockchip PCIe host Kconfig depends on `PCI_MSI_IRQ_DOMAIN`; the board-scoped hook therefore requests `CONFIG_PCI_MSI=y` as well as `CONFIG_PCIEAER=y`.
+- Added a vendor/Orange Pi 5 Plus-only Armbian `custom_kernel_config` hook requesting `CONFIG_DRM_AMDGPU=m`, `CONFIG_HSA_AMD=y`, PCI MSI, and PCIe AER. The AMDGPU module choice preserves independent operation of the RK3588 integrated display stack.
+- Added `scripts/validate-amdgpu-kernel-config.sh` to validate the final post-`olddefconfig` .config, and fixture tests for valid/missing AMDGPU/KFD options and board/branch scoping.
+- Added CI coverage for the new hook and validator tests on x86-64 and native ARM64 runners.
+- The current AMD ROCm 7.14.1 GPU compatibility matrix does not list MI50/gfx906; the older ROCm 6.3.0 documentation lists MI50 as deprecated. Any older MI50 ROCm route must be documented as community/unsupported, not AMD-supported.
+- Not yet done: run the actual pinned kernel `olddefconfig`, inspect its resolved .config, compile the kernel/module, package matching firmware, boot the image, verify MI50 binding/KFD, or execute a real GPU workload. No hardware or image qualification is claimed.

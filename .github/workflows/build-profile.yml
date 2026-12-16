@@ -22,9 +22,14 @@ jobs:
         run: |
           bash -n scripts/build-image.sh
           bash -n tests/test-build-image.sh
+          bash -n scripts/validate-amdgpu-kernel-config.sh
+          bash -n tests/test-amdgpu-kernel-config.sh
           bash -n userpatches/config-orange-pi-gaming.conf
           bash -n userpatches/config/armbian-build.lock
           bash -n userpatches/config/sources/families/rk35xx.conf
 
       - name: Test pinned profile and source overrides
         run: bash tests/test-build-image.sh
+
+      - name: Test AMDGPU/KFD kernel config hook and validator
+        run: bash tests/test-amdgpu-kernel-config.sh

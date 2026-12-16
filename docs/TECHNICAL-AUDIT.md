@@ -26,7 +26,11 @@ The accelerator requires a separate power and thermal design. Do not assume the 
 
 ## 3. Kernel and AMDGPU
 
-The selected Armbian kernel must be inspected at its pinned source revision. Check AMDGPU, DRM, HSA/KFD, PCIe, IOMMU, firmware-loading, and relevant userspace ABI options. A successful module build is only a compile result; it does not prove the driver will bind or execute correctly on this AArch64 platform.
+The pinned baseline kernel config and source have now been inspected. Armbian's `linux-rk35xx-vendor.config` includes generic DRM, RK3588 DesignWare/Rockchip PCIe host support, ARM SMMU v3, and CMA, but it omits `CONFIG_DRM_AMDGPU` and `CONFIG_HSA_AMD`. The pinned Linux source contains AMDGPU device-table entries for Vega 20 (gfx906) and its KFD Kconfig permits ARM64. This establishes that the driver source exists and that the Kconfig expresses an ARM64 path; it does not establish that the vendor kernel compiles or works with MI50 on RK3588.
+
+PR #1 now adds a board- and vendor-branch-scoped Armbian `custom_kernel_config` hook requesting AMDGPU as a module, HSA/KFD, PCI MSI, and PCIe AER. The MSI request matters because the pinned Rockchip host-controller Kconfig depends on `PCI_MSI_IRQ_DOMAIN`. A separate validator checks the post-`olddefconfig` configuration, including AMDGPU, HSA, userptr, PCIe host-controller, AER, and ARM SMMU options. CI tests the hook and validator using fixtures; it has not run the actual kernel's Kconfig resolution or built the kernel.
+
+A successful module build is only a compile result; it does not prove the driver will bind or execute correctly on this AArch64 platform. Matching `vega20` firmware files must be packaged and loaded before runtime tests. HSA SVM/DEVICE_PRIVATE is not enabled by this first-stage hook. Do not add global PCI resource-reallocation or SMMU bypass settings without target logs establishing the need.
 
 Separate validation stages:
 1. PCIe endpoint enumerates.
@@ -96,3 +100,27 @@ An important Armbian configuration detail is that the Orange Pi 5 Plus vendor fa
 The chosen userspace is Ubuntu 26.04 Resolute with KDE Plasma minimal tier. Armbian's vendor desktop hook enables the Panthor overlay for the RK3588 integrated GPU on modern releases. This is unrelated to the external MI50 and does not imply MI50 graphics or compute support. The current upstream `armbian/configng` KDE Plasma definition lists Resolute for arm64/amd64 and includes a minimal tier, but desktop package resolution is delegated to the separate `armbian-config` package at image-build time. Its exact package/YAML revision is not covered by the source lock, so a real image build and captured package manifest remain necessary.
 
 The new guarded build entrypoint and profile tests pass CI. This validates the recipe's configuration and preflight logic only. No image has yet been built from this recipe, and no physical Orange Pi 5 Plus/MI50 validation has been performed. All PCIe, AMDGPU, DRM, Vulkan, KFD/ROCm, power/thermal, and workload gates in this audit remain outstanding.
+
+
+## 10. AMDGPU/KFD source and configuration audit — 2026-12-16
+
+The pinned Armbian vendor kernel configuration is `config/kernel/linux-rk35xx-vendor.config` at framework commit `906a5aed259d29c20329a098445dbfe31d094e78`. It includes PCI, the RK3588 DesignWare/Rockchip host-controller drivers, generic DRM, ARM SMMU v3, and CMA. It does not request AMDGPU or HSA/KFD.
+
+At pinned Linux RK35xx commit `ca8deded5f725d8079cbb1520d50a8765c49f7ab`:
+- `drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c` includes AMD vendor/device IDs mapped to `CHIP_VEGA20`, the GFX9 family used by gfx906.
+- `drivers/gpu/drm/amd/amdkfd/Kconfig` defines `HSA_AMD` with `ARM64` among the accepted architectures. It selects AMDGPU userptr support, HMM mirror, and MMU notifier support.
+- The Rockchip PCIe host Kconfig depends on `PCI_MSI_IRQ_DOMAIN`; the new config hook requests PCI MSI and AER along with AMDGPU/KFD.
+- The Armbian `custom_kernel_config` hook is deliberately scoped to `BOARD=orangepi5-plus` and `BRANCH=vendor`. AMDGPU is requested as a module; HSA/KFD is enabled through the AMDGPU build.
+
+The new validator must be run against the final `.config` after Armbian's `olddefconfig`, because the source config plus hook request is not proof that every requested Kconfig symbol survives dependency resolution. The CI fixtures test only the hook's scoping and validator behavior. No kernel build, firmware package, image, driver binding, render node, Vulkan, KFD discovery, or compute test has been completed.
+
+### ROCm support boundary
+
+AMD's ROCm 6.3.0 system requirements described MI50/gfx906 as deprecated. AMD's current ROCm 7.14.1 compatibility matrix no longer lists MI50. Therefore any older gfx906 userspace route must be treated as community/unsupported, not as a current AMD-supported ROCm configuration. This does not prove an older, locally built stack cannot work; it raises the burden of exact version pinning and end-to-end testing.
+
+References:
+- [Pinned AMDGPU device table](https://github.com/armbian/linux-rockchip/blob/ca8deded5f725d8079cbb1520d50a8765c49f7ab/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c)
+- [Pinned KFD Kconfig](https://github.com/armbian/linux-rockchip/blob/ca8deded5f725d8079cbb1520d50a8765c49f7ab/drivers/gpu/drm/amd/amdkfd/Kconfig)
+- [Pinned Rockchip PCIe controller Kconfig](https://github.com/armbian/linux-rockchip/blob/ca8deded5f725d8079cbb1520d50a8765c49f7ab/drivers/pci/controller/Kconfig)
+- [AMD ROCm 6.3.0 system requirements](https://rocm.docs.amd.com/projects/install-on-linux/en/docs-6.3.0/reference/system-requirements.html)
+- [AMD ROCm 7.14.1 compatibility matrix](https://rocm.docs.amd.com/en/docs-7.14.1/compatibility/compatibility-matrix.html)

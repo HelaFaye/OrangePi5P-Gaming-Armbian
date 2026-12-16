@@ -16,7 +16,8 @@
 - [ ] Confirm MSI/MSI-X operation and DMA/IOMMU behavior.
 - [x] Verify current upstream Armbian Orange Pi 5 Plus board metadata and confirm the vendor kernel target is advertised; CI rechecks the moving upstream branch at a recorded SHA.
 - [x] Select and pin the Armbian framework, vendor kernel source, U-Boot source, and initial desktop/release combination.
-- [ ] Build AMDGPU as a module and verify required DRM/KFD options against the selected kernel source.
+- [x] Add a board/vendor-scoped Armbian custom kernel-config hook requesting AMDGPU as a module, HSA/KFD, PCI MSI, and PCIe AER; add final-.config validation and fixture tests.
+- [ ] Run the pinned kernel's actual `olddefconfig`, verify the resolved AMDGPU/KFD/PCIe/SMMU options, and compile the resulting kernel/module.
 - [ ] Test driver binding, firmware loading, render-node creation, reset/recovery, and sustained stability on the physical target.
 
 ## Phase 2 — Graphics and compute capability
@@ -40,8 +41,8 @@
 
 - [x] Pin the Armbian framework, vendor kernel, and U-Boot source revisions; record the initial stock desktop/release profile.
 - [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
-- [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, current and pinned Armbian board metadata, build-profile tests, and build-preflight tests; run script checks on x64 and native ARM64 GitHub-hosted runners.
-- [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
+- [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, current and pinned Armbian board metadata, build-profile tests, build-preflight tests, and AMDGPU/KFD config-hook fixture tests; run script checks on x64 and native ARM64 GitHub-hosted runners.
+- [ ] Add the pinned kernel `olddefconfig`/cross-build job and validate the resolved final .config; keep full image builds separate from the light CI path.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.
 

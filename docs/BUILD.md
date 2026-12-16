@@ -51,10 +51,35 @@ The desktop package set is resolved by the separate `armbian-config` / `configng
 
 The `--check` preflight validates the pinned framework checkout and board metadata only. It does not install `armbian-config`, resolve APT packages, or test the desktop module. A real image build must confirm that the package repository supplies a compatible `armbian-config` version and that the complete Resolute/ARM64 KDE Plasma minimal package set resolves. Record the exact package versions and repository metadata in the build manifest before claiming reproducibility.
 
+## MI50 AMDGPU/KFD kernel configuration
+
+The vendor-family userpatches file contains a board- and branch-scoped `custom_kernel_config` hook. For `orangepi5-plus/vendor` it requests:
+
+| Kernel option | Requested value | Reason |
+|---|---:|---|
+| `CONFIG_DRM_AMDGPU` | `m` | Build AMDGPU as a loadable module; the validator also accepts `y` in a finalized config. |
+| `CONFIG_HSA_AMD` | `y` | Enable the HSA/KFD code path in the AMDGPU build. |
+| `CONFIG_PCI_MSI` | `y` | Enable the PCI MSI interrupt domain required by the RK3588 Rockchip PCIe host Kconfig. |
+| `CONFIG_PCIEAER` | `y` | Enable PCIe Advanced Error Reporting for diagnostics. |
+
+KFD's Kconfig selects AMDGPU user-pointer support, HMM mirror, and MMU notifier support when its dependencies resolve. The existing vendor config already includes the RK3588 DesignWare PCIe host, Rockchip PCIe host, ARM SMMU v3, and generic DRM. The hook is scoped so it does not change other RK35xx boards or non-vendor branches, and it records a kernel-config hash marker for Armbian's artifact cache.
+
+After Armbian has run kernel `olddefconfig`, validate the resulting kernel build config (not the source defconfig) with:
+
+```bash
+scripts/validate-amdgpu-kernel-config.sh /path/to/kernel-build/.config
+```
+
+The validator checks that AMDGPU is built-in or modular, HSA/KFD and AMDGPU userptr are enabled, and the PCIe/MSI/AER, RK3588 host-controller, and ARM SMMU prerequisites survive Kconfig resolution. Its fixture tests prove the hook's board/branch scoping and the validator's positive/negative behavior. They do **not** prove that the actual pinned kernel resolves the options, compiles, loads firmware, binds the MI50, or executes GPU work.
+
+The initial hook does not enable HSA SVM/DEVICE_PRIVATE, change PCI resource-reallocation policy, add boot arguments, package firmware, install ROCm/HIP userspace, or alter GPU VBIOS/power settings. These require separate evidence and changes. In particular, confirm the exact board's BAR assignment and SMMU/DMA behavior before attempting global PCIe or IOMMU workarounds.
+
+AMD's current ROCm support matrix no longer lists MI50/gfx906 as an officially supported accelerator. Keep any older ROCm 6.3.x path explicitly labelled community/unsupported; do not make vendor-support claims based on successful KFD discovery or an old userspace build.
+
 ## Safety and qualification boundaries
 
 - The wrapper only builds an image. It does not flash storage, write SPI/eMMC, change firmware settings, flash a GPU VBIOS, or alter power/clock settings.
-- The current profile is a stock KDE Plasma Armbian base. It does not yet install MI50-specific kernel patches, firmware, ROCm/HIP, Vulkan packages, game launchers, emulators, or inference backends.
+- The current profile starts from the stock KDE Plasma Armbian base and adds only a source-config hook requesting AMDGPU/KFD kernel options. It does not yet build/verify the kernel, install MI50 firmware, ROCm/HIP, MI50-specific Vulkan components, game launchers, emulators, or inference backends.
 - Do not interpret the vendor kernel build, a successful image build, PCIe enumeration, AMDGPU binding, DRM render-node creation, Vulkan enumeration, KFD discovery, or `rocminfo` output as equivalent evidence. The project validation gates remain separate.
 - Hardware qualification still requires the actual Orange Pi 5 Plus, exact M.2-to-OCuLink chain, external PSU, cooling arrangement, and exact Radeon-flashed MI50 variant.
 - Review and redact the output of `scripts/collect-hardware-report.sh` before sharing it; hardware IDs and kernel logs can be identifying.
