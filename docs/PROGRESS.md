@@ -94,3 +94,10 @@ These references are leads for further validation, not proof that the target com
 - Added that package to `PACKAGE_LIST_FAMILY` only for `orangepi5-plus/vendor`; no firmware binaries are copied into this repository.
 - Extended the final kernel-config validator to require `CONFIG_FW_LOADER_COMPRESS=y` and `CONFIG_FW_LOADER_COMPRESS_ZSTD=y`, both already present in the pinned vendor config. Added tests for firmware package scoping and the compression prerequisites.
 - This is package-source and configuration evidence only. A real image build must still verify the installed files and kernel firmware-load results; no physical MI50 driver test has been performed.
+
+
+## 2026-12-16 — Pinned kernel Kconfig resolution CI
+
+- Added `.github/workflows/kernel-config.yml`, which reads the immutable Armbian framework/kernel pins from the project lock and checks out those exact commits.
+- The job starts from the framework's `linux-rk35xx-vendor.config`, applies the same AMDGPU module, HSA/KFD, PCI MSI, and PCIe AER options requested by the project hook, runs `make ARCH=arm64 olddefconfig`, and validates the resolved kernel `.config`.
+- This catches real Kconfig dependency resolution on the pinned source. It is not a kernel/module compile, image build, firmware-load, driver-binding, or physical hardware test.

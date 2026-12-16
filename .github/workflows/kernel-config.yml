@@ -1,0 +1,64 @@
+name: Pinned AMDGPU kernel configuration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-config:
+    name: Resolve AMDGPU/KFD options against pinned RK35xx source
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v7
+
+      - name: Read immutable source pins
+        id: pins
+        run: |
+          source userpatches/config/armbian-build.lock
+          [[ "$ARMBIAN_FRAMEWORK_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$ARMBIAN_KERNEL_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          echo "framework=$ARMBIAN_FRAMEWORK_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "kernel=$ARMBIAN_KERNEL_COMMIT" >> "$GITHUB_OUTPUT"
+
+      - name: Check out pinned Armbian framework
+        uses: actions/checkout@v7
+        with:
+          repository: armbian/build
+          ref: ${{ steps.pins.outputs.framework }}
+          path: armbian-build
+          persist-credentials: false
+
+      - name: Check out pinned RK35xx kernel
+        uses: actions/checkout@v7
+        with:
+          repository: armbian/linux-rockchip
+          ref: ${{ steps.pins.outputs.kernel }}
+          path: linux-rockchip
+          persist-credentials: false
+
+      - name: Install Kconfig host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bison flex
+
+      - name: Resolve the board vendor config with AMDGPU/KFD enabled
+        working-directory: linux-rockchip
+        run: |
+          set -euo pipefail
+          cp ../armbian-build/config/kernel/linux-rk35xx-vendor.config .config
+          ./scripts/config --file .config \
+            --module DRM_AMDGPU \
+            --enable HSA_AMD \
+            --enable PCI_MSI \
+            --enable PCIEAER
+          make ARCH=arm64 olddefconfig
+          bash "$GITHUB_WORKSPACE/scripts/validate-amdgpu-kernel-config.sh" .config
+          echo "Resolved kernel options:"
+          grep -E '^CONFIG_(DRM_AMDGPU|HSA_AMD|DRM_AMDGPU_USERPTR|PCI_MSI|PCI_MSI_IRQ_DOMAIN|PCIEAER|FW_LOADER_COMPRESS|FW_LOADER_COMPRESS_ZSTD)=' .config

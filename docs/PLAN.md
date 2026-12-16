@@ -19,7 +19,8 @@
 - [x] Add a board/vendor-scoped Armbian custom kernel-config hook requesting AMDGPU as a module, HSA/KFD, PCI MSI, and PCIe AER; add final-.config validation and fixture tests.
 - [x] Select Ubuntu's `linux-firmware-amd-graphics` package for the Orange Pi 5 Plus vendor image; verify its Resolute file list includes the pinned driver's Vega 20 firmware names.
 - [ ] Build the image and verify the firmware files are present and load successfully on the actual target.
-- [ ] Run the pinned kernel's actual `olddefconfig`, verify the resolved AMDGPU/KFD/PCIe/SMMU options, and compile the resulting kernel/module.
+- [x] Run the pinned kernel's actual `olddefconfig` in CI and validate the resolved AMDGPU/KFD/PCIe/SMMU/firmware-loader options.
+- [ ] Compile the resulting kernel/module and resolve any cross-build issues.
 - [ ] Test driver binding, firmware loading, render-node creation, reset/recovery, and sustained stability on the physical target.
 
 ## Phase 2 — Graphics and compute capability
@@ -44,7 +45,8 @@
 - [x] Pin the Armbian framework, vendor kernel, and U-Boot source revisions; record the initial stock desktop/release profile.
 - [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, current and pinned Armbian board metadata, build-profile tests, build-preflight tests, and AMDGPU/KFD config-hook fixture tests; run script checks on x64 and native ARM64 GitHub-hosted runners.
-- [ ] Add the pinned kernel `olddefconfig`/cross-build job and validate the resolved final .config; keep full image builds separate from the light CI path.
+- [x] Add the pinned kernel `olddefconfig` job and validate the resolved final `.config`; keep full image builds separate from the light CI path.
+- [ ] Add a reproducible AArch64 kernel/module cross-build after the Kconfig job passes.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.
 

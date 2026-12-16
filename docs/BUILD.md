@@ -71,7 +71,9 @@ After Armbian has run kernel `olddefconfig`, validate the resulting kernel build
 scripts/validate-amdgpu-kernel-config.sh /path/to/kernel-build/.config
 ```
 
-The validator checks that AMDGPU is built-in or modular, HSA/KFD and AMDGPU userptr are enabled, and the PCIe/MSI/AER, RK3588 host-controller, and ARM SMMU prerequisites survive Kconfig resolution. Its fixture tests prove the hook's board/branch scoping and the validator's positive/negative behavior. They do **not** prove that the actual pinned kernel resolves the options, compiles, loads firmware, binds the MI50, or executes GPU work.
+The validator checks that AMDGPU is built-in or modular, HSA/KFD and AMDGPU userptr are enabled, and the PCIe/MSI/AER, RK3588 host-controller, ARM SMMU, and compressed firmware-loader prerequisites survive Kconfig resolution. Fixture tests prove the hook's board/branch scoping and the validator's positive/negative behavior.
+
+The separate [pinned kernel-config workflow](../.github/workflows/kernel-config.yml) checks out the exact framework and kernel commits from the source lock, starts from Armbian's `linux-rk35xx-vendor.config`, applies the same requested options, runs `make ARCH=arm64 olddefconfig`, and validates the resolved result. This is actual Kconfig dependency-resolution evidence on the pinned source, but it is **not** a kernel or module compilation, image build, firmware-load, driver-binding, or GPU-execution test.
 
 The initial hook does not enable HSA SVM/DEVICE_PRIVATE, change PCI resource-reallocation policy, add boot arguments, install ROCm/HIP userspace, or alter GPU VBIOS/power settings. Although the AMD firmware package is now selected, a real image build must confirm the expected files are present and the pinned driver actually loads them. These remaining items require separate evidence and changes. In particular, confirm the exact board's BAR assignment and SMMU/DMA behavior before attempting global PCIe or IOMMU workarounds.
 

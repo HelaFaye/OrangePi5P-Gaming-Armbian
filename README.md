@@ -2,7 +2,7 @@
 
 This repository is intended to hold a reproducible Armbian image recipe for an Orange Pi 5 Plus (RK3588, 16 GB) paired with an AMD Instinct MI50 32 GB accelerator through an M.2-to-OCuLink PCIe connection.
 
-**Current status: pinned build foundation with a source-checked AMDGPU/KFD configuration hook; no kernel/image build or hardware qualification yet.** The repository contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, a pinned stock desktop profile, a guarded build entrypoint, a board-scoped AMDGPU/KFD kernel-config hook, config validators, tests, and GitHub Actions checks. The hook has not yet been applied through `olddefconfig` or compiled. The profile selects Ubuntu's `linux-firmware-amd-graphics` package for the board, but firmware installation/loading and ROCm/HIP userspace remain unverified.
+**Current status: pinned build foundation with a source-checked AMDGPU/KFD configuration hook; no kernel/image build or hardware qualification yet.** The repository contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, a pinned stock desktop profile, a guarded build entrypoint, a board-scoped AMDGPU/KFD kernel-config hook, config validators, tests, and GitHub Actions checks. A dedicated CI workflow now resolves the hook's options through `olddefconfig` on the exact pinned kernel source; the kernel/module has not yet been compiled. The profile selects Ubuntu's `linux-firmware-amd-graphics` package for the board, but image-level firmware installation/loading and ROCm/HIP userspace remain unverified.
 
 ## Target architecture
 
@@ -33,7 +33,7 @@ See [the technical audit](docs/TECHNICAL-AUDIT.md), [the plan](docs/PLAN.md), an
 
 ## Continuous integration
 
-The GitHub Actions workflows run on x64 and native ARM64 GitHub-hosted runners. The main workflow performs Bash syntax checks, ShellCheck, diagnostic-collector and validator tests, AMDGPU/KFD hook/config-fixture tests, workflow lint, and a live Armbian board metadata check. A second workflow checks the pinned desktop profile and kernel/U-Boot family overrides.
+The GitHub Actions workflows run on x64 and native ARM64 GitHub-hosted runners. The main workflow performs Bash syntax checks, ShellCheck, diagnostic-collector and validator tests, AMDGPU/KFD hook/config-fixture tests, workflow lint, and a live Armbian board metadata check. A second workflow checks the pinned desktop profile and kernel/U-Boot family overrides; a third runs `olddefconfig` against the pinned RK35xx vendor kernel with AMDGPU/KFD enabled and validates the resolved `.config`.
 
 These checks validate scripts and upstream metadata; they do not build a bootable Armbian image or emulate the RK3588 PCIe root complex. GitHub's standard runners expose 14 GB of storage, while Armbian documents roughly 50 GB of free disk for builds, so a full image build is not placed on the standard runner path.
 
