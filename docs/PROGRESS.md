@@ -119,4 +119,5 @@ These references are leads for further validation, not proof that the target com
 - The hook does not install packages, enable services, change PCIe configuration, pin IRQs, configure zram, flash firmware, or claim GPU support. Systemd services must receive their own reviewed environment configuration.
 - Added `tests/test-customize-image.sh` for target scoping, idempotent overlay installation, permissions, and missing-overlay rejection; added Bash syntax and test execution to the existing x64/native-ARM64 CI matrix.
 - This work is based on the pinned baseline PR #1 head `1c347b068a85276830a21167910dd1723dee3c5e`; it is a follow-on branch and does not modify PR #1.
-- No full image build or physical Orange Pi/MI50 test has been performed. The new CI run must pass before the hook is considered validated.
+- Exact-head CI run [50004684039](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50004684039) passed on head `558cfe420c48ec7b0f141db6da4b5ed06610e31e`: x64 ShellCheck/tests, native ARM64 ShellCheck/tests, actionlint, and current Armbian board metadata validation.
+- No full image build or physical Orange Pi/MI50 test has been performed. CI validates the hook and fixture behavior only.
