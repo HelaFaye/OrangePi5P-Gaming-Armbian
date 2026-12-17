@@ -20,7 +20,7 @@
 - [x] Select Ubuntu's `linux-firmware-amd-graphics` package for the Orange Pi 5 Plus vendor image; verify its Resolute file list includes the pinned driver's Vega 20 firmware names.
 - [ ] Build the image and verify the firmware files are present and load successfully on the actual target.
 - [x] Run the pinned kernel's actual `olddefconfig` in CI and validate the resolved AMDGPU/KFD/PCIe/SMMU/firmware-loader options.
-- [ ] Confirm the new pinned-source ARM64 kernel/Image/module cross-build completes in CI; resolve any compiler or link issues it exposes.
+- [x] Confirm the pinned-source ARM64 kernel/Image/module cross-build completes in CI; exact-head run 50006586216 built the ARM64 Image and `amdgpu.ko`.
 - [ ] Test driver binding, firmware loading, render-node creation, reset/recovery, and sustained stability on the physical target.
 
 ## Phase 2 — Graphics and compute capability
@@ -53,3 +53,8 @@
 ## Release criteria
 
 A release must not be described as MI50-supported until the exact target has passed PCIe enumeration/resource assignment, AMDGPU binding, Vulkan workload, and (if claimed) KFD/HIP compute execution. Gaming/emulation claims require application-specific tests. Any CI or emulation evidence must be labelled as such.
+
+
+## Licensing and provenance
+
+**Status: inventory started; no root license has been adopted.** Apache-2.0 is proposed only for cleared VexRock-authored build tooling, diagnostics, tests, documentation and original image customization glue. The Armbian/Linux/U-Boot patch and Rockchip DDR inputs retain their upstream GPL/custom-agreement terms. See [LICENSING.md](LICENSING.md) and [THIRD_PARTY_INVENTORY.md](THIRD_PARTY_INVENTORY.md). Do not add bulk SPDX/REUSE metadata or package proprietary firmware before contributor rights and exact source/redistribution terms are confirmed.

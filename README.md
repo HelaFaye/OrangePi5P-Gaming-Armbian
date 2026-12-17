@@ -1,4 +1,4 @@
-# Orange Pi 5 Plus + Radeon-flashed MI50 Armbian
+# VexRock — Orange Pi 5 Plus + Radeon-flashed MI50 Armbian
 
 This repository is intended to hold a reproducible Armbian image recipe for an Orange Pi 5 Plus (RK3588, 16 GB) paired with an AMD Instinct MI50 32 GB accelerator through an M.2-to-OCuLink PCIe connection.
 
@@ -52,3 +52,6 @@ scripts/build-image.sh --check /path/to/armbian/build
 ```
 
 Do not treat a successful preflight, image build, or CI run as PCIe, graphics, or MI50 compute qualification.
+
+
+The project is named **VexRock**; the GitHub repository slug remains `OrangePi5P-Gaming-Armbian`. Licensing scope and upstream provenance are tracked in [docs/LICENSING.md](docs/LICENSING.md) and [docs/THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md). No root license has been adopted.

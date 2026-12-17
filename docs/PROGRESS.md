@@ -126,3 +126,21 @@ The corrected userpatches patch is now accepted by the exact pinned-source workf
 - ARM64 Kconfig resolution and the final AMDGPU/KFD config validator.
 
 The full `Image modules` ARM64 cross-build is still in progress. No successful compile, image build, driver binding, or hardware qualification is claimed yet.
+
+
+## 2026-12-17 — VexRock licensing and source inventory
+
+The project name is VexRock; repository slug remains `OrangePi5P-Gaming-Armbian`. Added a scoped licensing policy and third-party source inventory on a documentation-only branch. Apache-2.0 is proposed only for original VexRock tooling/docs/tests after rights clearance. Open PR #1's AMDGPU scheduler patch is kernel-derived GPL-2.0-only; PR #2's hook/overlay is an Apache candidate; PR #3's DDR blob and extractor have separate Rockchip terms. The Armbian build, kernel and Radxa U-Boot pins are recorded in the inventory.
+
+No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was added. PRs #1-#3 remain unmerged in the reviewed main baseline. No image build, firmware modification, board boot or hardware qualification is claimed. Remaining work: review contributor rights, verify exact Rockchip agreement coverage, inventory AMD firmware/package notices, and generate an SBOM/notice bundle from an actual image.
+
+## 2026-12-17 — exact pinned AMDGPU kernel cross-build passed
+
+The updated exact-head run [50006586216](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50006586216) completed successfully for PR head `ebc6befba93c13612071c0ec9224305dd3eecca6`.
+
+- The workflow applied `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch` to the exact pinned Linux source.
+- ARM64 `olddefconfig` completed and the AMDGPU/KFD, PCI/MSI, PCIe/AER, Rockchip host, ARM SMMU and compressed-firmware configuration assertions passed.
+- The `Image modules` build completed. The log identifies `arch/arm64/boot/Image` as an ARM64 boot image and `drivers/gpu/drm/amd/amdgpu/amdgpu.ko` as an AArch64 ELF relocatable module.
+- This supersedes the earlier failed run/comment [49764434474](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/49764434474), which reported the scheduler API mismatch before the compatibility patch was corrected.
+
+This is pinned-source AArch64 cross-build evidence only. No bootable Armbian image, Orange Pi hardware, PCIe/BAR allocation, firmware loading, AMDGPU binding, DRM/Vulkan, KFD, ROCm/HIP execution, or sustained GPU stability has been demonstrated.
