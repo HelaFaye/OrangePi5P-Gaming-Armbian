@@ -41,6 +41,7 @@
 - [ ] Pin Armbian framework and external source revisions (the metadata CI records but does not yet pin the selected production build revision).
 - [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
+- [ ] Run the pinned RK3588 DDR parameter extractor in x86_64 and ARM64 userspace under QEMU; treat this strictly as extractor portability/reproducibility, not emulation of RK3588 DDR firmware.
 - [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.
