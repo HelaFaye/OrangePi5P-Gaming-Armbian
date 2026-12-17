@@ -2,7 +2,7 @@ name: Pinned AMDGPU kernel build
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/pinned-armbian-desktop-baseline]
   pull_request:
     branches: [main]
   workflow_dispatch:
