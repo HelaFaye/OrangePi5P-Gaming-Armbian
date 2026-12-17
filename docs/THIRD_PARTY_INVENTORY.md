@@ -1,7 +1,7 @@
 # VexRock third-party source and license inventory
 
 **Review date:** 2026-12-17  
-**Reviewed default branch:** `main@ff201eb7de747fb21c1bc08a3629262917eb0be9`  
+**Reviewed default branch:** `main@1e9b4842263510aff28587bd736d6241b2aece02`  
 **Project name:** VexRock (repository slug remains `OrangePi5P-Gaming-Armbian`)  
 **Purpose:** source/provenance ledger; not a complete image SBOM or distribution notice bundle.
 
@@ -66,3 +66,6 @@ The root Armbian framework license does not replace file-level licenses in Linux
 The current `main` commit-history endpoint returned 26 commits for the repository (requesting up to 100); all 26 list the GitHub author login `HelaFaye`. The path-specific histories returned two entries for `scripts/` and four for `tests/`, all with the same login. No non-`HelaFaye` author login or `Co-Authored-By` trailer was found in those checked main-history entries.
 
 This is useful authorship evidence for the proposed VexRock-owned scope, but it is not proof of copyright ownership, a rights assignment, or complete provenance for the still-open board/image dependency PRs. Confirm the human author and rights holder for all project-owned changes, then separately audit PR #1/#2/#3 source-derived content, Armbian hooks, board configuration and binary inputs before issuing a root Apache-2.0 license. This history check does not alter the GPL/U-Boot/Rockchip classifications above.
+
+
+**Pull-request head references reviewed 2026-12-17:** PR #1 `0a1351fc58769e201573ba197b4a4b75dcf11c1a`; PR #2 `83b19ff9747805698e4143484770e557e0f9a542` (stacked on PR #1); PR #3 `2cb364f1711d40fe919a53c975413311d075aee1`. Recheck the live PR head before any merge or release inventory.
