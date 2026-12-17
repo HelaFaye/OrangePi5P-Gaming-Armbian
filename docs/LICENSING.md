@@ -3,7 +3,7 @@
 **Project name:** VexRock  
 **Repository:** `HelaFaye/OrangePi5P-Gaming-Armbian` (repository slug retained)  
 **Review date:** 2026-12-17  
-**Reviewed baseline:** `main@ff201eb7de747fb21c1bc08a3629262917eb0be9`  
+**Reviewed baseline:** `main@1e9b4842263510aff28587bd736d6241b2aece02`  
 **Status:** recommendation/inventory only; no root project license is in force.
 
 ## Recommendation
@@ -28,9 +28,9 @@ This is not yet a REUSE-compliant inventory. No `.reuse/dep5` or bulk SPDX ident
 
 ## Current open PR scope (not merged into reviewed main)
 
-- [PR #1](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/1), candidate head `ebc6befba93c13612071c0ec9224305dd3eecca6`: pinned Armbian/kernel/U-Boot baseline and AMDGPU scheduler API compatibility patch. That patch modifies Linux AMDGPU source and must retain GPL-2.0-only terms.
-- [PR #2](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/2), head `9b1f7a4ac62815412223c3455158bfa04c62d28c`: target-scoped customization script and overlay. Keep project-authored glue separate from Armbian framework source.
-- [PR #3](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/3), head `85d944474f3396e1de9b88e9675843f1b4586561`: read-only DDR binary audit. It downloads separately pinned Rockchip assets, verifies Git blob identities, and extracts parameters. It does not modify or package the binary.
+- [PR #1](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/1), candidate head `0a1351fc58769e201573ba197b4a4b75dcf11c1a`: pinned Armbian/kernel/U-Boot baseline and AMDGPU scheduler API compatibility patch. That patch modifies Linux AMDGPU source and must retain GPL-2.0-only terms.
+- [PR #2](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/2), head `83b19ff9747805698e4143484770e557e0f9a542`: target-scoped customization script and overlay. Keep project-authored glue separate from Armbian framework source.
+- [PR #3](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/3), head `2cb364f1711d40fe919a53c975413311d075aee1`: read-only DDR binary audit. It downloads separately pinned Rockchip assets, verifies Git blob identities, and extracts parameters. It does not modify or package the binary.
 
 Recheck exact PR heads and changed-file lists before merge. PR #2 is stacked on PR #1; do not rebase/merge it as though it were independent.
 
@@ -45,3 +45,6 @@ Recheck exact PR heads and changed-file lists before merge. PR #2 is stacked on 
 7. Generate image-derived SBOMs and notices after a complete build; the present repository has no image or full artifact SBOM.
 
 No root license or firmware binaries are introduced by this documentation change. This record is technical provenance, not legal advice.
+
+
+- [PR #5](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/5), head `258b0b9bb096fb352600a93da3f37ae6b67e00ae`: documentation-only contributor-attribution spot-check. Its Git metadata is provenance evidence, not proof of copyright ownership or assignment.
