@@ -67,4 +67,13 @@ No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was add
 
 ## 2026-12-17 — licensing baseline and branch-reference refresh
 
-Refreshed VexRock's licensing policy and third-party inventory to identify current `main@1e9b4842263510aff28587bd736d6241b2aece02`. Updated the implementation PR references: PR #1 `0a1351fc58769e201573ba197b4a4b75dcf11c1a`, PR #2 `83b19ff9747805698e4143484770e557e0f9a542` (stacked on #1), and PR #3 `2cb364f1711d40fe919a53c975413311d075aee1`. The contributor-history follow-up is PR #5. Apache-2.0 remains a candidate only for cleared VexRock-authored tooling/docs/tests and original image glue; Armbian, Linux, U-Boot, Rockchip DDR and extractor terms remain independent. No root license, image, firmware binary, SBOM or notice bundle was added.
+Refreshed VexRock's licensing policy and third-party inventory to identify current `main@1e9b4842263510aff28587bd736d6241b2aece02`. Updated the implementation PR references: PR #1 `0a1351fc58769e201573ba197b4a4b75dcf11c1a`, PR #2 `83b19ff9747805698e4143484770e557e0f9a542` (stacked on #1), and PR #3 `2cb364f1711d40fe919a53c975413311d075aee1`. The contributor-history follow-up PR #5 merged at `20deed89e6009b6995acabb7a553b969e47d6aa3`; exact-head CI run [50035808324](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50035808324) passed. Apache-2.0 remains a candidate only for cleared VexRock-authored tooling/docs/tests and original image glue; Armbian, Linux, U-Boot, Rockchip DDR and extractor terms remain independent. No root license, image, firmware binary, SBOM or notice bundle was added.
+
+
+## 2026-12-17 — separate license conditions and CI closeout
+
+The VexRock licensing document now separates the proposed Apache-2.0 scope for cleared VexRock-owned code from Armbian GPL-2.0, Linux GPL-2.0-only kernel patch work, U-Boot per-file license conditions, the Rockchip DDR binary agreement, the extractor's separate custom source license, and independent firmware/package conditions. The VexRock distro and shared `mi50-arm` core remain separate license scopes.
+
+Documentation closeout PR #6 head `9227fc649d78b8ce6e3cb551cfeb22f8ad8e4c5e` passed all four CI jobs in [50039188479](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50039188479): live Armbian board metadata, native ARM64 script checks, x64 script checks, and workflow lint.
+
+Implementation PR descriptions #1–#3 now state their relevant license boundaries. PR #1's kernel patch remains GPL-derived; PR #2's original hook/overlay is an Apache candidate only after rights clearance; PR #3 keeps the DDR binary and separately licensed external extractor out of the repository. These PRs remain unmerged. No root license, firmware/DDR binary, image SBOM, or release notice bundle was added.

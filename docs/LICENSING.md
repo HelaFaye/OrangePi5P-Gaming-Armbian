@@ -12,6 +12,28 @@ Use **Apache-2.0** for clearly identified VexRock-authored build tooling, read-o
 
 VexRock is the Orange Pi 5 Plus Armbian distribution. It consumes the shared `mi50-arm` platform core, but owns its board-specific Armbian build hooks, U-Boot/DDR/BL31 selection, image composition and distribution policy. Do not put VexRock-specific distro packaging into `mi50-arm` or treat the two projects as one license scope.
 
+## Separate license conditions — source, boot firmware, image payloads
+
+**Current legal state:** no operative VexRock root license exists in the reviewed baseline. Apache-2.0 is a proposal only for rights-cleared, original VexRock tooling, diagnostics, tests, documentation, and board-specific image glue. It does not license the Armbian framework, Linux/U-Boot code, Rockchip binaries, firmware, or installed packages.
+
+VexRock is a separate distro project. It consumes the shared `mi50-arm` platform core, but that does not merge the projects' ownership or license scopes. Keep distro policy and board-specific integration in VexRock; follow the `mi50-arm` terms for the independently maintained core.
+
+| Material | Separate license / condition | What VexRock must do |
+|---|---|---|
+| Original VexRock scripts, tests, docs, and board-specific glue | **Proposed Apache-2.0**, only after rights clearance | Keep the grant limited to VexRock-owned material. The current contributor-history review is evidence, not a full rights assignment. |
+| Armbian build framework | **GPL-2.0** at the pinned framework revision | Preserve its license and notices; local modifications to framework code remain under the applicable GPL terms. Do not relabel framework files Apache-2.0. |
+| Linux kernel and VexRock AMDGPU scheduler patch | **GPL-2.0-only** for the reviewed kernel-derived patch/source scope | Keep kernel patches and any derived kernel code outside the Apache candidate scope. Retain upstream source attribution, patch provenance, and applicable kernel exceptions on the exact files that carry them. |
+| U-Boot | **GPL-2.0 default with per-file exceptions / alternative notices** | Inspect the exact source files included in a build; do not assume every U-Boot file has identical terms. Preserve file-level notices and exceptions. |
+| Rockchip DDR/boot binary assets from `rkbin` | **Rockchip Binary Software License Agreement**, not an open-source license | The reviewed agreement restricts the binary to use with a Rockchip IC platform, prohibits standalone distribution and modification/reverse engineering, and requires the agreement to accompany permitted redistribution. Verify the exact blob and agreement version before use or redistribution. |
+| Rockchip `rkbin` extractor source | **Separate custom source license**, not the binary agreement and not an SPDX expression established by this review | Retain the exact license text and notices. Its source grant and restrictions must be applied independently; do not assume the extractor inherits the binary agreement or vice versa. |
+| AMD firmware, boot firmware, VBIOS, and other downloaded blobs | **Per-file vendor/package terms** | Record exact source package, version, hash, license, and redistribution permission. Do not imply that Apache-2.0 covers them. |
+| Debian/Ubuntu packages and other image contents | **Per-package upstream licenses** | Generate notices and an SBOM from the actual built root filesystem. An Armbian/VexRock image is a mixed distribution, not one Apache-licensed work. |
+| Shared `mi50-arm` core | **Independent project scope** | Use the core's own license and notices once established; VexRock's root policy cannot relicense it. |
+
+### Distribution rule
+
+Do not place Rockchip DDR binaries, AMD firmware, Linux/U-Boot code, or package payloads under the proposed VexRock Apache grant. For every image release, identify the exact payloads, preserve their individual license texts and required source/notices, and confirm that any restricted binary is being used and redistributed only within its agreement. A successful image build or CI run does not establish redistribution permission.
+
 ## Path-level scope map
 
 | Path / file class | Proposed classification | Qualification |
