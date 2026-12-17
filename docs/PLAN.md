@@ -48,8 +48,3 @@
 ## Release criteria
 
 A release must not be described as MI50-supported until the exact target has passed PCIe enumeration/resource assignment, AMDGPU binding, Vulkan workload, and (if claimed) KFD/HIP compute execution. Gaming/emulation claims require application-specific tests. Any CI or emulation evidence must be labelled as such.
-
-
-## Licensing and provenance
-
-**Status: inventory started; no root license has been adopted.** Apache-2.0 is proposed only for cleared VexRock-authored build tooling, diagnostics, tests, documentation and original image customization glue. The Armbian/Linux/U-Boot patch and Rockchip DDR inputs retain their upstream GPL/custom-agreement terms. See [LICENSING.md](LICENSING.md) and [THIRD_PARTY_INVENTORY.md](THIRD_PARTY_INVENTORY.md). Do not add bulk SPDX/REUSE metadata or package proprietary firmware before contributor rights and exact source/redistribution terms are confirmed.
