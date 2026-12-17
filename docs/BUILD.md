@@ -101,3 +101,10 @@ AMD's current ROCm support matrix no longer lists MI50/gfx906 as an officially s
 - [Current KDE Plasma desktop package definition](https://github.com/armbian/configng/blob/main/tools/modules/desktops/yaml/kde-plasma.yaml)
 - [Ubuntu Resolute AMDGPU firmware package](https://packages.ubuntu.com/resolute/linux-firmware-amd-graphics)
 - [Ubuntu Resolute-updates AMDGPU firmware file list](https://packages.ubuntu.com/resolute-updates/all/linux-firmware-amd-graphics/filelist)
+
+
+## AMDGPU scheduler API compatibility patch
+
+The pinned RK35xx kernel tree contains the five-argument `drm_sched_job_init(..., drm_client_id)` API, while its AMDGPU job-allocation call sites still used the older four-argument form. The repository carries a narrowly scoped patch at `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch`, matching Armbian's userpatches kernel directory convention for `rk35xx-vendor-6.1`.
+
+The patch propagates `p->filp->client_id` for userspace command-submission jobs and uses zero for internal/KFD helper jobs that do not originate from a DRM file. The pinned kernel CI first runs `git apply --check`, applies the patch, then resolves Kconfig and builds the ARM64 kernel/modules. The same patch is automatically in the Armbian userpatches path for a full image build. It is a compatibility fix for the pinned source, not a runtime or hardware qualification result.

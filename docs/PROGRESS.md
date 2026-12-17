@@ -111,6 +111,40 @@ These references are leads for further validation, not proof that the target com
 - The build is a cross-compile on an Ubuntu x86-64 GitHub runner. It is not a boot test, full Armbian image build, firmware load, MI50 hardware test, or ROCm/HIP workload test.
 
 
+## AMDGPU scheduler API compatibility patch — 2026-12-16
+
+The pinned-source kernel build previously failed because `include/drm/gpu_scheduler.h` exposes the five-argument `drm_sched_job_init` API (including `drm_client_id`), but the pinned AMDGPU job allocator and its callers still used the old four-argument interface.
+
+Added `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch`. It updates the AMDGPU allocator declaration/definition, propagates the submitting DRM file's client ID for userspace CS jobs, and supplies zero for internal/KFD jobs. The pinned kernel workflow now verifies and applies this exact patch before Kconfig resolution and cross-build. Exact-head validation is pending; no successful kernel build is claimed yet.
+
+
+## AMDGPU scheduler API patch validation update — 2026-12-17
+
+The corrected userpatches patch is now accepted by the exact pinned-source workflow. On PR head `b450f40114056bd4780a50afbde495fc7c97a34b`, run [50006300241](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50006300241) passed:
+- exact pinned framework and kernel source checkout;
+- `git apply --check` and application of the AMDGPU scheduler client-ID patch;
+- ARM64 Kconfig resolution and the final AMDGPU/KFD config validator.
+
+The full `Image modules` ARM64 cross-build is still in progress. No successful compile, image build, driver binding, or hardware qualification is claimed yet.
+
+
+## 2026-12-17 — VexRock licensing and source inventory
+
+The project name is VexRock; repository slug remains `OrangePi5P-Gaming-Armbian`. Added a scoped licensing policy and third-party source inventory on a documentation-only branch. Apache-2.0 is proposed only for original VexRock tooling/docs/tests after rights clearance. Open PR #1's AMDGPU scheduler patch is kernel-derived GPL-2.0-only; PR #2's hook/overlay is an Apache candidate; PR #3's DDR blob and extractor have separate Rockchip terms. The Armbian build, kernel and Radxa U-Boot pins are recorded in the inventory.
+
+No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was added. PRs #1-#3 remain unmerged in the reviewed main baseline. No image build, firmware modification, board boot or hardware qualification is claimed. Remaining work: review contributor rights, verify exact Rockchip agreement coverage, inventory AMD firmware/package notices, and generate an SBOM/notice bundle from an actual image.
+
+## 2026-12-17 — exact pinned AMDGPU kernel cross-build passed
+
+The updated exact-head run [50006586216](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50006586216) completed successfully for PR head `ebc6befba93c13612071c0ec9224305dd3eecca6`.
+
+- The workflow applied `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch` to the exact pinned Linux source.
+- ARM64 `olddefconfig` completed and the AMDGPU/KFD, PCI/MSI, PCIe/AER, Rockchip host, ARM SMMU and compressed-firmware configuration assertions passed.
+- The `Image modules` build completed. The log identifies `arch/arm64/boot/Image` as an ARM64 boot image and `drivers/gpu/drm/amd/amdgpu/amdgpu.ko` as an AArch64 ELF relocatable module.
+- This supersedes the earlier failed run/comment [49764434474](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/49764434474), which reported the scheduler API mismatch before the compatibility patch was corrected.
+
+This is pinned-source AArch64 cross-build evidence only. No bootable Armbian image, Orange Pi hardware, PCIe/BAR allocation, firmware loading, AMDGPU binding, DRM/Vulkan, KFD, ROCm/HIP execution, or sustained GPU stability has been demonstrated.
+
 ## 2026-12-16 — Guarded image customization hook
 
 - Added `userpatches/customize-image.sh`, using Armbian's documented chroot hook and the four documented arguments (release, Linux family, board, desktop selection).
@@ -118,6 +152,6 @@ These references are leads for further validation, not proof that the target com
 - Added `userpatches/overlay/etc/profile.d/vexrock-gpu.sh`. It sets `HSA_USERPTR_FOR_PAGED_MEM=0` for interactive shells on the documented non-coherent RK3588 PCIe host. It explicitly does not spoof the MI50 gfx version or set experimental `RADV_PERFTEST` flags.
 - The hook does not install packages, enable services, change PCIe configuration, pin IRQs, configure zram, flash firmware, or claim GPU support. Systemd services must receive their own reviewed environment configuration.
 - Added `tests/test-customize-image.sh` for target scoping, idempotent overlay installation, permissions, and missing-overlay rejection; added Bash syntax and test execution to the existing x64/native-ARM64 CI matrix.
-- This work is based on the pinned baseline PR #1 head `1c347b068a85276830a21167910dd1723dee3c5e`; it is a follow-on branch and does not modify PR #1.
+- PR #2 remains stacked on PR #1. Its branch has now incorporated the synchronized PR #1 head `0a1351fc58769e201573ba197b4a4b75dcf11c1a` via a two-parent merge commit; the customization hook remains a separate change.
 - Exact-head CI run [50004684039](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50004684039) passed on head `558cfe420c48ec7b0f141db6da4b5ed06610e31e`: x64 ShellCheck/tests, native ARM64 ShellCheck/tests, actionlint, and current Armbian board metadata validation.
 - No full image build or physical Orange Pi/MI50 test has been performed. CI validates the hook and fixture behavior only.
