@@ -18,10 +18,7 @@ diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd.c b/drivers/gpu/drm/amd/am
 index 0000000..0000000 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_amdkfd.c
-@@ -673,7 +673,7 @@ int amdgpu_amdkfd_submit_ib(struct amdgpu_device *adev,
- 		goto err;
- 	}
- 
+@@ -676,4 +676,4 @@ int amdgpu_amdkfd_submit_ib(struct amdgpu_device *adev,
 -	ret = amdgpu_job_alloc(adev, NULL, NULL, NULL, 1, &job);
 +	ret = amdgpu_job_alloc(adev, NULL, NULL, NULL, 1, &job, 0);
  	if (ret)
@@ -31,8 +28,7 @@ diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c b/drivers/gpu/drm/amd/amdgpu
 index 0000000..0000000 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_cs.c
-@@ -285,7 +285,8 @@ static int amdgpu_cs_pass1(struct amdgpu_cs_parser *p,
- 
+@@ -287,7 +287,8 @@ static int amdgpu_cs_pass1(struct amdgpu_cs_parser *p,
  	for (i = 0; i < p->gang_size; ++i) {
  		ret = amdgpu_job_alloc(p->adev, vm, p->entities[i], vm,
 -				       num_ibs[i], &p->jobs[i]);
@@ -41,11 +37,12 @@ index 0000000..0000000 100644
  		if (ret)
  			goto free_all_kdata;
  	}
+ 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_job.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_job.c
 index 0000000..0000000 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_job.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_job.c
-@@ -91,7 +91,8 @@ int amdgpu_job_alloc(struct amdgpu_device *adev, struct amdgpu_vm *vm,
+@@ -91,6 +91,7 @@ int amdgpu_job_alloc(struct amdgpu_device *adev, struct amdgpu_vm *vm,
  		     struct drm_sched_entity *entity, void *owner,
 -		     unsigned int num_ibs, struct amdgpu_job **job)
 +		     unsigned int num_ibs, struct amdgpu_job **job,
@@ -53,16 +50,14 @@ index 0000000..0000000 100644
  {
  	if (num_ibs == 0)
  		return -EINVAL;
-@@ -114,13 +115,13 @@ int amdgpu_job_alloc(struct amdgpu_device *adev, struct amdgpu_vm *vm,
+@@ -114,5 +115,5 @@ int amdgpu_job_alloc(struct amdgpu_device *adev, struct amdgpu_vm *vm,
  	if (!entity)
  		return 0;
  
 -	return drm_sched_job_init(&(*job)->base, entity, 1, owner);
 +	return drm_sched_job_init(&(*job)->base, entity, 1, owner, drm_client_id);
  }
- 
- int amdgpu_job_alloc_with_ib(struct amdgpu_device *adev,
-@@ -127,7 +128,7 @@ int amdgpu_job_alloc_with_ib(struct amdgpu_device *adev,
+@@ -124,6 +124,6 @@ int amdgpu_job_alloc_with_ib(struct amdgpu_device *adev,
  	int r;
  
 -	r = amdgpu_job_alloc(adev, NULL, entity, owner, 1, job);
@@ -74,13 +69,12 @@ diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_job.h b/drivers/gpu/drm/amd/amdgp
 index 0000000..0000000 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_job.h
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_job.h
-@@ -81,7 +81,8 @@ int amdgpu_job_alloc(struct amdgpu_device *adev, struct amdgpu_vm *vm,
+@@ -81,4 +81,5 @@ int amdgpu_job_alloc(struct amdgpu_device *adev, struct amdgpu_vm *vm,
  		     struct drm_sched_entity *entity, void *owner,
 -		     unsigned int num_ibs, struct amdgpu_job **job);
 +		     unsigned int num_ibs, struct amdgpu_job **job,
 +		     u64 drm_client_id);
  int amdgpu_job_alloc_with_ib(struct amdgpu_device *adev,
  			     struct drm_sched_entity *entity, void *owner,
- 			     size_t size, enum amdgpu_ib_pool_type pool_type,
 -- 
 2.47.0
