@@ -59,3 +59,10 @@ The exact license files at the recorded source pins were fetched and checked:
 | `rockchip-linux/rkbin@3e288fe814e059dd06833495f845cab04ac20a5c/LICENSE` | Adjacent license in the same pinned repository | Separate custom source grant permits use/copy/distribution and modification of source code included in the Software, and sublicensing of such modifications; it prohibits reverse engineering/disassembly and removal/obscuring of notices. It is not a standard SPDX license. |
 
 The root Armbian framework license does not replace file-level licenses in Linux, U-Boot, firmware, packages or nested dependencies. The DDR binary agreement and extractor source license must not be conflated. The source extractor remains external in the reviewed VexRock workflow; no extractor or DDR binary is copied into this repository by this documentation update.
+
+
+## 2026-12-17 contributor-history spot-check
+
+The current `main` commit-history endpoint returned 26 commits for the repository (requesting up to 100); all 26 list the GitHub author login `HelaFaye`. The path-specific histories returned two entries for `scripts/` and four for `tests/`, all with the same login. No non-`HelaFaye` author login or `Co-Authored-By` trailer was found in those checked main-history entries.
+
+This is useful authorship evidence for the proposed VexRock-owned scope, but it is not proof of copyright ownership, a rights assignment, or complete provenance for the still-open board/image dependency PRs. Confirm the human author and rights holder for all project-owned changes, then separately audit PR #1/#2/#3 source-derived content, Armbian hooks, board configuration and binary inputs before issuing a root Apache-2.0 license. This history check does not alter the GPL/U-Boot/Rockchip classifications above.
