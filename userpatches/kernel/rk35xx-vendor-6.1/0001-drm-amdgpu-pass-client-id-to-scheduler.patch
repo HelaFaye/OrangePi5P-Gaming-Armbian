@@ -57,7 +57,7 @@ index 0000000..0000000 100644
 -	return drm_sched_job_init(&(*job)->base, entity, 1, owner);
 +	return drm_sched_job_init(&(*job)->base, entity, 1, owner, drm_client_id);
  }
-@@ -124,6 +124,6 @@ int amdgpu_job_alloc_with_ib(struct amdgpu_device *adev,
+@@ -124,6 +125,6 @@ int amdgpu_job_alloc_with_ib(struct amdgpu_device *adev,
  	int r;
  
 -	r = amdgpu_job_alloc(adev, NULL, entity, owner, 1, job);
