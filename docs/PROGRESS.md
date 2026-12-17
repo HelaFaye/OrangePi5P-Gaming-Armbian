@@ -63,3 +63,8 @@ These references are leads for further validation, not proof that the target com
 The project name is VexRock; repository slug remains `OrangePi5P-Gaming-Armbian`. Added a scoped licensing policy and third-party source inventory on a documentation-only branch. Apache-2.0 is proposed only for original VexRock tooling/docs/tests after rights clearance. Open PR #1's AMDGPU scheduler patch is kernel-derived GPL-2.0-only; PR #2's hook/overlay is an Apache candidate; PR #3's DDR blob and extractor have separate Rockchip terms. The Armbian build, kernel and Radxa U-Boot pins are recorded in the inventory.
 
 No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was added. PRs #1-#3 remain unmerged in the reviewed main baseline. No image build, firmware modification, board boot or hardware qualification is claimed. Remaining work: review contributor rights, verify exact Rockchip agreement coverage, inventory AMD firmware/package notices, and generate an SBOM/notice bundle from an actual image.
+
+
+## 2026-12-17 — licensing baseline and branch-reference refresh
+
+Refreshed VexRock's licensing policy and third-party inventory to identify current `main@1e9b4842263510aff28587bd736d6241b2aece02`. Updated the implementation PR references: PR #1 `0a1351fc58769e201573ba197b4a4b75dcf11c1a`, PR #2 `83b19ff9747805698e4143484770e557e0f9a542` (stacked on #1), and PR #3 `2cb364f1711d40fe919a53c975413311d075aee1`. The contributor-history follow-up is PR #5. Apache-2.0 remains a candidate only for cleared VexRock-authored tooling/docs/tests and original image glue; Armbian, Linux, U-Boot, Rockchip DDR and extractor terms remain independent. No root license, image, firmware binary, SBOM or notice bundle was added.
