@@ -47,4 +47,4 @@ Recheck exact PR heads and changed-file lists before merge. PR #2 is stacked on 
 No root license or firmware binaries are introduced by this documentation change. This record is technical provenance, not legal advice.
 
 
-- [PR #5](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/5), head `258b0b9bb096fb352600a93da3f37ae6b67e00ae`: documentation-only contributor-attribution spot-check. Its Git metadata is provenance evidence, not proof of copyright ownership or assignment.
+- [PR #5](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/5): documentation-only contributor-attribution spot-check. Its Git metadata is provenance evidence, not proof of copyright ownership or assignment; check the live PR for its current head.
