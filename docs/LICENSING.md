@@ -40,7 +40,7 @@ Recheck exact PR heads and changed-file lists before merge. PR #2 is stacked on 
 2. Preserve GPL-2.0-only on the kernel patch, if accepted.
 3. Track Armbian, Linux, U-Boot and Rockchip inputs at immutable revisions with exact license-file paths and artifact hashes.
 4. Do not redistribute Rockchip DDR firmware except within the exact binary agreement's allowed platform context and with the agreement supplied.
-5. Keep Rockchip's extractor source governed by its separate custom license; do not invent an SPDX identifier.
+5. Keep Rockchip's extractor source under its separate custom license. The exact pinned text grants non-exclusive use, copying, distribution, source modification (if source is part of the Software) and sublicensing; it prohibits decompiling, reverse-engineering or disassembling the Software and removing/obscuring notices. Preserve the exact license and notices on redistribution; do not invent an SPDX identifier.
 6. Record Ubuntu AMD firmware package and each firmware file's actual license.
 7. Generate image-derived SBOMs and notices after a complete build; the present repository has no image or full artifact SBOM.
 
