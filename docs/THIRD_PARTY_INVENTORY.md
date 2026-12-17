@@ -27,7 +27,7 @@ VexRock consumes [HelaFaye/mi50-arm](https://github.com/HelaFaye/mi50-arm) as th
 | Material | Exact pin | License / restriction | Handling |
 |---|---|---|---|
 | DDR binary from Armbian's Rockchip firmware repository | [armbian/rkbin](https://github.com/armbian/rkbin) commit `98f106532c684c1741c10d027566bfd3662a4698`; Git blob `c6288879fb6e1af8d4354d5a82854bc26fc5452a` | Rockchip Binary Software License Agreement (`LICENSE.TXT`) | Binary-only distribution; not standalone; permitted conjunction with platforms incorporating Rockchip ICs; no modification; include agreement with allowed distribution. |
-| Extractor `tools/ddrbin_tool.py` | [rockchip-linux/rkbin](https://github.com/rockchip-linux/rkbin) commit `3e288fe814e059dd06833495f845cab04ac20a5c`; Git blob `745a50063c6761ff6a4e4f153b0079db85465d62` | Separate custom Rockchip `LICENSE`, no conventional SPDX identifier | CI-only external tool; do not vendor or redistribute until the exact license and intended use are reviewed. |
+| Extractor `tools/ddrbin_tool.py` | [rockchip-linux/rkbin](https://github.com/rockchip-linux/rkbin) commit `3e288fe814e059dd06833495f845cab04ac20a5c`; Git blob `745a50063c6761ff6a4e4f153b0079db85465d62`; adjacent `LICENSE` blob `745a50063c6761ff6a4e4f153b0079db85465d62` | Separate custom Rockchip source license; no conventional SPDX identifier | The exact license grants non-exclusive use, copy, distribution, source modification (if part of the Software) and sublicensing; it prohibits decompilation/reverse engineering/disassembly and removal or obscuring of notices. Currently CI-only/external. If vendored or redistributed, retain the exact upstream license and notices and verify file scope. |
 
 These are different licensing situations. The extractor's custom source license is not the DDR binary agreement. PR #3 verifies pinned Git blob identities and performs read-only extraction; it does not modify the binary, build an image or qualify RowHammer mitigation.
 
@@ -44,3 +44,18 @@ These are different licensing situations. The extractor's custom source license 
 For an actual image, retain at least: source URL, immutable commit/tag, file/blob SHA, package name/version, SPDX expression or named custom agreement, copyright/license-file path, patch modifications, whether shipped or build-only, artifact path and hash. Include full license texts/required agreements in the final notice bundle where redistribution is allowed.
 
 No image has been built by the reviewed `main` baseline, so this register is not a generated SBOM. A passing parameter-extraction CI workflow is not proof of binary redistribution permission or hardware safety.
+
+
+## 2026-12-17 verification addendum — pinned upstream license texts
+
+The exact license files at the recorded source pins were fetched and checked:
+
+| Source and path | Exact evidence | Finding |
+|---|---|---|
+| `armbian/build@906a5aed259d29c20329a098445dbfe31d094e78/LICENSE` | Git blob `d7f105139782ab695d86613e343916f7372f4ac0` | Full GNU GPL version 2 text. This corrects the path reference: the file is `LICENSE`, not `COPYING`. |
+| `armbian/linux-rockchip@ca8deded5f725d8079cbb1520d50a8765c49f7ab/COPYING` | Exact pinned file | States `GPL-2.0 WITH Linux-syscall-note`; other file-specific licenses and exceptions still apply. |
+| `radxa/u-boot@39cd993e5d6296635438e84f4576b3a9bf76f86/Licenses/README` | Git blob `5ad921ddfc9a5b231fbd8356eb9f4eeb9570a3c0` | U-Boot describes GPL version 2 as the default, with most code optionally under later GPL versions and per-file exceptions. Inspect every selected file. |
+| `armbian/rkbin@98f106532c684c1741c10d027566bfd3662a4698/LICENSE.TXT` | Binary blob `c6288879fb6e1af8d4354d5a82854bc26fc5452a`; license text fetched at the same commit | Binary agreement restricts distribution to binary form, bars standalone distribution and modification/reverse engineering, permits distribution only with platforms incorporating Rockchip ICs, and requires a copy of the agreement. This is distinct from the extractor's source license. |
+| `rockchip-linux/rkbin@3e288fe814e059dd06833495f845cab04ac20a5c/LICENSE` | Adjacent license in the same pinned repository | Separate custom source grant permits use/copy/distribution and modification of source code included in the Software, and sublicensing of such modifications; it prohibits reverse engineering/disassembly and removal/obscuring of notices. It is not a standard SPDX license. |
+
+The root Armbian framework license does not replace file-level licenses in Linux, U-Boot, firmware, packages or nested dependencies. The DDR binary agreement and extractor source license must not be conflated. The source extractor remains external in the reviewed VexRock workflow; no extractor or DDR binary is copied into this repository by this documentation update.
