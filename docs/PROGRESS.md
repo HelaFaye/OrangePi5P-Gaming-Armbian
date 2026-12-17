@@ -109,3 +109,14 @@ These references are leads for further validation, not proof that the target com
 - The job checks out the exact Armbian framework and Linux RK35xx commits, starts from the pinned Armbian vendor kernel config, applies AMDGPU/KFD/PCIe options, runs `olddefconfig`, and validates the resolved config.
 - It then builds `Image` and `modules` with `ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-` and asserts that the kernel Image and `amdgpu.ko` exist.
 - The build is a cross-compile on an Ubuntu x86-64 GitHub runner. It is not a boot test, full Armbian image build, firmware load, MI50 hardware test, or ROCm/HIP workload test.
+
+
+## 2026-12-16 — Guarded image customization hook
+
+- Added `userpatches/customize-image.sh`, using Armbian's documented chroot hook and the four documented arguments (release, Linux family, board, desktop selection).
+- The hook is narrowly scoped to the pinned `resolute/rk35xx/orangepi5-plus/yes` desktop target. Other targets are left unchanged.
+- Added `userpatches/overlay/etc/profile.d/vexrock-gpu.sh`. It sets `HSA_USERPTR_FOR_PAGED_MEM=0` for interactive shells on the documented non-coherent RK3588 PCIe host. It explicitly does not spoof the MI50 gfx version or set experimental `RADV_PERFTEST` flags.
+- The hook does not install packages, enable services, change PCIe configuration, pin IRQs, configure zram, flash firmware, or claim GPU support. Systemd services must receive their own reviewed environment configuration.
+- Added `tests/test-customize-image.sh` for target scoping, idempotent overlay installation, permissions, and missing-overlay rejection; added Bash syntax and test execution to the existing x64/native-ARM64 CI matrix.
+- This work is based on the pinned baseline PR #1 head `1c347b068a85276830a21167910dd1723dee3c5e`; it is a follow-on branch and does not modify PR #1.
+- No full image build or physical Orange Pi/MI50 test has been performed. The new CI run must pass before the hook is considered validated.
