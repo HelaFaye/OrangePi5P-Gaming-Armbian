@@ -16,7 +16,7 @@ VexRock is the Orange Pi 5 Plus Armbian distribution. It consumes the shared `mi
 
 | Path / file class | Proposed classification | Qualification |
 |---|---|---|
-| `scripts/collect-hardware-report.sh`, `scripts/validate-armbian-board-config.sh` | Apache-2.0 candidate | Original VexRock diagnostic/validation scripts; verify authorship history. |
+| `scripts/collect-hardware-report.sh`, `scripts/validate-armbian-board-config.sh` | Apache-2.0 candidate | Original VexRock diagnostic/validation scripts covered by the maintainer authorship declaration, subject to third-party material exclusions. |
 | `tests/**` | Apache-2.0 candidate where original | Review fixtures and any copied source snippets independently. |
 | `docs/**`, `README.md`, `AGENTS.md` | Apache-2.0 candidate for original prose | Identify quoted/copied excerpts and retain their source licenses. |
 | Open PR #10 `userpatches/kernel/**/0001-drm-amdgpu-pass-client-id-to-scheduler.patch` | GPL-2.0-only kernel-derived patch | Not part of reviewed `main`; if merged, preserve Linux licensing and provenance. |
@@ -28,9 +28,9 @@ This is not yet a REUSE-compliant inventory. No `.reuse/dep5` or bulk SPDX ident
 
 ## Current open PR scope (not merged into reviewed main)
 
-- [PR #10](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/1), candidate head `f01ba83d744221120ffb82dfb706cf6672d4a94f`: pinned Armbian/kernel/U-Boot baseline and AMDGPU scheduler API compatibility patch. That patch modifies Linux AMDGPU source and must retain GPL-2.0-only terms.
-- [PR #9](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/2), head `c214e323f7dc125f2c766265d0a64c80238390d1`: target-scoped customization script and overlay. Keep project-authored glue separate from Armbian framework source.
-- [PR #8](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/3), head `38928105961fa836761f646f0eadd393d10adb25`: read-only DDR binary audit. It downloads separately pinned Rockchip assets, verifies Git blob identities, and extracts parameters. It does not modify or package the binary.
+- [PR #10](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/10), candidate head `f01ba83d744221120ffb82dfb706cf6672d4a94f`: pinned Armbian/kernel/U-Boot baseline and AMDGPU scheduler API compatibility patch. That patch modifies Linux AMDGPU source and must retain GPL-2.0-only terms.
+- [PR #9](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/9), head `c214e323f7dc125f2c766265d0a64c80238390d1`: target-scoped customization script and overlay. Keep project-authored glue separate from Armbian framework source.
+- [PR #8](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/8), head `38928105961fa836761f646f0eadd393d10adb25`: read-only DDR binary audit. It downloads separately pinned Rockchip assets, verifies Git blob identities, and extracts parameters. It does not modify or package the binary.
 
 Recheck exact PR heads and changed-file lists before merge. PR #9 is stacked on PR #10; do not rebase/merge it as though it were independent.
 
