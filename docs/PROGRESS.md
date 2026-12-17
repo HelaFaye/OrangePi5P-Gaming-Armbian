@@ -116,3 +116,13 @@ These references are leads for further validation, not proof that the target com
 The pinned-source kernel build previously failed because `include/drm/gpu_scheduler.h` exposes the five-argument `drm_sched_job_init` API (including `drm_client_id`), but the pinned AMDGPU job allocator and its callers still used the old four-argument interface.
 
 Added `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch`. It updates the AMDGPU allocator declaration/definition, propagates the submitting DRM file's client ID for userspace CS jobs, and supplies zero for internal/KFD jobs. The pinned kernel workflow now verifies and applies this exact patch before Kconfig resolution and cross-build. Exact-head validation is pending; no successful kernel build is claimed yet.
+
+
+## AMDGPU scheduler API patch validation update — 2026-12-17
+
+The corrected userpatches patch is now accepted by the exact pinned-source workflow. On PR head `b450f40114056bd4780a50afbde495fc7c97a34b`, run [50006300241](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50006300241) passed:
+- exact pinned framework and kernel source checkout;
+- `git apply --check` and application of the AMDGPU scheduler client-ID patch;
+- ARM64 Kconfig resolution and the final AMDGPU/KFD config validator.
+
+The full `Image modules` ARM64 cross-build is still in progress. No successful compile, image build, driver binding, or hardware qualification is claimed yet.
