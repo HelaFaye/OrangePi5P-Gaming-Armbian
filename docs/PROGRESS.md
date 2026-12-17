@@ -109,3 +109,10 @@ These references are leads for further validation, not proof that the target com
 - The job checks out the exact Armbian framework and Linux RK35xx commits, starts from the pinned Armbian vendor kernel config, applies AMDGPU/KFD/PCIe options, runs `olddefconfig`, and validates the resolved config.
 - It then builds `Image` and `modules` with `ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-` and asserts that the kernel Image and `amdgpu.ko` exist.
 - The build is a cross-compile on an Ubuntu x86-64 GitHub runner. It is not a boot test, full Armbian image build, firmware load, MI50 hardware test, or ROCm/HIP workload test.
+
+
+## AMDGPU scheduler API compatibility patch — 2026-12-16
+
+The pinned-source kernel build previously failed because `include/drm/gpu_scheduler.h` exposes the five-argument `drm_sched_job_init` API (including `drm_client_id`), but the pinned AMDGPU job allocator and its callers still used the old four-argument interface.
+
+Added `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch`. It updates the AMDGPU allocator declaration/definition, propagates the submitting DRM file's client ID for userspace CS jobs, and supplies zero for internal/KFD jobs. The pinned kernel workflow now verifies and applies this exact patch before Kconfig resolution and cross-build. Exact-head validation is pending; no successful kernel build is claimed yet.
