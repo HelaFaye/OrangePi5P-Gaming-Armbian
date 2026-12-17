@@ -44,6 +44,16 @@ jobs:
           path: linux-rockchip
           persist-credentials: false
 
+      - name: Apply pinned AMDGPU scheduler API compatibility patch
+        working-directory: linux-rockchip
+        run: |
+          set -euo pipefail
+          patch="$GITHUB_WORKSPACE/userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch"
+          git apply --check "$patch"
+          git apply "$patch"
+          git diff --check
+          git diff --stat
+
       - name: Install ARM64 kernel build dependencies
         run: |
           sudo apt-get update
