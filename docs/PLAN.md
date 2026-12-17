@@ -43,7 +43,7 @@
 ## Phase 4 — Reproducible image and CI
 
 - [x] Pin the Armbian framework, vendor kernel, and U-Boot source revisions; record the initial stock desktop/release profile.
-- [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
+- [x] Add a board/release/family-scoped, idempotent `customize-image.sh` hook and fixture tests; install only the non-spoofing `HSA_USERPTR_FOR_PAGED_MEM=0` interactive-shell profile. Do not set experimental RADV flags or PCIe/IRQ/zram tuning defaults.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, current and pinned Armbian board metadata, build-profile tests, build-preflight tests, and AMDGPU/KFD config-hook fixture tests; run script checks on x64 and native ARM64 GitHub-hosted runners.
 - [x] Add the pinned kernel `olddefconfig` job and validate the resolved final `.config`; keep full image builds separate from the light CI path.
 - [x] Add a pinned-source AArch64 kernel/Image/module cross-build after the Kconfig job; CI asserts the AMDGPU module artifact is produced.
