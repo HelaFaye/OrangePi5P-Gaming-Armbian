@@ -15,9 +15,13 @@ printf '%s\n' "${VEXROCK_TEST_ARCH:-arm64}"
 DPKG
 cat > "$TMP/bin/apt-get" <<'APT'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >> "$VEXROCK_APT_LOG"
+printf 'apt-get %s\n' "$*" >> "$VEXROCK_APT_LOG"
 APT
-chmod 0755 "$TMP/bin/dpkg" "$TMP/bin/apt-get"
+cat > "$TMP/bin/add-apt-repository" <<'PPA'
+#!/usr/bin/env bash
+printf 'add-apt-repository %s\n' "$*" >> "$VEXROCK_APT_LOG"
+PPA
+chmod 0755 "$TMP/bin/dpkg" "$TMP/bin/apt-get" "$TMP/bin/add-apt-repository"
 export VEXROCK_ROOTFS="$TMP/rootfs"
 export VEXROCK_APT_LOG="$TMP/apt.log"
 export VEXROCK_DPKG="$TMP/bin/dpkg"
@@ -28,8 +32,14 @@ bash "$HOOK" resolute rockchip-rk3588 orangepi5-plus yes
 grep -Fq 'install -y --no-install-recommends gamemode mesa-vulkan-drivers vulkan-tools vulkan-validationlayers xwayland' "$VEXROCK_APT_LOG" \
   || fail "expected Resolute ARM64 gaming diagnostics package set was not requested"
 [[ -s "$TMP/rootfs/etc/vexrock/runtime-policy.conf" ]] || fail "VexRock runtime policy was not installed"
-grep -Fq 'VEXROCK_FEX=deferred-pending-resolute-arm64-package-and-x86-64-rootfs-pins' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
-  || fail "FEX was not explicitly deferred"
+grep -Fq 'VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
+  || fail "the exact FEX ARM64 build was not recorded"
+grep -Fq 'VEXROCK_FEX_ROOTFS=not-installed-pending-pinned-x86-64-guest' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
+  || fail "the missing x86-64 guest RootFS was not recorded"
+grep -Fq 'add-apt-repository -y ppa:fex-emu/fex' "$VEXROCK_APT_LOG" \
+  || fail "the official FEX PPA was not configured"
+grep -Fq 'apt-get install -y --no-install-recommends fex-emu-armv8.0=2612.1-1~r fex-emu-wine=2612.1-1~r' "$VEXROCK_APT_LOG" \
+  || fail "the exact FEX package versions were not requested"
 [[ -x "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" ]] || fail "runtime check utility was not installed"
 grep -Fq 'vulkaninfo --summary' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime check does not probe Vulkan"
@@ -54,4 +64,4 @@ if bash "$HOOK" resolute rockchip-rk3588 orangepi5-plus yes >/dev/null 2>&1; the
 fi
 
 printf 'PASS: VexRock customizer is target-guarded, installs the pinned Ubuntu package set, and exposes a read-only Vulkan runtime check.\n'
-printf 'PASS: FEX/Wine/Proton/VKD3D-Proton are explicitly deferred rather than installed from an untested source.\n'
+printf 'PASS: FEX host packages are pinned to the verified Resolute ARM64 PPA version; the x86-64 guest RootFS and Wine/Proton remain separate qualification gates.\n'
