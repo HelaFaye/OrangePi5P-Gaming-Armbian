@@ -58,6 +58,7 @@ cat > "$XDG_CONFIG_HOME/fex-emu/Config.json" <<'JSON'
 JSON
 
 bash "$SCRIPT"
+bash "$SCRIPT" --status
 ROOTFS_FILE="$XDG_DATA_HOME/fex-emu/RootFS/Ubuntu_24_04.sqsh"
 CONFIG_FILE="$XDG_CONFIG_HOME/fex-emu/Config.json"
 [[ -s "$ROOTFS_FILE" ]] || fail "RootFS image was not installed"
@@ -102,6 +103,8 @@ fi
 
 # A mismatched existing archive is never silently replaced.
 printf '%s\n' 'corrupt-fixture' > "$ROOTFS_FILE"
+# --status is deliberately a fast file/config check; --check recomputes XXH3.
+bash "$SCRIPT" --status
 if bash "$SCRIPT" --check >/dev/null 2>&1; then
   fail "check mode accepted a mismatched existing RootFS"
 fi
