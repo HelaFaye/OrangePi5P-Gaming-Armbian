@@ -44,7 +44,7 @@ packages=(
 log "Installing Resolute ARM64 gaming diagnostics and user-space prerequisites."
 DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends "${packages[@]}"
 
-# The live FEX PPA Resolute/binary-arm64 index was inspected on 2026-12-18.
+# The live FEX PPA Resolute/binary-arm64 index was inspected on 2026-12-17.
 # Pin the conservative ARMv8.0 host build: it is compatible with the RK3588
 # Cortex-A76 baseline and avoids assuming optional ARMv8.2 feature flags.
 # Deliberately omit binfmt packages here because they conflict with
