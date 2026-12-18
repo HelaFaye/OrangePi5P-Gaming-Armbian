@@ -66,7 +66,8 @@ VEXROCK_HOST_RELEASE=resolute
 VEXROCK_VULKAN_DIAGNOSTICS=installed
 VEXROCK_GAMEMODE=installed
 VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r
-VEXROCK_FEX_ROOTFS=not-installed-pending-pinned-x86-64-guest\nVEXROCK_WINE_PROTON=not-installed
+VEXROCK_FEX_ROOTFS=not-installed-pending-pinned-x86-64-guest
+VEXROCK_WINE_PROTON=not-installed
 VEXROCK_VKD3D_PROTON=not-installed
 VEXROCK_GAME_PAYLOAD=local-user-provisioning-only
 POLICY
@@ -81,8 +82,18 @@ printf 'Host: '
 printf '%s (%s)\n' "${PRETTY_NAME:-unknown}" "${VERSION_CODENAME:-unknown}"
 printf 'Architecture: '
 dpkg --print-architecture
+printf '\nRuntime policy:\n'
+if [ -r /etc/vexrock/runtime-policy.conf ]; then
+  # shellcheck source=/dev/null
+  . /etc/vexrock/runtime-policy.conf
+  printf '  FEX host: %s\n' "${VEXROCK_FEX:-unknown}"
+  printf '  x86-64 guest RootFS: %s\n' "${VEXROCK_FEX_ROOTFS:-unknown}"
+else
+  printf '  MISSING  /etc/vexrock/runtime-policy.conf\n'
+fi
+
 printf '\nTool availability:\n'
-for tool in FEXBash FEXLoader wine wine64 gamemoderun vulkaninfo; do
+for tool in FEX FEXBash FEXLoader wine wine64 gamemoderun vulkaninfo; do
   if command -v "$tool" >/dev/null 2>&1; then
     printf '  PRESENT  %s\n' "$tool"
   else
@@ -108,4 +119,4 @@ CHECK
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-runtime-check"
 
 log "Installed VexRock diagnostic layer for release=$RELEASE family=$LINUXFAMILY board=$BOARD desktop=$BUILD_DESKTOP."
-log "FEX/Wine/Proton/VKD3D-Proton remain uninstalled pending a pinned Resolute-compatible runtime and device-feature qualification."
+log "Installed the pinned FEX ARM64 host runtime; the x86-64 guest RootFS, Wine/Proton and VKD3D-Proton remain pending separate qualification."
