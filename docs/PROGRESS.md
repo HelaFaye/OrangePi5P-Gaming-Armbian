@@ -181,3 +181,9 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - The first fixture used an overly broad `*Windows*` check, which accepted a negative test string. The implementation and fixture were tightened to require `Microsoft Windows`.
 - Exact-head VexRock CI run [50229187973](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50229187973) passed all four jobs at `cb4d81c4a12062d21e7e5878d59999f31f3fce06`: x86-64 scripts/tests, native ARM64 scripts/tests, workflow lint, and live Armbian board metadata.
 - Evidence is still synthetic: CI mocks FEXBash output. The command has not yet been run against the real guest on the Orange Pi. It does not test third-party Windows PE files, Direct3D 12, VKD3D-Proton, or GTA VI.
+
+### Exact-head Windows PE smoke CI — 2026-12-17
+
+- Exact-head run [50229509045](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50229509045) passed the full x86-64 and native ARM64 matrices after the Windows PE smoke helper and documentation landed. The run covered the Windows PE smoke wrapper, FEX/Wine startup wrapper, guest Wine installer, guest chroot wrapper, RootFS setup, customizer, image wrapper, ShellCheck, workflow lint, and Armbian metadata.
+- The Windows PE smoke wrapper requires the exact `Microsoft Windows` banner from Wine's built-in `cmd.exe /c ver`. An earlier false-positive that accepted any occurrence of the word `Windows` was corrected before this green run.
+- Evidence boundary: FEXBash output is mocked in CI. No Wine process, cmd.exe PE, user game executable, D3D12 workload, or GTA VI session has been run on the actual Orange Pi/MI50.
