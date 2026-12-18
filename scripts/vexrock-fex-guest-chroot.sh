@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enter the writable x86-64 guest using FEX's supported chroot workflow.
+# Enter the writable x86-64 guest using FEX's supported chroot.py workflow.
 set -euo pipefail
 
 fail() {
@@ -16,10 +16,10 @@ Usage:
   vexrock-fex-guest-chroot --command 'apt-get update && apt-get install -y wine64'
 
 Run as the gaming user, not root. The command validates the writable FEX
-guest and invokes the official guest chroot.py workflow. It will request
-sudo to mount proc/sys/dev and enter the guest as root. A bare invocation
-opens an interactive guest shell; --command runs a guest Bash command and
-returns its exit status.
+guest and invokes its official chroot.py workflow. It requests sudo to mount
+proc/sys/dev and enters the guest as root. A bare invocation opens an
+interactive guest shell; --command runs a guest Bash command and returns its
+exit status.
 
 --check  Validate the FEX archive, writable guest, and required host tools
          without mounting or entering the guest.
@@ -116,29 +116,30 @@ fi
 status_id="${BASHPID}-${RANDOM}-${RANDOM}"
 status_relative="/var/tmp/.vexrock-chroot-${status_id}.status"
 
-# chroot.py intentionally cleans /var/tmp back into its chroot backup on exit.
-# Write the guest command status there so this wrapper can report apt failures
-# even though upstream chroot.py currently returns success after a child exits.
+# chroot.py moves /var/tmp into its chroot backup during cleanup. Store the
+# actual guest command status there because upstream chroot.py currently
+# returns success after a child command exits, even when that command failed.
 payload="$COMMAND_TEXT
 guest_rc=\$?
 printf '%s\\n' \"\$guest_rc\" > '$status_relative'
 exit 0"
 
 log "Running guest command as root inside the x86-64 userspace."
-"$PYTHON" "$GUEST_ROOT/chroot.py" chroot /bin/bash -lc "$payload"
+if ! "$PYTHON" "$GUEST_ROOT/chroot.py" chroot /bin/bash -lc "$payload"; then
+  fail "the host chroot.py workflow failed. Check mount state before retrying; do not start another chroot blindly."
+fi
 
-# On normal chroot.py cleanup, BackupBreak moves /var/tmp under chroot/.
-# If cleanup stopped early, the marker can remain in the live guest instead.
 status_file="$GUEST_ROOT/chroot/var/tmp/${status_relative##*/}"
 if [[ ! -f "$status_file" ]]; then
+  # Some chroot.py failure paths can exit before its backup cleanup completes.
   status_file="$GUEST_ROOT/var/tmp/${status_relative##*/}"
 fi
-[[ -f "$status_file" ]] || fail "chroot.py did not leave a guest command status file. Check mount state before retrying; do not start another chroot blindly."
-
+[[ -f "$status_file" ]] || fail "chroot.py did not leave a guest command status file. Inspect mount state before retrying."
 guest_status=$(cat "$status_file")
 rm -f -- "$status_file"
 [[ "$guest_status" =~ ^[0-9]{1,3}$ ]] || fail "guest command returned an invalid status value: $guest_status"
 if (( guest_status != 0 )); then
-  fail "guest command failed with exit status $guest_status."
+  log "Guest command failed with exit status $guest_status."
+  exit "$guest_status"
 fi
 log "PASS: guest command completed successfully and chroot.py returned control."
