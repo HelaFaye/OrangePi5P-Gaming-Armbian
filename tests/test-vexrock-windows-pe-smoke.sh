@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+SCRIPT="$ROOT/scripts/vexrock-windows-pe-smoke.sh"
+fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
+
+TMP=$(mktemp -d)
+trap 'rm -rf -- "$TMP"' EXIT
+mkdir -p "$TMP/bin"
+cat > "$TMP/bin/setup" <<'SETUP'
+#!/usr/bin/env bash
+[[ "${1:-}" == --check ]] || exit 64
+printf '%s\n' "$1" >> "$VEXROCK_PE_SMOKE_LOG"
+SETUP
+cat > "$TMP/bin/FEXBash" <<'FEX'
+#!/usr/bin/env bash
+printf 'FEXBash' >> "$VEXROCK_PE_SMOKE_LOG"
+printf ' <%s>' "$@" >> "$VEXROCK_PE_SMOKE_LOG"
+printf '\n' >> "$VEXROCK_PE_SMOKE_LOG"
+printf '%s\n' "${VEXROCK_PE_SMOKE_OUTPUT:-FEX_GUEST_ARCH=x86_64
+WINE_GUEST_VERSION=wine-9.0
+WINDOWS_PE_BANNER=Microsoft Windows 10.0 test}"
+exit "${VEXROCK_PE_SMOKE_EXIT:-0}"
+FEX
+chmod 0755 "$TMP/bin/setup" "$TMP/bin/FEXBash"
+export VEXROCK_PE_SMOKE_LOG="$TMP/smoke.log"
+export VEXROCK_FEX_SETUP="$TMP/bin/setup"
+export VEXROCK_FEXBASH="$TMP/bin/FEXBash"
+export PATH="$TMP/bin:$PATH"
+
+bash "$SCRIPT" > "$TMP/out"
+grep -Fqx 'FEX_GUEST_ARCH=x86_64' "$TMP/out" || fail "guest architecture marker was not accepted"
+grep -Eq '^WINE_GUEST_VERSION=wine-9\.' "$TMP/out" || fail "Wine version marker was not accepted"
+grep -Eq '^WINDOWS_PE_BANNER=.*Windows' "$TMP/out" || fail "Windows PE banner was not accepted"
+grep -Fq '<-c>' "$VEXROCK_PE_SMOKE_LOG" || fail "FEXBash command mode was not used"
+
+if VEXROCK_PE_SMOKE_OUTPUT='FEX_GUEST_ARCH=x86_64
+WINE_GUEST_VERSION=wine-9.0
+WINDOWS_PE_BANNER=not-a-Windows-banner' bash "$SCRIPT" >/dev/null 2>&1; then
+  fail "missing Windows version banner was accepted"
+fi
+if VEXROCK_PE_SMOKE_OUTPUT='FEX_GUEST_ARCH=aarch64
+WINE_GUEST_VERSION=wine-9.0
+WINDOWS_PE_BANNER=Microsoft Windows 10.0' bash "$SCRIPT" >/dev/null 2>&1; then
+  fail "non-x86-64 guest output was accepted"
+fi
+if VEXROCK_PE_SMOKE_EXIT=54 bash "$SCRIPT" >/dev/null 2>&1; then
+  fail "FEX/Wine Windows PE launch error was accepted"
+fi
+if STEAM_COMPAT_DATA_PATH="$TMP/steam" bash "$SCRIPT" >/dev/null 2>&1; then
+  fail "Steam compatibility environment was accepted"
+fi
+
+printf 'PASS: Wine Windows-PE smoke wrapper requires the FEX guest and Windows cmd version banner.\n'
+printf 'PASS: wrong architecture, missing banner, FEX/Wine errors, and Steam context fail closed.\n'
