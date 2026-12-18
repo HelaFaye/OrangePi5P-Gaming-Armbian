@@ -29,12 +29,12 @@ export VEXROCK_APT_GET="$TMP/bin/apt-get"
 export PATH="$TMP/bin:$PATH"
 
 bash "$HOOK" resolute rockchip-rk3588 orangepi5-plus yes
-grep -Fq 'install -y --no-install-recommends gamemode mesa-vulkan-drivers vulkan-tools vulkan-validationlayers xwayland' "$VEXROCK_APT_LOG" \
+grep -Fq 'install -y --no-install-recommends gamemode mesa-vulkan-drivers squashfuse vulkan-tools vulkan-validationlayers xwayland' "$VEXROCK_APT_LOG" \
   || fail "expected Resolute ARM64 gaming diagnostics package set was not requested"
 [[ -s "$TMP/rootfs/etc/vexrock/runtime-policy.conf" ]] || fail "VexRock runtime policy was not installed"
 grep -Fq 'VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the exact FEX ARM64 build was not recorded"
-grep -Fq 'VEXROCK_FEX_ROOTFS=not-installed-pending-pinned-x86-64-guest' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
+grep -Fq 'VEXROCK_FEX_ROOTFS=per-user-setup-required-ubuntu-24.04-x86-64-squashfs' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the missing x86-64 guest RootFS was not recorded"
 grep -Fq 'add-apt-repository -y ppa:fex-emu/fex' "$VEXROCK_APT_LOG" \
   || fail "the official FEX PPA was not configured"
@@ -47,6 +47,12 @@ grep -Fq 'for tool in FEX FEXBash FEXLoader' "$TMP/rootfs/usr/local/bin/vexrock-
   || fail "runtime check does not report FEX commands"
 grep -Fq 'x86-64 guest RootFS' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime check does not report the guest RootFS state"
+[[ -x "$TMP/rootfs/usr/local/bin/vexrock-setup-fex-rootfs" ]] \
+  || fail "per-user FEX RootFS setup command was not installed"
+cmp -s "$ROOT/scripts/vexrock-setup-fex-rootfs.sh" "$TMP/rootfs/usr/local/bin/vexrock-setup-fex-rootfs" \
+  || fail "installed per-user FEX RootFS command differs from its tracked source"
+grep -Fq 'vexrock-setup-fex-rootfs --check' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
+  || fail "runtime checker does not report per-user guest provisioning status"
 
 : > "$TMP/apt.log"
 if bash "$HOOK" noble rockchip-rk3588 orangepi5-plus yes >/dev/null 2>&1; then
@@ -68,4 +74,4 @@ if bash "$HOOK" resolute rockchip-rk3588 orangepi5-plus yes >/dev/null 2>&1; the
 fi
 
 printf 'PASS: VexRock customizer is target-guarded, installs the pinned Ubuntu package set, and exposes a read-only Vulkan runtime check.\n'
-printf 'PASS: FEX host packages are pinned to the verified Resolute ARM64 PPA version; the x86-64 guest RootFS and Wine/Proton remain separate qualification gates.\n'
+printf 'PASS: FEX host packages are pinned to the verified Resolute ARM64 PPA version; per-user x86-64 guest provisioning is separately tested; Windows Wine/Proton and VKD3D-Proton remain unqualified.\n'
