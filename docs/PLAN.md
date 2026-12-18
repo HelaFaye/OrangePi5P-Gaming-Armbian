@@ -40,7 +40,13 @@
 - [x] Add `vexrock-wine-smoke` to run the installed x86-64 `wine64 --version` under FEX and require a Wine 9.x result. This validates Wine startup only; a real Windows PE launch and D3D12 test remain pending on the board.
 - [x] Add `vexrock-windows-pe-smoke` to run Wine's built-in `cmd.exe /c ver` under FEX and require a `Microsoft Windows` version banner. The CI fixture is mocked; a real run on the Orange Pi image is still required before claiming Windows PE execution.
 - [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. Validate the exact RootFS mount and run a synthetic x86-64 Linux program under FEX, then pin/test Windows Wine/Proton.
-- [ ] Treat GTA VI compatibility as a separate platform-feasibility gate: as of 2026-12-17 Rockstar lists PS5 and Xbox Series X|S, not Windows PC; Microsoft documents XVC for console and MSIXVC for PC. The current FEX/Wine Windows-PE smoke does not validate an Xbox XVC title. Research a lawful Xbox runtime path, or revisit if a PC release is announced; do not claim local GTA VI execution from the generic Wine smoke.
+- [x] Confirm the intended target is local Xbox Series X|S GameCore, not Windows PC; retain FEX/Wine as generic Windows-PE groundwork only.
+- [x] Audit OpenEra at immutable commit `4512c123b1c4330e91daa361ebd2cc5c04b63573`; record its Windows x64 host limitation, early GameCore API/graphics coverage, GPL-3.0 provenance, and unencrypted-only XVC parser boundary in [GTA-VI feasibility](GTA-VI-FEASIBILITY.md).
+- [ ] Add native ARM64 CI that provisions real FEX + Wine and launches only the pinned OpenEra CLI (`--help` / `--version`) from a Windows x64 build artifact. This tests process portability only; no title/game package is used.
+- [ ] After the CLI smoke, assess an original synthetic GameCore-style PE fixture using only public documentation and OpenEra's supported test interface. Do not use retail game payloads.
+- [ ] Determine whether an authorized, supported route exists to provide an unpacked GameCore title folder. Encrypted retail XVC packages and decryption remain out of scope; do not build a package bypass.
+- [ ] Evaluate the Windows D3D12-to-Linux/Vulkan path and MI50 gfx906 feature coverage separately. No OpenEra D3D12, RDNA2 shader translation, or GTA VI compatibility claim until the exact route passes tests.
+- [ ] Track GameCore kernel/runtime APIs, user/save services, storage/DirectStorage, graphics, audio and GameInput gaps against the pinned upstream compatibility matrix; only attempt title-specific compatibility after a supported unpacked test title is available.
 - [ ] Remove unsupported or stale package sources and avoid unpinned installer scripts.
 - [ ] Keep user-owned BIOS/ROM/ISO provisioning separate from the image build.
 
