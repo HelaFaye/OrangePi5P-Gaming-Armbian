@@ -65,6 +65,10 @@ cmp -s "$ROOT/scripts/vexrock-fex-smoke.sh" "$TMP/rootfs/usr/local/bin/vexrock-f
   || fail "FEX guest chroot command was not installed"
 cmp -s "$ROOT/scripts/vexrock-fex-guest-chroot.sh" "$TMP/rootfs/usr/local/bin/vexrock-fex-guest-chroot" \
   || fail "installed FEX guest chroot command differs from its tracked source"
+[[ -x "$TMP/rootfs/usr/local/bin/vexrock-install-guest-wine" ]] \
+  || fail "pinned guest Wine installer was not installed"
+cmp -s "$ROOT/scripts/vexrock-install-guest-wine.sh" "$TMP/rootfs/usr/local/bin/vexrock-install-guest-wine" \
+  || fail "installed guest Wine installer differs from its tracked source"
 grep -Fq 'vexrock-fex-guest-chroot --status' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime checker does not report package-management chroot readiness"
 
