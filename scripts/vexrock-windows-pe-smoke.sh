@@ -52,7 +52,7 @@ cmd_output=$(WINEPREFIX="$wine_prefix" WINEDEBUG=-all "$wine_binary" cmd /c ver 
   exit 54
 }
 case "$cmd_output" in
-  *Windows*) ;;
+  *Microsoft Windows*) ;;
   *) echo "Wine cmd.exe did not return a Windows version banner: $cmd_output" >&2; exit 55 ;;
 esac
 
@@ -67,6 +67,6 @@ output=$("$FEXBASH" -c "$GUEST_COMMAND" 2>&1) || fail "Wine could not execute it
 printf '%s\n' "$output"
 grep -Fqx 'FEX_GUEST_ARCH=x86_64' <<< "$output" || fail "FEX guest did not report x86_64."
 grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version marker is missing."
-grep -Eq '^WINDOWS_PE_BANNER=.*Windows' <<< "$output" || fail "Windows PE version banner is missing."
+grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' <<< "$output" || fail "Windows PE version banner is missing."
 log "PASS: Wine executed its built-in Windows cmd.exe PE under FEX."
 log "This does not test Direct3D 12, VKD3D-Proton, game launch, or GTA VI."
