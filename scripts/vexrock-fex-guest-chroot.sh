@@ -12,7 +12,7 @@ log() {
 usage() {
   cat <<'USAGE'
 Usage:
-  vexrock-fex-guest-chroot [--check]
+  vexrock-fex-guest-chroot [--check|--status]
   vexrock-fex-guest-chroot --command 'apt-get update && apt-get install -y wine64'
 
 Run as the gaming user, not root. The command validates the writable FEX
@@ -21,8 +21,8 @@ proc/sys/dev and enters the guest as root. A bare invocation opens an
 interactive guest shell; --command runs a guest Bash command and returns its
 exit status.
 
---check  Validate the FEX archive, writable guest, and required host tools
-         without mounting or entering the guest.
+--check  Recompute the RootFS archive hash and validate guest/host tools.
+--status Perform a fast guest/config/tool check without rehashing the archive.
 
 FEXBash is not used for package installation. The official chroot.py workflow
 injects FEX/FEXServer into the guest, mounts required host paths, enters the
@@ -39,8 +39,13 @@ while (($#)); do
       MODE=check
       shift
       ;;
+    --status)
+      [[ "$MODE" == interactive ]] || fail "choose only one mode."
+      MODE=status
+      shift
+      ;;
     --command)
-      [[ "$MODE" == interactive && $# -ge 2 ]] || fail "--command requires one quoted command string and cannot be combined with --check."
+      [[ "$MODE" == interactive && $# -ge 2 ]] || fail "--command requires one quoted command string and cannot be combined with --check/--status."
       MODE=command
       COMMAND_TEXT=$2
       shift 2
@@ -70,8 +75,13 @@ GUEST_ROOT=$("$SETUP" --path) || fail "could not determine this user's FEX guest
 [[ -s "$GUEST_ROOT/chroot.py" && -x "$GUEST_ROOT/usr/bin/python3" ]] \
   || fail "guest is missing the official chroot.py or x86-64 Python 3."
 
-# Verify the compressed source archive and extracted guest before any mounts.
-"$SETUP" --check || fail "FEX RootFS integrity or guest validation failed."
+# Use the quick file/config check for runtime status; otherwise perform a full
+# archive hash verification before entering a privileged guest chroot.
+if [[ "$MODE" == status ]]; then
+  "$SETUP" --status || fail "FEX guest directory/config is not ready."
+else
+  "$SETUP" --check || fail "FEX RootFS integrity or guest validation failed."
+fi
 
 REQUIRED_HOST_TOOLS=(
   sudo
@@ -96,7 +106,7 @@ for relative in proc sys dev dev/pts tmp; do
   fi
 done
 
-if [[ "$MODE" == check ]]; then
+if [[ "$MODE" == check || "$MODE" == status ]]; then
   log "PASS: writable x86-64 guest and all official chroot.py host dependencies are present."
   exit 0
 fi
