@@ -108,3 +108,10 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Supports `all` for the first core+VexRock image build and `image` to reuse a previously built MI50 ROCm prefix. Both support the core's non-writing `--check-only` preflight. It requires an explicit `MI50_BUILDER_ROOT` outside the VexRock checkout and does not expose image publication.
 - Added `tests/test-build-vexrock-image.sh` to check help, missing/external storage, and unsupported modes; added it to CI. ShellCheck is already applied to all scripts/tests.
 - Updated the operator documentation and plan. The first image has not yet been built; CI validates wrapper guardrails only. The next target-side step is local `all --check-only` on the configured x86-64 builder, then a full build and physical Orange Pi/MI50 qualification.
+
+### Exact-head VexRock integration CI — 2026-12-18
+
+- VexRock PR #12 is now stacked directly on PR #11's verified core-pin branch; its diff contains only the downstream gaming-layer changes.
+- Exact-head workflow run [50219113075](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50219113075) passed all four jobs at commit `8aa053eec736756fa4bb21b8387411ae316ccbde`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and upstream Armbian board-metadata validation.
+- Both architecture jobs passed the shared `mi50-arm` gitlink check, VexRock customizer fixture, build-wrapper guard test, ShellCheck, Bash syntax, and existing diagnostic tests.
+- This validates repository integration and script guardrails only. It does not build the image, boot the Orange Pi, execute Vulkan on the MI50, install FEX/Wine/Proton/VKD3D, or launch GTA VI.
