@@ -34,6 +34,8 @@ esac
 [[ "$(id -u)" -ne 0 ]] || fail "run this command as the gaming user; do not use sudo."
 [[ -n "${HOME:-}" && -d "$HOME" ]] || fail "HOME is unset or does not exist."
 [[ -w "$HOME" ]] || fail "the invoking user cannot write to HOME=$HOME."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run this setup command from the normal desktop session, outside a Steam compatibility environment."
 
 FETCHER=${VEXROCK_FEX_HASHER:-FEXRootFSFetcher}
 CURL=${VEXROCK_CURL:-curl}
@@ -55,11 +57,11 @@ fi
 
 # Match FEX Config.cpp config-directory precedence. Relative overrides are
 # deliberately rejected because portable-mode resolution is executable-relative.
-if [[ -d "$HOME/.fex-emu" ]]; then
-  FEX_CONFIG_DIR="$HOME/.fex-emu"
-elif [[ -n "${FEX_APP_CONFIG_LOCATION:-}" ]]; then
+if [[ -n "${FEX_APP_CONFIG_LOCATION:-}" ]]; then
   [[ "$FEX_APP_CONFIG_LOCATION" == /* ]] || fail "relative FEX_APP_CONFIG_LOCATION is unsupported by this setup command."
   FEX_CONFIG_DIR=$FEX_APP_CONFIG_LOCATION
+elif [[ -d "$HOME/.fex-emu" ]]; then
+  FEX_CONFIG_DIR="$HOME/.fex-emu"
 else
   XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-"$HOME/.config"}
   [[ "$XDG_CONFIG_HOME" == /* ]] || fail "XDG_CONFIG_HOME must be an absolute path."
