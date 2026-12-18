@@ -271,3 +271,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - The smoke enables Wine loader/module/exception diagnostics and preserves the temporary prefix on failure, printing the retained prefix path and relevant system DLL presence checks. Successful runs still remove the temporary prefix.
 - Updated installer and smoke tests verify wrapper availability and invocation. These fixture tests are mocked; the new exact-head native ARM64 run is required to determine whether the wrapper correction resolves the failure.
 - No claim is made for Windows application execution until the actual FEX/Wine PE smoke passes. No D3D12, VKD3D-Proton, GameCore, or GTA VI qualification is implied.
+
+
+## 2026-12-18 — Wine version output and OpenEra save-store validation
+
+- VexRock CI run [#202 / 50245667318](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50245667318) passed workflow lint, board metadata, both x86-64 and ARM64 shell/script matrices, and both Windows builds/tests for OpenEra PR #1 and the XMem PR #2 candidate.
+- The ARM64 FEX job installed the pinned Ubuntu Noble Wine 9.0 packages successfully. It then failed in the Wine version smoke because `wine-stable --version` emitted the informational `wine32 is missing` warning before its valid `wine-9.0` version line. The smoke had compared the complete output to the version pattern. It failed before the Windows PE launch and before OpenEra CLI launch.
+- Updated the guest installer, Wine startup smoke, and Windows-PE smoke to extract the `wine-9.x` token while preserving command failure checks. This does not suppress or mislabel the 32-bit warning; it distinguishes it from the version token. Re-synchronized all three embedded helpers with their tracked source files byte-for-byte.
+- Added an exact-commit Windows MSVC + C++ Core Check build/test job for OpenEra local-save-store PR #4. The pinned candidate is `b8a001a0115b8eaf9c5c96597e7c33428fdf3f51`.
+- Exact-head CI after these changes is pending. No successful Wine PE or OpenEra CLI-under-FEX result is claimed yet.
