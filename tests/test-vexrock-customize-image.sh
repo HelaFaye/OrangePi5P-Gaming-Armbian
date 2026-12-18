@@ -73,6 +73,10 @@ cmp -s "$ROOT/scripts/vexrock-install-guest-wine.sh" "$TMP/rootfs/usr/local/bin/
   || fail "FEX guest Wine smoke command was not installed"
 cmp -s "$ROOT/scripts/vexrock-wine-smoke.sh" "$TMP/rootfs/usr/local/bin/vexrock-wine-smoke" \
   || fail "installed Wine smoke command differs from its tracked source"
+[[ -x "$TMP/rootfs/usr/local/bin/vexrock-windows-pe-smoke" ]] \
+  || fail "Windows PE smoke command was not installed"
+cmp -s "$ROOT/scripts/vexrock-windows-pe-smoke.sh" "$TMP/rootfs/usr/local/bin/vexrock-windows-pe-smoke" \
+  || fail "installed Windows PE smoke command differs from its tracked source"
 grep -Fq 'vexrock-fex-guest-chroot --status' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime checker does not report package-management chroot readiness"
 
