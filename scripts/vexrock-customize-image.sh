@@ -36,7 +36,7 @@ target_arch=$("$DPKG" --print-architecture) || fail "could not query target dpkg
 packages=(
   gamemode
   mesa-vulkan-drivers
-  squashfuse
+  squashfs-tools
   vulkan-tools
   vulkan-validationlayers
   xwayland
@@ -75,7 +75,7 @@ POLICY
 
 cat > "$ROOTFS/usr/local/bin/vexrock-setup-fex-rootfs" <<'SETUP'
 #!/usr/bin/env bash
-# Provision the pinned x86-64 FEX guest for the invoking, non-root user.
+# Provision a pinned, writable x86-64 FEX guest for the invoking user.
 set -euo pipefail
 umask 077
 
@@ -96,13 +96,13 @@ case "${1:-}" in
     cat <<'USAGE'
 Usage: vexrock-setup-fex-rootfs [--check|--status]
 
-Run as the gaming user, not root. The command downloads the catalogued
-Ubuntu 24.04 x86-64 FEX RootFS into this user's FEX data directory, verifies
-the archive using FEXRootFSFetcher's XXH3-64 implementation, and selects it
-in this user's FEX Config.json without discarding other settings.
+Run as the gaming user, not root. This downloads the catalogued Ubuntu 24.04
+x86-64 SquashFS guest, verifies the official FEX XXH3-64 hash, extracts it
+into a writable per-user RootFS directory, and selects that directory in
+this user's FEX Config.json without discarding other settings.
 
---check  Recompute the archive hash and verify the FEX RootFS selection.
---status Check only that the archive exists and is selected (no full-file hash pass).
+--check  Recompute the archive hash and verify the extracted guest/config.
+--status Check only that the extracted guest exists and is selected (fast).
 USAGE
     exit 0
     ;;
@@ -118,11 +118,11 @@ esac
 FETCHER=${VEXROCK_FEX_HASHER:-FEXRootFSFetcher}
 CURL=${VEXROCK_CURL:-curl}
 PYTHON=${VEXROCK_PYTHON:-python3}
+UNSQUASHFS=${VEXROCK_UNSQUASHFS:-unsquashfs}
 command -v "$FETCHER" >/dev/null 2>&1 || fail "FEXRootFSFetcher is missing; install the VexRock FEX host package first."
 command -v "$PYTHON" >/dev/null 2>&1 || fail "python3 is required to update the per-user FEX configuration."
 
-# Match FEX Config.cpp data-directory precedence for ordinary non-Steam use.
-# A pre-existing legacy ~/.fex-emu directory takes priority over XDG paths.
+# Match FEX's ordinary non-Steam data/config directory precedence.
 if [[ -d "$HOME/.fex-emu" ]]; then
   FEX_DATA_DIR="$HOME/.fex-emu"
 elif [[ -n "${FEX_APP_DATA_LOCATION:-}" ]]; then
@@ -133,8 +133,6 @@ else
   FEX_DATA_DIR="$XDG_DATA_HOME/fex-emu"
 fi
 
-# Match FEX Config.cpp config-directory precedence. Relative overrides are
-# deliberately rejected because portable-mode resolution is executable-relative.
 if [[ -n "${FEX_APP_CONFIG_LOCATION:-}" ]]; then
   [[ "$FEX_APP_CONFIG_LOCATION" == /* ]] || fail "relative FEX_APP_CONFIG_LOCATION is unsupported by this setup command."
   FEX_CONFIG_DIR=$FEX_APP_CONFIG_LOCATION
@@ -147,10 +145,12 @@ else
 fi
 
 ROOTFS_DIR="$FEX_DATA_DIR/RootFS"
-ROOTFS_NAME="Ubuntu_24_04.sqsh"
-ROOTFS_FILE="$ROOTFS_DIR/$ROOTFS_NAME"
+ROOTFS_NAME="Ubuntu_24_04"
+ROOTFS_GUEST_DIR="$ROOTFS_DIR/$ROOTFS_NAME"
+ROOTFS_ARCHIVE_NAME="Ubuntu_24_04.sqsh"
+ROOTFS_ARCHIVE="$ROOTFS_DIR/$ROOTFS_ARCHIVE_NAME"
 ROOTFS_URL="https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.sqsh"
-# This is FEXRootFSFetcher's 64-bit XXH3 hash from the official RootFS_links.json catalog.
+# Official FEX RootFS_links.json XXH3-64 hash for Ubuntu_24_04.sqsh.
 EXPECTED_HASH="3517e0e5ea25a473"
 CONFIG_FILE="$FEX_CONFIG_DIR/Config.json"
 
@@ -164,6 +164,14 @@ import sys
 actual, expected = (int(value, 16) for value in sys.argv[1:3])
 raise SystemExit(0 if actual == expected else 1)
 PY
+}
+
+guest_valid() {
+  local guest=$1
+  [[ -d "$guest" && ! -L "$guest" ]] || return 1
+  [[ -x "$guest/bin/bash" && -s "$guest/etc/os-release" ]] || return 1
+  grep -Eq '^ID="?ubuntu"?$' "$guest/etc/os-release" || return 1
+  grep -Eq '^VERSION_ID="?24\.04"?$' "$guest/etc/os-release" || return 1
 }
 
 config_matches() {
@@ -224,63 +232,67 @@ except Exception:
 PY
 }
 
-if [[ -e "$ROOTFS_FILE" ]]; then
-  [[ -f "$ROOTFS_FILE" && ! -L "$ROOTFS_FILE" ]] || fail "existing RootFS path is not a regular file: $ROOTFS_FILE"
+mkdir -p -- "$ROOTFS_DIR"
+[[ -d "$ROOTFS_DIR" && ! -L "$ROOTFS_DIR" && -O "$ROOTFS_DIR" ]] \
+  || fail "FEX RootFS directory must be a real directory owned by this user: $ROOTFS_DIR"
+
+# Keep the compressed archive so future --check runs can revalidate its hash.
+if [[ -e "$ROOTFS_ARCHIVE" || -L "$ROOTFS_ARCHIVE" ]]; then
+  [[ -f "$ROOTFS_ARCHIVE" && ! -L "$ROOTFS_ARCHIVE" ]] || fail "existing RootFS archive path is not a regular file: $ROOTFS_ARCHIVE"
   if [[ "$MODE" != status ]]; then
-    actual_hash "$ROOTFS_FILE" || fail "existing RootFS archive does not match the pinned FEX catalog hash. It was left untouched: $ROOTFS_FILE"
+    actual_hash "$ROOTFS_ARCHIVE" || fail "existing RootFS archive does not match the pinned FEX catalog hash. It was left untouched: $ROOTFS_ARCHIVE"
   fi
 else
-  [[ "$MODE" != check && "$MODE" != status ]] || fail "RootFS archive is not installed for this user: $ROOTFS_FILE"
+  [[ "$MODE" != check && "$MODE" != status ]] || fail "RootFS archive is not installed for this user: $ROOTFS_ARCHIVE"
   command -v "$CURL" >/dev/null 2>&1 || fail "curl is required to download the guest RootFS."
-  command -v squashfuse >/dev/null 2>&1 || fail "squashfuse is required to mount the compressed guest RootFS."
-
-  mkdir -p -- "$ROOTFS_DIR"
-  lock_dir="$ROOTFS_DIR/.vexrock-rootfs-provision.lock"
-  mkdir "$lock_dir" 2>/dev/null || fail "another RootFS provisioning process is active, or a stale lock exists: $lock_dir"
-  temporary=""
-  cleanup() {
-    [[ -z "$temporary" ]] || rm -f -- "$temporary"
-    rmdir "$lock_dir" 2>/dev/null || true
-  }
-  trap cleanup EXIT
-
-  # Recheck after acquiring the lock in case another process completed setup.
-  if [[ -e "$ROOTFS_FILE" ]]; then
-    [[ -f "$ROOTFS_FILE" && ! -L "$ROOTFS_FILE" ]] || fail "existing RootFS path is not a regular file: $ROOTFS_FILE"
-    actual_hash "$ROOTFS_FILE" || fail "existing RootFS archive does not match the pinned FEX catalog hash. It was left untouched."
-  else
-    temporary=$(mktemp "$ROOTFS_DIR/.${ROOTFS_NAME}.part.XXXXXX")
-    log "Downloading the official Ubuntu 24.04 x86-64 FEX RootFS."
-    "$CURL" --fail --location --show-error --retry 3 --retry-delay 2 \
-      --connect-timeout 30 --output "$temporary" "$ROOTFS_URL"
-    actual_hash "$temporary" || fail "downloaded RootFS failed the pinned FEX XXH3-64 hash check; it was not installed."
-    chmod 0644 "$temporary"
-    mv -- "$temporary" "$ROOTFS_FILE"
-    temporary=""
-    log "Installed and hash-verified $ROOTFS_FILE."
-  fi
-  cleanup
+  download_tmp=$(mktemp "$ROOTFS_DIR/.Ubuntu_24_04.sqsh.part.XXXXXX")
+  cleanup_download() { rm -f -- "$download_tmp"; }
+  trap cleanup_download EXIT
+  log "Downloading the official Ubuntu 24.04 x86-64 FEX RootFS."
+  "$CURL" --fail --location --show-error --retry 3 --retry-delay 2 \
+    --connect-timeout 30 --output "$download_tmp" "$ROOTFS_URL"
+  actual_hash "$download_tmp" || fail "downloaded RootFS failed the pinned FEX XXH3-64 hash check; it was not installed."
+  chmod 0644 "$download_tmp"
+  mv -- "$download_tmp" "$ROOTFS_ARCHIVE"
   trap - EXIT
+  log "Downloaded and hash-verified $ROOTFS_ARCHIVE."
+fi
+
+# A compressed .sqsh is read-only. Extract it so the guest can later receive
+# x86-64 Wine/Proton packages using apt inside the guest.
+if [[ -e "$ROOTFS_GUEST_DIR" || -L "$ROOTFS_GUEST_DIR" ]]; then
+  guest_valid "$ROOTFS_GUEST_DIR" || fail "existing guest directory is not a valid Ubuntu 24.04 rootfs; it was left untouched: $ROOTFS_GUEST_DIR"
+else
+  [[ "$MODE" == setup ]] || fail "extracted guest directory is missing: $ROOTFS_GUEST_DIR"
+  command -v "$UNSQUASHFS" >/dev/null 2>&1 || fail "unsquashfs is required; install squashfs-tools first."
+  extract_tmp=$(mktemp -d "$ROOTFS_DIR/.Ubuntu_24_04.extract.XXXXXX")
+  cleanup_extract() { rm -rf -- "$extract_tmp"; }
+  trap cleanup_extract EXIT
+  log "Extracting the verified SquashFS into a writable per-user guest directory."
+  "$UNSQUASHFS" -f -d "$extract_tmp" "$ROOTFS_ARCHIVE"
+  guest_valid "$extract_tmp" || fail "extracted filesystem does not look like Ubuntu 24.04; staging directory will be removed."
+  mv -- "$extract_tmp" "$ROOTFS_GUEST_DIR"
+  trap - EXIT
+  log "Installed writable guest RootFS at $ROOTFS_GUEST_DIR."
 fi
 
 if [[ "$MODE" == status ]]; then
-  [[ -f "$ROOTFS_FILE" && ! -L "$ROOTFS_FILE" ]] || fail "RootFS archive is not present for this user: $ROOTFS_FILE"
   config_matches || fail "FEX Config.json does not select $ROOTFS_NAME for this user."
-  log "PASS: $ROOTFS_NAME is present and selected; run --check for a full hash revalidation."
+  log "PASS: writable $ROOTFS_NAME guest is present and selected; run --check for full archive hash verification."
   exit 0
 fi
 
 if [[ "$MODE" == check ]]; then
   config_matches || fail "FEX Config.json does not select $ROOTFS_NAME for this user."
-  log "PASS: $ROOTFS_NAME is present, hash-verified, and selected for this user."
+  log "PASS: archive hash-verified and writable $ROOTFS_NAME guest/config are present."
   exit 0
 fi
 
 write_config
-config_matches || fail "failed to select $ROOTFS_NAME in $CONFIG_FILE"
-log "PASS: $ROOTFS_NAME is hash-verified and selected in $CONFIG_FILE."
+config_matches || fail "failed to select writable guest $ROOTFS_NAME in $CONFIG_FILE"
+log "PASS: archive hash-verified and writable $ROOTFS_NAME guest is selected in $CONFIG_FILE."
 log "FEX guest data: $FEX_DATA_DIR"
-log "Run FEXRootFSFetcher only as this user; no root-owned guest copy was created."
+log "Use this directory for installing x86-64 guest packages; host packages remain on ARM64."
 SETUP
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-setup-fex-rootfs"
 
