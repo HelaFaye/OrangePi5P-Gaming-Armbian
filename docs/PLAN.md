@@ -35,6 +35,7 @@
 - [ ] Validate the RK3588 iGPU desktop path without the MI50.
 - [ ] Validate MI50 display output only if the exact flashed VBIOS and board wiring support it.
 - [x] Add per-user FEX guest provisioning: `vexrock-setup-fex-rootfs` downloads the catalogued Ubuntu 24.04 x86-64 SquashFS, verifies its XXH3-64 catalog hash with `FEXRootFSFetcher`, extracts a writable `RootFS/Ubuntu_24_04/` directory using `unsquashfs`, preserves the user's existing config, and has mocked-download/idempotence/fail-closed tests. The actual guest download and runtime still need target validation.
+- [x] Add `vexrock-fex-smoke` to run `FEXBash -c` against the configured guest and require `uname -m` to report `x86_64`; fixture tests cover the wrapper. Actual execution against the downloaded guest on Orange Pi remains a hardware/user-space validation step.
 - [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. Validate the exact RootFS mount and run a synthetic x86-64 Linux program under FEX, then pin/test Windows Wine/Proton.
 - [ ] Remove unsupported or stale package sources and avoid unpinned installer scripts.
 - [ ] Keep user-owned BIOS/ROM/ISO provisioning separate from the image build.
