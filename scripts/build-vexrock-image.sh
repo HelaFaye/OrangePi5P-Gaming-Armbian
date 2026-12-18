@@ -53,8 +53,12 @@ for arg in "$@"; do
 done
 
 [ -n "${MI50_BUILDER_ROOT:-}" ] || fail 'Set MI50_BUILDER_ROOT to a persistent build volume; do not build in the repository.'
-[[ "$MI50_BUILDER_ROOT" != "$ROOT" && "$MI50_BUILDER_ROOT" != "$ROOT/"* ]] \
-  || fail 'MI50_BUILDER_ROOT must be outside the VexRock checkout.'
+mkdir -p -- "$MI50_BUILDER_ROOT"
+BUILDER_ROOT=$(cd -- "$MI50_BUILDER_ROOT" && pwd -P)
+case "$BUILDER_ROOT" in
+  "$ROOT"|"$ROOT"/*) fail 'MI50_BUILDER_ROOT must resolve outside the VexRock checkout.' ;;
+esac
+export MI50_BUILDER_ROOT="$BUILDER_ROOT"
 [ -d "$ROOT/platform/mi50-arm" ] || fail 'The platform/mi50-arm submodule is missing; initialize submodules before building.'
 [ -x "$ROOT/platform/mi50-arm/scripts/run-mi50-resolute-image-local.sh" ] \
   || fail 'The pinned mi50-arm image runner is missing or not executable.'
