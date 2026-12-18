@@ -332,7 +332,7 @@ command -v "$SETUP" >/dev/null 2>&1 || fail "VexRock FEX RootFS setup command is
 command -v "$FEXBASH" >/dev/null 2>&1 || fail "FEXBash is missing; install the pinned FEX host package."
 "$SETUP" --check || fail "the per-user writable FEX guest is not ready or failed integrity verification."
 
-output=$("$FEXBASH" -c 'test -x /bin/bash && test "$(uname -m)" = x86_64 && printf "FEX_GUEST_ARCH=%s\n" "$(uname -m)")' 2>&1) \
+output=$("$FEXBASH" -c 'test -x /bin/bash && test "$(uname -m)" = x86_64 && printf "FEX_GUEST_ARCH=%s\n" "$(uname -m)"' 2>&1) \
   || fail "FEXBash could not execute the x86-64 guest shell: $output"
 printf '%s\n' "$output"
 grep -Fqx 'FEX_GUEST_ARCH=x86_64' <<< "$output" \
