@@ -18,11 +18,13 @@ cat > "$TMP/bin/FEXBash" <<'FEX'
 printf 'FEXBash' >> "$VEXROCK_FEX_LOG"
 printf ' <%s>' "$@" >> "$VEXROCK_FEX_LOG"
 printf '\n' >> "$VEXROCK_FEX_LOG"
+printf '%s' "${2:-}" > "$VEXROCK_FEX_COMMAND"
 printf '%s\n' "${VEXROCK_FEX_OUTPUT:-FEX_GUEST_ARCH=x86_64}"
 exit "${VEXROCK_FEX_EXIT:-0}"
 FEX
 chmod 0755 "$TMP/bin/setup" "$TMP/bin/FEXBash"
 export VEXROCK_FEX_LOG="$TMP/fex.log"
+export VEXROCK_FEX_COMMAND="$TMP/guest-command.sh"
 export VEXROCK_FEX_SETUP="$TMP/bin/setup"
 export VEXROCK_FEXBASH="$TMP/bin/FEXBash"
 export PATH="$TMP/bin:$PATH"
@@ -31,6 +33,7 @@ bash "$SCRIPT" > "$TMP/output.log"
 grep -Fqx 'FEX_GUEST_ARCH=x86_64' "$TMP/output.log" || fail "successful guest architecture marker missing"
 grep -Fqx 'setup:--check' "$VEXROCK_FEX_LOG" || fail "full RootFS integrity check was not requested"
 grep -Fq 'FEXBash <-c>' "$VEXROCK_FEX_LOG" || fail "FEXBash was not launched in command mode"
+dash -n -c "$(cat "$VEXROCK_FEX_COMMAND")" || fail "guest command is not valid POSIX shell syntax"
 
 if VEXROCK_FEX_OUTPUT='FEX_GUEST_ARCH=aarch64' bash "$SCRIPT" >/dev/null 2>&1; then
   fail "non-x86_64 guest output was accepted"
