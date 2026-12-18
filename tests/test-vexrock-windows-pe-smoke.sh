@@ -37,7 +37,12 @@ grep -Eq '^WINE_GUEST_VERSION=wine-9\.' "$TMP/out" || fail "Wine version marker 
 grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' "$TMP/out" || fail "Windows PE banner was not accepted"
 grep -Fq '<-c>' "$VEXROCK_PE_SMOKE_LOG" || fail "FEXBash command mode was not used"
 grep -Fq 'wineboot-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix bootstrap wrapper is not used"
+grep -Fq 'wine-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "packaged Wine command wrapper is not used"
+grep -Fq 'WINEARCH=win64' "$VEXROCK_PE_SMOKE_COMMAND" || fail "64-bit Wine prefix is not forced"
+grep -Fq 'WINEDEBUG=+loaddll,+module,+seh' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine loader diagnostics are not enabled"
 grep -Fq -- '--init' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix initialisation is missing"
+grep -Fq 'WINE_PREFIX_PRESERVED=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "failed prefix preservation is missing"
+grep -Fq 'wineserver-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine server cleanup wrapper is not used"
 
 if VEXROCK_PE_SMOKE_OUTPUT='FEX_GUEST_ARCH=x86_64
 WINE_GUEST_VERSION=wine-9.0
