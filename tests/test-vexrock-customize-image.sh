@@ -43,6 +43,10 @@ grep -Fq 'apt-get install -y --no-install-recommends fex-emu-armv8.0=2612.1-1~r 
 [[ -x "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" ]] || fail "runtime check utility was not installed"
 grep -Fq 'vulkaninfo --summary' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime check does not probe Vulkan"
+grep -Fq 'for tool in FEX FEXBash FEXLoader' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
+  || fail "runtime check does not report FEX commands"
+grep -Fq 'x86-64 guest RootFS' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
+  || fail "runtime check does not report the guest RootFS state"
 
 : > "$TMP/apt.log"
 if bash "$HOOK" noble rockchip-rk3588 orangepi5-plus yes >/dev/null 2>&1; then
