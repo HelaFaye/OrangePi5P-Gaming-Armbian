@@ -80,7 +80,7 @@ A release must not be described as MI50-supported until the exact target has pas
 ## 2026-12-18 — Additional OpenEra and Wine test gates
 
 - [x] Keep the Wine wrapper for PE execution and parse the version token independently of Ubuntu's optional `wine32` warning.
-- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `199201f1e43413925718af1a384ccbff2a3c7a59`.
+- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `64a29d0cd9c96feec92a7d104dd064614ba86337`.
 - [ ] Run the new exact-head VexRock CI and resolve any OpenEra compilation/test failures.
 - [ ] Re-run the native ARM64 Wine startup and built-in Windows PE test; only after both pass, continue to the OpenEra CLI `--help` launch. These are distinct gates.
 
@@ -92,7 +92,7 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add a fixture test covering wrapper use, prefix initialization, architecture/version markers, and CLI help output.
 - [x] Validate presence of the guest's three Wine wrappers before staging OpenEra.
 - [ ] Re-run the native ARM64 PE and OpenEra CLI smokes after all preceding Windows and Wine gates pass.
-- [ ] Complete MSVC + C++ Core Check + Catch2 validation for OpenEra local save-store candidate `199201f1e43413925718af1a384ccbff2a3c7a59`.
+- [ ] Complete MSVC + C++ Core Check + Catch2 validation for OpenEra local save-store candidate `64a29d0cd9c96feec92a7d104dd064614ba86337`.
 
 
 ## 2026-12-18 — OpenEra LDS instruction follow-up
@@ -102,4 +102,12 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add a dedicated VexRock Windows CI build/test job pinned to `50fa0b43297afb5fb52a1c052905154f3e79c219`.
 - [ ] Pass MSVC + C++ Core Check + full Catch2 suite for OpenEra PR #5.
 - [ ] Continue the remaining LDS instruction audit only after checking exact semantics and translator memory model.
-- [ ] Keep the save-store candidate at its independent immutable pin `199201f1e43413925718af1a384ccbff2a3c7a59` while its compile gate is resolved.
+- [ ] Keep the save-store candidate at its independent immutable pin `64a29d0cd9c96feec92a7d104dd064614ba86337` while its compile gate is resolved.
+
+
+## 2026-12-18 — Save-store file I/O follow-up
+
+- [x] Replace unchecked pointer arithmetic in chunked file I/O with bounded `std::span::subspan` views.
+- [x] Replace flagged signed/unsigned file-length casts with a same-width bit-preserving conversion after rejecting negative file sizes.
+- [ ] Validate the updated save-store candidate `64a29d0cd9c96feec92a7d104dd064614ba86337` with MSVC + C++ Core Check + Catch2.
+- [ ] Keep the DS_WRAP_RTN_B32 test job pinned independently at `50fa0b43297afb5fb52a1c052905154f3e79c219`.
