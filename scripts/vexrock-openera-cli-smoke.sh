@@ -54,9 +54,16 @@ wine_version=$(grep -Eo 'wine-9\.[0-9]+' <<< "$wine_output" | tail -n 1)
 }
 
 wine_prefix=$(mktemp -d /tmp/vexrock-openera-wine.XXXXXX)
+preserve_prefix=0
 cleanup() {
+  status=$?
   "$wine_server" -k >/dev/null 2>&1 || true
-  rm -rf -- "$wine_prefix"
+  if [ "$preserve_prefix" -eq 1 ] || [ "$status" -ne 0 ]; then
+    printf 'WINE_PREFIX_PRESERVED=%s\\n' "$wine_prefix" >&2
+  else
+    rm -rf -- "$wine_prefix"
+  fi
+  return "$status"
 }
 trap cleanup EXIT
 
@@ -64,6 +71,7 @@ export WINEPREFIX="$wine_prefix"
 export WINEARCH=win64
 export WINEDEBUG=-all
 "$wineboot_command" --init > "$wine_prefix/wineboot.log" 2>&1 || {
+  preserve_prefix=1
   echo "Wine could not initialize the fresh 64-bit prefix" >&2
   tail -n 80 "$wine_prefix/wineboot.log" >&2 || true
   exit 68
