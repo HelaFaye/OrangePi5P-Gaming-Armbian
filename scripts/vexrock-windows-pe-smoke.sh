@@ -11,7 +11,7 @@ log() {
 }
 
 [[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
-[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \\
   || fail "run from the normal desktop session, outside a Steam compatibility environment."
 
 SETUP=${VEXROCK_FEX_SETUP:-vexrock-setup-fex-rootfs}
@@ -27,49 +27,97 @@ guest_arch=$(uname -m)
   echo "unexpected guest architecture: $guest_arch" >&2
   exit 51
 }
+
 wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
 [ -n "$wine_binary" ] && [ -x "$wine_binary" ] || {
   echo "the pinned wine64 loader is not installed in the guest" >&2
   exit 52
 }
-wine_version=$("$wine_binary" --version 2>&1)
-case "$wine_version" in
-  wine-9.*) ;;
-  *) echo "unexpected Wine version output: $wine_version" >&2; exit 53 ;;
-esac
-
+wine_command=$(command -v wine-stable || true)
+[ -n "$wine_command" ] && [ -x "$wine_command" ] || {
+  echo "the Ubuntu Wine command wrapper (wine-stable) is not installed" >&2
+  exit 53
+}
 wineboot_binary=$(command -v wineboot-stable || true)
 [ -n "$wineboot_binary" ] && [ -x "$wineboot_binary" ] || {
   echo "the pinned Wine standard suite did not install wineboot-stable" >&2
   exit 56
 }
+wine_server=$(command -v wineserver-stable || true)
+[ -n "$wine_server" ] && [ -x "$wine_server" ] || {
+  echo "the pinned Wine standard suite did not install wineserver-stable" >&2
+  exit 57
+}
+
+wine_version=$("$wine_command" --version 2>&1)
+case "$wine_version" in
+  wine-9.*) ;;
+  *) echo "unexpected Wine version output: $wine_version" >&2; exit 58 ;;
+esac
 
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
+preserve_prefix=0
 cleanup() {
-  "$wine_binary" wineserver -k >/dev/null 2>&1 || true
-  rm -rf -- "$wine_prefix"
+  status=$?
+  WINEPREFIX="$wine_prefix" "$wine_server" -k >/dev/null 2>&1 || true
+  if [ "$preserve_prefix" -eq 1 ] || [ "$status" -ne 0 ]; then
+    printf 'WINE_PREFIX_PRESERVED=%s\n' "$wine_prefix" >&2
+    for dll in kernel32.dll kernelbase.dll ntdll.dll; do
+      path="$wine_prefix/drive_c/windows/system32/$dll"
+      if [ -e "$path" ]; then
+        printf 'WINE_PREFIX_FILE_PRESENT=%s\n' "$path" >&2
+      else
+        printf 'WINE_PREFIX_FILE_MISSING=%s\n' "$path" >&2
+      fi
+    done
+    find "$wine_prefix/drive_c/windows" -maxdepth 2 -type f \\
+      \( -iname 'kernel32.dll' -o -iname 'kernelbase.dll' -o -iname 'ntdll.dll' \) \\
+      -print 2>/dev/null | head -n 30 >&2 || true
+  else
+    rm -rf -- "$wine_prefix"
+  fi
+  return "$status"
 }
 trap cleanup EXIT
 
-# wine64 --version does not initialise a prefix. Invoke the Ubuntu Wine
-# standard-suite wineboot wrapper explicitly before asking the PE loader to
-# start cmd.exe; otherwise an empty prefix can fail to provide kernel32.dll.
-WINEPREFIX="$wine_prefix" WINEDEBUG=-all "$wineboot_binary" --init
+# Use Ubuntu's stable wrappers for both prefix initialisation and PE launch.
+# Calling /usr/lib/wine/wine64 directly bypasses the wrapper's loader setup.
+# Force a clean 64-bit prefix and retain loader diagnostics when startup fails.
+export WINEPREFIX="$wine_prefix"
+export WINEARCH=win64
+export WINEDEBUG=+loaddll,+module,+seh
+
+if "$wineboot_binary" --init > "$wine_prefix/wineboot.log" 2>&1; then
+  :
+else
+  preserve_prefix=1
+  echo "wineboot-stable failed while initialising the 64-bit prefix" >&2
+  tail -n 100 "$wine_prefix/wineboot.log" >&2 || true
+  exit 54
+fi
 
 # Wine's built-in cmd.exe is a Windows PE shipped by Wine; invoking "ver"
-# exercises its x86-64 Windows loader without a user-supplied executable.
-cmd_output=$(WINEPREFIX="$wine_prefix" WINEDEBUG=-all "$wine_binary" cmd /c ver 2>&1) || {
-  printf '%s\n' "$cmd_output" >&2
-  exit 54
-}
-case "$cmd_output" in
-  *Microsoft Windows*) ;;
-  *) echo "Wine cmd.exe did not return a Windows version banner: $cmd_output" >&2; exit 55 ;;
-esac
+# exercises the x86-64 Windows loader without a user-supplied executable.
+if "$wine_command" cmd /c ver > "$wine_prefix/cmd.log" 2>&1; then
+  :
+else
+  preserve_prefix=1
+  echo "wine-stable could not execute its built-in Windows cmd.exe" >&2
+  tail -n 120 "$wine_prefix/cmd.log" >&2 || true
+  exit 55
+fi
+if ! grep -Fq 'Microsoft Windows' "$wine_prefix/cmd.log"; then
+  preserve_prefix=1
+  echo "Wine cmd.exe did not return a Microsoft Windows version banner" >&2
+  tail -n 120 "$wine_prefix/cmd.log" >&2 || true
+  exit 59
+fi
 
+cmd_banner=$(grep -m 1 -F 'Microsoft Windows' "$wine_prefix/cmd.log" | tr -d '\r')
 printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
-printf 'WINDOWS_PE_BANNER=%s\n' "$cmd_output"
+printf 'WINE_COMMAND=%s\n' "$wine_command"
+printf 'WINDOWS_PE_BANNER=%s\n' "$cmd_banner"
 GUEST
 )
 
