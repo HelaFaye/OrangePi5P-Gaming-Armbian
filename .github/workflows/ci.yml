@@ -265,7 +265,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 431e00d5bc767bcf9c0972b21da085cb3df4e43a
+          ref: 133e3b7f36ae5a0835910bf6367a84a1052f8bbe
           path: OpenEra-LocalSave
 
       - name: Configure, build and test with MSVC + C++ Core Check
