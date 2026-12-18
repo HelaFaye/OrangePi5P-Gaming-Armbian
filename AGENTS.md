@@ -24,3 +24,13 @@
 - Validate image customization in a disposable build environment before recommending a flash.
 - Distinguish PCIe enumeration, driver binding, DRM render-node availability, Vulkan device enumeration, KFD/ROCm discovery, and actual compute execution as separate gates.
 - Update `docs/PROGRESS.md` and `docs/PLAN.md` with material changes.
+
+## FEX and Windows-runtime separation
+
+- Keep the ARM64 FEX host and x86-64 guest separate. The image customizer may install the pinned ARM64 FEX packages and guest-management tools, but it must not download a full x86-64 RootFS or install guest Wine during image assembly.
+- `fex-emu-wine` is the FEX ARM64EC/WoW64 compatibility-module package; it is not the Windows Wine runtime. Do not mark ARM64EC Wine as available until an actual AArch64 Wine build has been produced and tested with those modules.
+- Provision the Ubuntu 24.04 x86-64 guest per user with `vexrock-setup-fex-rootfs`. It must run unprivileged, verify the FEX catalog XXH3-64, extract a writable guest, preserve existing FEX configuration, and fail closed on corrupt archives/configuration.
+- Use FEX's official `chroot.py` path through `vexrock-fex-guest-chroot` for guest package management. Do not use `FEXBash` as a chroot or package installer; reserve it for unprivileged guest command execution/smoke tests.
+- Guest Windows Wine is a separate opt-in operation through `vexrock-install-guest-wine`. Keep the pinned x86-64 Wine packages inside the guest; never install x86 Wine packages into the ARM64 host. Do not install Proton, Steam, or VKD3D-Proton until separate package/version and Vulkan-feature qualification is recorded.
+- CI fixtures use fake package managers, fetchers, chroot tools, and FEX launchers. They establish script control flow only; they do not download a guest, run FEX, install Wine, execute Windows applications, or qualify the Orange Pi/MI50 hardware.
+- The ARM64EC/WoW64 approach is an experimental alternative. Do not treat the presence of the FEX module package as proof of a complete ARM64 Wine runtime or title compatibility.
