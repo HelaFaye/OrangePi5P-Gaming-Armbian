@@ -16,11 +16,11 @@ Shared kernel, firmware, coherency, and ROCm changes belong in `mi50-arm` first.
 |---|---|
 | Submodule path | `platform/mi50-arm` |
 | Repository | `https://github.com/HelaFaye/mi50-arm.git` |
-| Pinned commit | `a98370827e9f6eafbb6bf9649b5407f84cd6ef49` |
+| Pinned commit | `bf02e42316151ce58a6350b3f38a6183a5f1dd93` |
 | Lock file | `userpatches/config/platform-core.lock` |
 | Git submodule declaration | `.gitmodules` |
 
-This VexRock integration branch pins the core's downstream image-hook contract at `a98370827e9f6eafbb6bf9649b5407f84cd6ef49`, the current head of mi50-arm PR #22. This is a review dependency, not yet a production pin: PR #22 must pass exact-head CI and merge before VexRock's release branch is repinned to the resulting merge commit. The gitlink remains immutable. It is not the separate unmerged Linux 6.18.68 follow-up branch. Updating the pin requires review of the core commit, kernel/ROCm source locks, CI results, patch provenance, and downstream compatibility; do not follow a moving branch automatically.
+This VexRock integration branch pins the core's downstream image-hook contract at `bf02e42316151ce58a6350b3f38a6183a5f1dd93`, the current head of mi50-arm PR #22. This is a review dependency, not yet a production pin: PR #22 must pass exact-head CI and merge before VexRock's release branch is repinned to the resulting merge commit. The gitlink remains immutable. It is not the separate unmerged Linux 6.18.68 follow-up branch. Updating the pin requires review of the core commit, kernel/ROCm source locks, CI results, patch provenance, and downstream compatibility; do not follow a moving branch automatically.
 
 CI checks out the submodule at the gitlink SHA and runs `tests/test-platform-core.sh`, which compares the submodule configuration, lock file, gitlink object, and checked-out commit. A gitlink pin alone does not build an image or prove hardware operation.
 
