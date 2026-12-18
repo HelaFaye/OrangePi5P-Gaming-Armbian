@@ -166,3 +166,10 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added `scripts/vexrock-wine-smoke.sh`, an unprivileged user-level command that first verifies the per-user FEX guest/archive, executes a package-database lookup for the installed `wine64` loader inside FEXBash, runs `wine64 --version`, and requires a Wine 9.x version string.
 - Added `tests/test-vexrock-wine-smoke.sh` and installed the command in the image customizer. CI tests the successful version marker and rejects wrong guest architecture, wrong Wine major, FEX launch failure, and Steam compatibility context.
 - The command validates FEX guest shell + Wine loader startup only. It does not launch a Windows PE executable, exercise WoW64/ARM64EC, create a Wine prefix, test graphics, or run GTA VI.
+
+## 2026-12-17 — Wine loader startup under FEX
+
+- Added `scripts/vexrock-wine-smoke.sh`, installed as `vexrock-wine-smoke` for the gaming user. It verifies the guest archive/hash, runs the installed `/usr/lib/wine/wine64 --version` through FEXBash, requires the guest to report `x86_64`, and requires Wine 9.x.
+- Added `tests/test-vexrock-wine-smoke.sh` and byte-for-byte customizer integration coverage. The fixture mocks FEXBash and rejects the wrong guest architecture, wrong Wine major, Steam compatibility environments, and FEX launch errors.
+- Latest exact-head CI run [50228282011](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50228282011) passed all four jobs at `44be6d562e9c680e9237123a73b43f2763cb9d93`: native x86-64 script/lint tests, native ARM64 script/lint tests, workflow lint, and live Armbian board metadata.
+- CI exercises fake FEX/Wine output; it does not start Wine on the real guest or run a Windows PE executable. The next target-side gates are actual FEX guest extraction, guest Wine package installation, Wine 9.x startup, then a minimal x86-64 Windows PE program before any Direct3D 12/VKD3D-Proton test.
