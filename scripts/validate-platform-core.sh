@@ -39,6 +39,8 @@ read -r mode type sha path <<< "$gitlink"
   || fail "expected a gitlink (mode 160000, type commit), got: $gitlink"
 [[ "$sha" == "$MI50_CORE_COMMIT" ]] \
   || fail "gitlink $sha does not match locked core commit $MI50_CORE_COMMIT"
+[[ "$path" == "$MI50_CORE_GITLINK_PATH" ]] \
+  || fail "gitlink path '$path' does not match lock '$MI50_CORE_GITLINK_PATH'"
 
 checkout="$ROOT/$MI50_CORE_GITLINK_PATH"
 [[ -d "$checkout" ]] || fail "submodule checkout missing; initialize submodules before building"
