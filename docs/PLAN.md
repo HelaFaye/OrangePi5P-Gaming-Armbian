@@ -75,3 +75,11 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Preserve the failed prefix and collect Wine loader diagnostics so a remaining `kernel32.dll` failure can be classified from the actual prefix and module-load trace.
 - [x] Extend fixture tests to check wrapper use, 64-bit prefix selection, and diagnostic retention.
 - [ ] Re-run the real FEX/Wine PE test on native ARM64 CI at the new immutable branch head. The wrapper correction is a hypothesis to test, not a demonstrated fix.
+
+
+## 2026-12-18 — Additional OpenEra and Wine test gates
+
+- [x] Keep the Wine wrapper for PE execution and parse the version token independently of Ubuntu's optional `wine32` warning.
+- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `b8a001a0115b8eaf9c5c96597e7c33428fdf3f51`.
+- [ ] Run the new exact-head VexRock CI and resolve any OpenEra compilation/test failures.
+- [ ] Re-run the native ARM64 Wine startup and built-in Windows PE test; only after both pass, continue to the OpenEra CLI `--help` launch. These are distinct gates.
