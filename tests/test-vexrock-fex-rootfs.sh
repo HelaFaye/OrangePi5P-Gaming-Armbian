@@ -46,9 +46,12 @@ while (($#)); do
 done
 [[ -n "$destination" && -n "${archive:-}" ]]
 grep -qx 'vexrock-rootfs-test-fixture' "$archive"
-mkdir -p "$destination/bin" "$destination/etc"
+mkdir -p "$destination/bin" "$destination/etc" "$destination/usr/bin"
 printf '#!/bin/sh\nexit 0\n' > "$destination/bin/bash"
 chmod 0755 "$destination/bin/bash"
+printf '#!/bin/sh\nexit 0\n' > "$destination/usr/bin/python3"
+chmod 0755 "$destination/usr/bin/python3"
+printf '#!/usr/bin/env python3\n' > "$destination/chroot.py"
 printf 'ID=ubuntu\nVERSION_ID="24.04"\n' > "$destination/etc/os-release"
 UNSQUASH
 chmod 0755 "$TMP/bin/FEXRootFSFetcher" "$TMP/bin/curl" "$TMP/bin/unsquashfs"
@@ -77,6 +80,7 @@ JSON
 bash "$SCRIPT"
 ROOTFS_ARCHIVE="$XDG_DATA_HOME/fex-emu/RootFS/Ubuntu_24_04.sqsh"
 ROOTFS_GUEST="$XDG_DATA_HOME/fex-emu/RootFS/Ubuntu_24_04"
+[[ "$(bash "$SCRIPT" --path)" == "$ROOTFS_GUEST" ]] || fail "--path did not print the current user guest path"
 CONFIG_FILE="$XDG_CONFIG_HOME/fex-emu/Config.json"
 [[ -s "$ROOTFS_ARCHIVE" ]] || fail "compressed RootFS archive was not installed"
 [[ -x "$ROOTFS_GUEST/bin/bash" && -s "$ROOTFS_GUEST/etc/os-release" ]] \
