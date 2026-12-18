@@ -92,5 +92,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added `tests/test-vexrock-customize-image.sh` with fake dpkg/apt-get, temporary rootfs, and negative tests for wrong release, board, desktop mode, and architecture. CI now runs the test and ShellCheck.
 - Ubuntu package catalogue evidence checked on 2026-12-17: Resolute ARM64 packages are available for mesa-vulkan-drivers, vulkan-tools, vulkan-validationlayers, xwayland, and gamemode. No package is pulled from an external PPA.
 - FEX installation remains deferred pending exact package and RootFS pins. The current FEX installer code accepts Ubuntu 26.04 and the PPA has a Resolute suite directory, but the ARM64 package index/version set has not been verified. FEX's public RootFS link list currently has an Ubuntu 24.04 x86-64 guest but no 26.04 artifact (the source repo has a 26.04 build recipe). Validate and pin the FEX packages and guest RootFS before enabling it. Valve's Proton README says ARM64 Proton builds cannot be used in x86 Steam running through FEX; use an x86-64 guest runtime.
-- Updated the VexRock gitlink and lock to mi50-arm PR #22 head `bf02e42316151ce58a6350b3f38a6183a5f1dd93`, which provides the downstream hook interface. This is a stacked review dependency, not a production pin until PR #22 passes exact-head CI and merges.
+- Updated the VexRock gitlink and lock to mi50-arm PR #22 head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71`, which provides the downstream hook interface. This is a stacked review dependency, not a production pin until PR #22 passes exact-head CI and merges.
 - No full VexRock image build, Orange Pi boot, MI50 PCIe/Vulkan test, FEX/Wine/Proton runtime test, or GTA VI launch has been performed.
+
+
+### Shared core validation update — 2026-12-18
+
+- mi50-arm PR #22 exact head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` passed standard CI run [50218101093](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101093) and GFX906 compile workflow [50218101095](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101095).
+- The GFX906 workflow successfully compiled a test HSACO kernel and the bitsandbytes HIP backend for gfx906, and passed x86-64/AArch64 libdrm compile experiments. The physical self-hosted MI50 job was skipped. These are compile results, not GPU execution or Orange Pi hardware qualification.
+- Advanced VexRock's submodule and lock candidate to the exact tested core PR head. It remains a draft dependency until core PR #22 merges; the VexRock exact-head CI must pass again on the updated gitlink.
