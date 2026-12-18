@@ -244,6 +244,12 @@ jobs:
             echo 'Pinned Wine loader is missing from the guest.' >&2
             exit 1
           }
+          for wrapper in wine-stable wineboot-stable wineserver-stable; do
+            test -x "$guest_root/usr/bin/$wrapper" || {
+              echo "Packaged Wine wrapper is missing from the guest: $wrapper" >&2
+              exit 1
+            }
+          done
           test -f openera-dist/openera.exe
           install -d "$guest_root/tmp/vexrock-openera"
           cp -a openera-dist/. "$guest_root/tmp/vexrock-openera/"
