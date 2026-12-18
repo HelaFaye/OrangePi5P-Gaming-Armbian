@@ -8,10 +8,11 @@
 
 OpenEra is the most relevant public project identified for the target. It describes itself as an experimental Xbox GameCore (Series X|S) compatibility runtime. It loads an unpacked title folder containing `MicrosoftGame.config`, reimplements console system modules, translates console graphics to desktop Direct3D 12, and runs the x86-64 title code.
 
-- Repository: https://github.com/PlutonusDev/OpenEra
-- Audited immutable source commit: `4512c123b1c4330e91daa361ebd2cc5c04b63573` (2026-12-04, `graphics: recompile graphics pipelines made from native code`).
-- License: GPL-3.0. OpenEra remains an external reference/runtime candidate. Do not copy, embed, or relabel its code as VexRock-owned or under VexRock's proposed Apache-2.0 scope.
-- Upstream CI for that exact commit: https://github.com/PlutonusDev/OpenEra/actions/runs/47327138219 — all four jobs passed: compatibility docs, MSVC + C++ Core Check build/test, Clang-CL build/test, and clang-format/clang-tidy. This proves the upstream Windows x64 source build/tests only.
+- Owned fork: https://github.com/HelaFaye/OpenEra (parent: https://github.com/PlutonusDev/OpenEra).
+- Fork `main` baseline: `4512c123b1c4330e91daa361ebd2cc5c04b63573` (2026-12-04, `graphics: recompile graphics pipelines made from native code`), identical to the upstream commit at the time of audit.
+- Current fork candidate: [PR #1](https://github.com/HelaFaye/OpenEra/pull/1), branch `fix/rdna2-vop1-and-texture-layout-validation`, immutable head `ffc3f41df928c45e1605ac642acf305b11805229`. It contains focused OpenEra-native C++ fixes for operandless RDNA2 VOP1 decode and GFX10 texture-mode validation, discovered during the Belobug handoff audit. Its own fork CI status has not yet appeared in the GitHub Actions API; do not claim those changes are built/tested until a check reports a result.
+- License: GPL-3.0. Keep the OpenEra implementation in its own repository and license scope; do not vendor it into VexRock or silently include it in VexRock's proposed Apache-2.0 scope.
+- Upstream CI for the common baseline commit: https://github.com/PlutonusDev/OpenEra/actions/runs/47327138219 — all four jobs passed (compatibility docs, MSVC + C++ Core Check build/test, Clang-CL build/test, and clang-format/clang-tidy). This baseline evidence does not cover HelaFaye/OpenEra PR #1.
 
 ### Upstream constraints observed at the audited commit
 
@@ -23,10 +24,10 @@ OpenEra is the most relevant public project identified for the target. It descri
 - **Packages:** the XVD/XVC parser handles header/section/region metadata for unencrypted inputs. Reading unencrypted volumes is listed as future work; encrypted packages are explicitly out of scope under its clean-room policy. OpenEra does not decrypt or unpack game packages and requires an already-unpacked title folder supplied by the user.
 
 Primary references (audited at the immutable commit above):
-- README: https://github.com/PlutonusDev/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/README.md
-- Compatibility matrix: https://github.com/PlutonusDev/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/COMPATIBILITY.md
-- Clean-room / contribution policy: https://github.com/PlutonusDev/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/CONTRIBUTING.md
-- Build constraints: https://github.com/PlutonusDev/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/CMakeLists.txt
+- README: https://github.com/HelaFaye/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/README.md
+- Compatibility matrix: https://github.com/HelaFaye/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/COMPATIBILITY.md
+- Clean-room / contribution policy: https://github.com/HelaFaye/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/CONTRIBUTING.md
+- Build constraints: https://github.com/HelaFaye/OpenEra/blob/4512c123b1c4330e91daa361ebd2cc5c04b63573/CMakeLists.txt
 - Microsoft package formats: https://learn.microsoft.com/en-us/gaming/game-publishing/tutorial-xbox-managed/how-to-create-a-package
 
 ## Fit against VexRock's target
@@ -46,7 +47,7 @@ MI50 gfx906 is not an RDNA2 GPU. OpenEra's RDNA2-to-DXIL recompiler does not by 
 
 ## Safety, provenance and content boundary
 
-- Keep OpenEra source and binaries external and GPL-3.0-licensed. Do not vendor or copy its implementation into VexRock.
+- Keep OpenEra source and binaries in the owned `HelaFaye/OpenEra` repository and under its GPL-3.0 license. Do not vendor or copy its implementation into VexRock.
 - Follow OpenEra's clean-room policy: use public specifications and permitted observations; do not use leaked source, private SDK material, console firmware, keys, certificates, or decompiled Microsoft binaries.
 - Do not implement or automate decryption of retail XVC packages, key extraction, console security circumvention, or package bypass. Encrypted-package support is explicitly outside the candidate runtime's scope.
 - Do not place game packages, executables, dumps, assets, keys, personal console data, or compatibility logs containing such material in GitHub, CI artifacts, issues, or VexRock.
@@ -54,8 +55,8 @@ MI50 gfx906 is not an RDNA2 GPU. OpenEra's RDNA2-to-DXIL recompiler does not by 
 
 ## CI and qualification sequence
 
-1. Build the pinned OpenEra source with its supported Windows x64 toolchain and run its upstream unit tests (upstream exact-commit CI is already green).
-2. **CI implementation added; exact-head result pending.** The VexRock PR workflow now has a Windows x64 job that checks out the immutable OpenEra commit, builds/tests it, and uploads the app directory; a dependent native ARM64 job installs the FEX 2612.1 Noble ARM64 packages, provisions the catalogued x86-64 guest, installs the pinned guest Wine, runs actual FEX/Wine/Windows-PE smoke checks, and launches only OpenEra's `--help` CLI path. No game data is used. Keep this result separate from upstream Windows CI and physical-board testing.
+1. Build the owned `HelaFaye/OpenEra` fork at an immutable commit with its supported Windows x64 toolchain and run its unit tests. The fork's PR #1 head is the current implementation candidate; its own Actions status is not yet visible.
+2. VexRock PR CI now builds the pinned OpenEra source on Windows x64 and has passed the MSVC + C++ Core Check build/tests for baseline commit `4512c123b1c4330e91daa361ebd2cc5c04b63573` in run [50237241951](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50237241951). Its dependent native ARM64 job also provisioned the real FEX guest, passed the x86-64 guest smoke, installed Wine 9.0, and passed the Wine `--version` smoke. Its Windows-PE test then failed with `wine: could not load kernel32.dll, status c0000135`: the prefix had not been initialized. The guest installer and PE smoke now install/verify Ubuntu's Wine standard suite and explicitly run `wineboot-stable --init` before `cmd.exe /c ver`; exact-head CI for those corrections is pending. No OpenEra CLI-under-Wine success is claimed yet.
 3. If that succeeds, test an original synthetic GameCore-style PE fixture only after its `MicrosoftGame.config` format and OpenEra's test interface are verified. It must contain no proprietary or retail game content.
 4. Assess whether OpenEra's Windows graphics/runtime dependencies can operate under Wine/FEX and whether a Linux/ARM64 port is realistically maintainable without copying GPL-3.0 code into VexRock's separate license scope.
 5. Separately qualify the MI50 path: PCIe/BAR, AMDGPU/DRM, Vulkan enumeration, required Vulkan extensions/features, and real Vulkan workload. Then validate D3D12/VKD3D-Proton translation and the specific GameCore graphics APIs.
@@ -64,4 +65,4 @@ MI50 gfx906 is not an RDNA2 GPU. OpenEra's RDNA2-to-DXIL recompiler does not by 
 
 ## Current result
 
-No local GTA VI execution path is currently demonstrated. OpenEra is a concrete upstream research candidate, but its Windows x64 host assumptions, early GameCore API coverage, incomplete D3D12.x translation, MI50 graphics gap, and encrypted-package exclusion are significant blockers. The next bounded experiment is to launch the pinned OpenEra CLI under Wine/FEX in ARM64 CI without a game title.
+No local GTA VI execution path is currently demonstrated. OpenEra is a concrete upstream research candidate, but its Windows x64 host assumptions, early GameCore API coverage, incomplete D3D12.x translation, MI50 graphics gap, and encrypted-package exclusion are significant blockers. The next bounded experiment is to rerun the corrected Wine prefix bootstrap, then launch the pinned owned-fork OpenEra CLI under Wine/FEX in ARM64 CI without a game title.
