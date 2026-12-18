@@ -46,7 +46,7 @@ while (($#)); do
       ;;
     --command)
       [[ "$MODE" == interactive && $# -ge 2 ]] || fail "--command requires one quoted command string and cannot be combined with --check/--status."
-      MODE=command
+      MODE='command'
       COMMAND_TEXT=$2
       shift 2
       ;;
