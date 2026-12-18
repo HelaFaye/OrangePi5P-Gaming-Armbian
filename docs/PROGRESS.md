@@ -141,3 +141,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - FEX `Config.json` now selects the directory name `Ubuntu_24_04`, not the compressed archive filename. The original `.sqsh` is retained to allow a future full XXH3-64 integrity check.
 - The test fixture supplies a fake `unsquashfs`, verifies the guest has executable `bin/bash` and Ubuntu 24.04 `etc/os-release`, checks config selection and proves repeat setup does not redownload or re-extract.
 - Ubuntu Resolute ARM64 package index reports `squashfs-tools` version `1:4.7.5-1` (includes `unsquashfs`). Source: [Ubuntu Resolute ARM64 package metadata](https://aptpeek.dev/ubuntu/resolute/main/arm64/squashfs-tools/1%3A4.7.5-1).
+
+## 2026-12-17 — Writable x86-64 FEX guest and execution smoke command
+
+- Changed per-user RootFS setup from selecting the read-only `.sqsh` file to extracting the verified image with `unsquashfs` into a writable `RootFS/Ubuntu_24_04/` directory. FEX `Config.json` now selects `RootFS=Ubuntu_24_04`. The compressed archive remains alongside the extracted guest for future XXH3-64 rechecks.
+- Replaced `squashfuse` with `squashfs-tools` in the Resolute ARM64 image package set. The public package index lists ARM64 `squashfs-tools` version `1:4.7.5-1`, which provides `unsquashfs`.
+- Expanded `tests/test-vexrock-fex-rootfs.sh` with a fake `unsquashfs`; it checks the extracted guest has executable `/bin/bash` and an Ubuntu 24.04 `/etc/os-release`, config selects the directory, and repeat runs do not re-download/re-extract. Corrupt archive and malformed config cases remain fail-closed.
+- Added `scripts/vexrock-fex-smoke.sh`, an explicit non-root command. It performs the full RootFS archive check and runs `FEXBash -c` to verify the guest reports `uname -m=x86_64`.
+- Added `tests/test-vexrock-fex-smoke.sh` and installed the smoke command through the VexRock image customizer. CI runs both new FEX tests on x86-64 and native ARM64, with ShellCheck.
+- FEX source `Source/Tools/FEXBash/FEXBash.cpp` confirms that command mode invokes `FEX /bin/sh -c` inside the configured RootFS. This establishes the correct smoke-test mechanism; no actual FEX execution on the board has been demonstrated yet.
