@@ -9,7 +9,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf -- "$TMP"' EXIT
 GUEST="$TMP/guest"
 mkdir -p "$TMP/bin" "$GUEST/usr/bin" "$GUEST/chroot/var/tmp" "$GUEST/var/tmp"
-touch "$GUEST/chroot.py"
+printf '#!/usr/bin/env python3\\n# mock FEX guest chroot entrypoint\\n' > "$GUEST/chroot.py"
 printf '#!/bin/sh\n' > "$GUEST/usr/bin/python3"
 chmod 0755 "$GUEST/usr/bin/python3"
 
