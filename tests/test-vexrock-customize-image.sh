@@ -28,7 +28,7 @@ bash "$HOOK" resolute rockchip-rk3588 orangepi5-plus yes
 grep -Fq 'install -y --no-install-recommends gamemode mesa-vulkan-drivers vulkan-tools vulkan-validationlayers xwayland' "$VEXROCK_APT_LOG" \
   || fail "expected Resolute ARM64 gaming diagnostics package set was not requested"
 [[ -s "$TMP/rootfs/etc/vexrock/runtime-policy.conf" ]] || fail "VexRock runtime policy was not installed"
-grep -Fq 'VEXROCK_FEX=deferred-pending-resolute-build-qualification' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
+grep -Fq 'VEXROCK_FEX=deferred-pending-resolute-arm64-package-and-x86-64-rootfs-pins' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "FEX was not explicitly deferred"
 [[ -x "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" ]] || fail "runtime check utility was not installed"
 grep -Fq 'vulkaninfo --summary' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
