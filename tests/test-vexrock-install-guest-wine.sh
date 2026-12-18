@@ -29,10 +29,11 @@ grep -Fq -- '--command ' "$VEXROCK_WINE_LOG" || fail "Wine installation was not 
 grep -Fq "WINE_VERSION='9.0~repack-4build3'" "$VEXROCK_WINE_COMMAND" || fail "Wine version was not explicitly pinned"
 grep -Fq '"wine=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "pinned Wine standard-suite package request missing"
 grep -Fq '"wine64=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "pinned wine64 package request missing"
+grep -Fq 'command -v wine-stable' "$VEXROCK_WINE_COMMAND" || fail "packaged Wine command wrapper is not validated"
 grep -Fq 'command -v wineboot-stable' "$VEXROCK_WINE_COMMAND" || fail "Wine prefix bootstrap wrapper is not validated"
 grep -Fq '"wine64-preloader=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "matching pinned wine64 preloader request missing"
 grep -Fq 'dpkg-query -L wine64' "$VEXROCK_WINE_COMMAND" || fail "Wine loader path is not discovered from the package"
-grep -Fq '"$wine_binary" --version' "$VEXROCK_WINE_COMMAND" || fail "Wine binary version verification missing"
+grep -Fq '"$wine_command" --version' "$VEXROCK_WINE_COMMAND" || fail "packaged Wine wrapper version verification missing"
 
 if VEXROCK_WINE_EXIT=31 bash "$SCRIPT" >/dev/null 2>&1; then
   fail "guest Wine installation failure was reported as success"
