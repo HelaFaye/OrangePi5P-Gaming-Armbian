@@ -11,7 +11,7 @@ log() {
 }
 
 [[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
-[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \\
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
   || fail "run from the normal desktop session, outside a Steam compatibility environment."
 
 SETUP=${VEXROCK_FEX_SETUP:-vexrock-setup-fex-rootfs}
@@ -70,8 +70,8 @@ cleanup() {
         printf 'WINE_PREFIX_FILE_MISSING=%s\n' "$path" >&2
       fi
     done
-    find "$wine_prefix/drive_c/windows" -maxdepth 2 -type f \\
-      \( -iname 'kernel32.dll' -o -iname 'kernelbase.dll' -o -iname 'ntdll.dll' \) \\
+    find "$wine_prefix/drive_c/windows" -maxdepth 2 -type f \
+      \( -iname 'kernel32.dll' -o -iname 'kernelbase.dll' -o -iname 'ntdll.dll' \) \
       -print 2>/dev/null | head -n 30 >&2 || true
   else
     rm -rf -- "$wine_prefix"
