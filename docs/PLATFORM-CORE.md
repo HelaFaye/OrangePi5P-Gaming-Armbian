@@ -68,13 +68,21 @@ The wrapper is covered by shell tests and exact-head CI, but no VexRock image ha
 
 Do not merge the existing VexRock PR #10 pinned vendor-kernel baseline as the MI50 platform base without reconciling it with this core. PR #10 selects a separate RK35xx vendor kernel source and its own AMDGPU/KFD config path; independently enabling those alongside the core would create competing kernel/driver ownership and patch provenance.
 
-## GTA VI downstream validation sequence
+## GTA VI feasibility and downstream validation
 
-1. Boot the exact mi50-arm-derived image and run its read-only board/GPU diagnostics.
-2. Validate MI50 PCIe link training, BAR resources, AMDGPU binding, firmware loading, DRM render node, and the RADV Vulkan device.
-3. Validate the required Vulkan extensions and D3D12 features through the selected VKD3D-Proton version. GFX906 mesh-shader support must be measured, not assumed.
-4. Add and test FEX, an x86-64 root filesystem, Wine/Proton, VKD3D-Proton, and controller/input support in the VexRock layer.
-5. Test a synthetic Windows x86-64 D3D12 program first. Then validate VexRock's GTA VI compatibility path against the user's locally supplied game package; keep all copyrighted game payloads outside the repository and CI.
-6. Measure the 16 GB host memory ceiling, MI50 VRAM use, and frame times. The MI50's HBM is not host RAM.
+### Current platform constraint — checked 2026-12-17
+
+Rockstar's current platform listing identifies **PlayStation 5 and Xbox Series X|S** as the available GTA VI platforms; it does not list a Windows PC release ([Rockstar platform/edition support](https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions), [Rockstar launch announcement](https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available)). Do not assume a Windows x86-64 GTA VI executable exists.
+
+The Xbox packaging model is distinct from Windows PC packaging: Microsoft's GDK documentation specifies **XVC for Xbox console games** and **MSIXVC for PC games** ([Microsoft game-package guidance](https://learn.microsoft.com/en-us/gaming/game-publishing/tutorial-xbox-managed/how-to-create-a-package)). The current VexRock FEX + x86-64 Ubuntu guest + Wine path is a Windows-PC compatibility path. Wine's built-in `cmd.exe /c ver` smoke test proves only that the generic Wine Windows-PE loader reaches its version command; it does not parse, install, launch, or emulate an Xbox Series X|S XVC package, Xbox OS, or Gaming Runtime. Do not count the Wine/PE smoke as GTA VI compatibility evidence.
+
+### Required decision and gates
+
+1. Keep the existing FEX guest, guest chroot, Wine installer, Wine startup, and Windows-PE smoke as reusable **generic Windows-PC runtime groundwork** in VexRock. Do not describe it as a GTA VI launcher.
+2. For the currently released Xbox edition, first conduct a separate feasibility and legal review of the Xbox Series X|S package/runtime boundary: XVC packaging, platform services, title identity/signing, executable ABI, OS/GDK dependencies, graphics command interface, and the available evidence for any compatible runtime. Do not assume that a retail console package can be decrypted, installed, or executed on Linux; do not put game packages, keys, dumps, or proprietary assets in git or CI.
+3. Reassess this path if Rockstar publishes a Windows PC edition. Only then treat x86-64 FEX + Wine/Proton as a candidate execution route, subject to the game's actual DRM/launcher requirements and measured Vulkan/D3D12 compatibility.
+4. Before any local game launch claim, validate the exact Orange Pi 5 Plus image and MI50 hardware: PCIe link and BAR resources, AMDGPU binding and firmware, DRM render node, RADV device enumeration, required Vulkan extensions/features, and a real Vulkan workload.
+5. For a Windows-PC route, test a synthetic x86-64 D3D12 workload under the selected Wine/Proton + VKD3D-Proton stack before attempting the game. Record the exact runtime, driver, GPU, extensions, feature results, logs, and frame-time/memory measurements.
+6. Keep cloud streaming as a distinct remote-play option, not evidence that GTA VI executes locally on the RK3588/MI50.
 
 All game packages, binaries, assets, dumps, shader caches, screenshots, and recordings remain outside git and CI. Hardware and game-compatibility claims require exact target evidence.
