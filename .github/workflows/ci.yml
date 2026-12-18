@@ -52,6 +52,12 @@ jobs:
 
       - name: Verify immutable mi50-arm platform core pin
         run: bash tests/test-platform-core.sh
+      
+      - name: Test VexRock downstream image customizer
+        run: bash tests/test-vexrock-customize-image.sh
+
+      - name: ShellCheck VexRock image customizer
+        run: shellcheck --severity=warning scripts/vexrock-customize-image.sh tests/test-vexrock-customize-image.sh
 
       - name: Check whitespace errors
         run: git diff --check
