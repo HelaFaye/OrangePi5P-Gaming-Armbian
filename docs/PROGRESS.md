@@ -68,3 +68,12 @@ No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was add
 ## 2026-12-17 — licensing baseline and branch-reference refresh
 
 Refreshed VexRock's licensing policy and third-party inventory to identify current `main@1e9b4842263510aff28587bd736d6241b2aece02`. Updated the implementation PR references: PR #1 `0a1351fc58769e201573ba197b4a4b75dcf11c1a`, PR #2 `83b19ff9747805698e4143484770e557e0f9a542` (stacked on #1), and PR #3 `2cb364f1711d40fe919a53c975413311d075aee1`. The contributor-history follow-up is PR #5. Apache-2.0 remains a candidate only for cleared VexRock-authored tooling/docs/tests and original image glue; Armbian, Linux, U-Boot, Rockchip DDR and extractor terms remain independent. No root license, image, firmware binary, SBOM or notice bundle was added.
+
+## 2026-12-17 — Establish VexRock dependency on the shared mi50-arm core
+
+- Confirmed the ownership boundary: `HelaFaye/mi50-arm` is the common RK3588/MI50 platform core; VexRock is the downstream Orange Pi gaming distribution. Kernel/AMDGPU/KFD/coherency/firmware/ROCm platform work belongs in the core; gaming desktop packages, FEX/Wine/Proton, VKD3D-Proton, controllers, launchers, and per-game configuration belong in VexRock.
+- Added `.gitmodules` and the immutable `platform/mi50-arm` gitlink, pinned to core main commit `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5`. Added `userpatches/config/platform-core.lock` and `scripts/validate-platform-core.sh` / `tests/test-platform-core.sh` to cross-check the gitlink, lock, submodule URL, and checked-out SHA.
+- Updated CI to initialize the pinned submodule and run the pin-validation test on x86-64 and native ARM64 runners.
+- Documented the downstream boundary and image-build limitation in `docs/PLATFORM-CORE.md`. The core currently provides a platform base image; VexRock still needs a reviewed downstream overlay contract before it can produce a complete gaming image.
+- Deliberately did not import VexRock PR #10's separate RK35xx vendor kernel path. It must be reconciled with the shared core before any image-build integration; no duplicate AMDGPU/KFD patch stack is intended.
+- This branch has not yet passed its new exact-head CI. No VexRock gaming image has been built, and no physical Orange Pi/MI50 or GTA VI test has been performed.
