@@ -130,19 +130,19 @@ jobs:
         run: echo "Validated Armbian build framework revision ${{ steps.upstream.outputs.framework_sha }}"
 
   # This exploratory path is limited to VexRock PRs. It builds an immutable
-  # upstream OpenEra source revision on Windows, then attempts only CLI startup
+  # HelaFaye/OpenEra candidate revision on Windows, then attempts only CLI startup
   # under the real FEX + Wine stack on a native ARM64 hosted runner. No game
   # package, title folder, key, or proprietary payload is supplied.
   openera-windows-build:
-    name: Build and test pinned OpenEra (Windows x64)
+    name: Build and test OpenEra fork candidate (Windows x64)
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
     runs-on: windows-latest
     steps:
-      - name: Check out pinned OpenEra source
+      - name: Check out pinned OpenEra fork candidate
         uses: actions/checkout@v7
         with:
-          repository: PlutonusDev/OpenEra
-          ref: 4512c123b1c4330e91daa361ebd2cc5c04b63573
+          repository: HelaFaye/OpenEra
+          ref: ffc3f41df928c45e1605ac642acf305b11805229
           path: OpenEra
 
       - name: Build and test with MSVC
@@ -185,7 +185,7 @@ jobs:
         with:
           submodules: false
 
-      - name: Download pinned OpenEra Windows x64 build
+      - name: Download pinned OpenEra fork Windows x64 build
         uses: actions/download-artifact@v4
         with:
           name: openera-windows-x64
