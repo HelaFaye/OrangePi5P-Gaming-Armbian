@@ -34,7 +34,7 @@
 
 - [ ] Validate the RK3588 iGPU desktop path without the MI50.
 - [ ] Validate MI50 display output only if the exact flashed VBIOS and board wiring support it.
-- [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. FEX's official tested-host list currently ends at Ubuntu 25.04; Resolute 26.04 needs a separately pinned build and the x86-64 guest rootfs must be validated.
+- [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. FEX's current installer code accepts Ubuntu 26.04, but its README tested-host list ends at 25.04; verify the Resolute ARM64 PPA package index and pin the package versions. The public FEX RootFS catalog currently offers Ubuntu 24.04 x86-64 but not 26.04; pin that guest hash or build a reproducible 26.04 guest.
 - [ ] Remove unsupported or stale package sources and avoid unpinned installer scripts.
 - [ ] Keep user-owned BIOS/ROM/ISO provisioning separate from the image build.
 
