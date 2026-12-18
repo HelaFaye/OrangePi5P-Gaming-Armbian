@@ -248,7 +248,7 @@ jobs:
       - name: Launch OpenEra CLI under Wine + FEX
         run: |
           output="$(FEXBash -c 'set -eu; cd /tmp/vexrock-openera; test -x /usr/lib/wine/wine64; /usr/lib/wine/wine64 ./openera.exe --help' 2>&1)" || {
-            printf '%s\\n' "$output" >&2
+            printf '%s\n' "$output" >&2
             exit 1
           }
           grep -Fq 'Usage:' <<< "$output"
