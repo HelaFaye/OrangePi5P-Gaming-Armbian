@@ -30,9 +30,9 @@ fi
 target_arch=$("$DPKG" --print-architecture) || fail "could not query target dpkg architecture"
 [[ "$target_arch" == "arm64" ]] || fail "target rootfs must be arm64 (got: $target_arch)"
 
-# Install only Ubuntu packages with published Resolute ARM64 builds. The
-# shared mi50-arm customizer has already installed the kernel/AMDGPU/KFD and
-# ROCm foundation before this downstream hook runs.
+# Install only Ubuntu packages with published Resolute ARM64 builds.
+# The shared mi50-arm customizer has already installed the kernel/AMDGPU/KFD
+# and ROCm foundation before this downstream hook runs.
 packages=(
   gamemode
   mesa-vulkan-drivers
@@ -43,6 +43,20 @@ packages=(
 log "Installing Resolute ARM64 gaming diagnostics and user-space prerequisites."
 DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends "${packages[@]}"
 
+# The live FEX PPA Resolute/binary-arm64 index was inspected on 2026-12-18.
+# Pin the conservative ARMv8.0 host build: it is compatible with the RK3588
+# Cortex-A76 baseline and avoids assuming optional ARMv8.2 feature flags.
+# Deliberately omit binfmt packages here because they conflict with
+# qemu-user-static on some systems; VIctory can be launched explicitly via FEX.
+FEX_VERSION="2612.1-1~r"
+log "Adding the official FEX PPA and installing the exact indexed ARM64 build $FEX_VERSION."
+DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends software-properties-common
+add-apt-repository -y ppa:fex-emu/fex
+DEBIAN_FRONTEND=noninteractive "$APT_GET" update
+DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends \
+  "fex-emu-armv8.0=$FEX_VERSION" \
+  "fex-emu-wine=$FEX_VERSION"
+
 install -d -m 0755 "$ROOTFS/etc/vexrock" "$ROOTFS/usr/local/bin"
 cat > "$ROOTFS/etc/vexrock/runtime-policy.conf" <<'POLICY'
 # VexRock downstream gaming-runtime policy.
@@ -51,8 +65,8 @@ VEXROCK_HOST_ARCH=arm64
 VEXROCK_HOST_RELEASE=resolute
 VEXROCK_VULKAN_DIAGNOSTICS=installed
 VEXROCK_GAMEMODE=installed
-VEXROCK_FEX=deferred-pending-resolute-arm64-package-and-x86-64-rootfs-pins
-VEXROCK_WINE_PROTON=not-installed
+VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r
+VEXROCK_FEX_ROOTFS=not-installed-pending-pinned-x86-64-guest\nVEXROCK_WINE_PROTON=not-installed
 VEXROCK_VKD3D_PROTON=not-installed
 VEXROCK_GAME_PAYLOAD=local-user-provisioning-only
 POLICY
