@@ -288,3 +288,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added `scripts/vexrock-openera-cli-smoke.sh`: it checks the x86-64 guest and packaged `wine-stable`, `wineboot-stable`, and `wineserver-stable` wrappers; creates a fresh `WINEARCH=win64` prefix; initializes it; and launches only `openera.exe --help`. Failed prefixes are retained for diagnosis.
 - Added a mocked fixture test and wired it into both Linux shell matrices. The native ARM64 workflow now uses this helper rather than invoking the internal Wine loader directly, and its staging preflight verifies the wrappers.
 - The OpenEra local save-store candidate in the Windows CI job is pinned to `199201f1e43413925718af1a384ccbff2a3c7a59`, including the remaining-quota API. The previous candidate still had Core Check findings; the new exact-head Windows build/test remains pending.
+
+
+## 2026-12-18 — Additional OpenEra LDS shader instruction port
+
+- OpenEra PR #5 adds native C++ HLSL lowering for RDNA2 `ds_wrap_rtn_b32`, implementing its documented ring-buffer operation with a compare-exchange retry loop and old-value return.
+- Added a compute-shader translation test; existing helper compiles emitted HLSL with DXC where available.
+- Semantics checked against AMD's public ISA reference; Belobug PR #7 is recorded as the discovery lead only.
+- VexRock CI now has an independent Windows MSVC + C++ Core Check + Catch2 job pinned to `50fa0b43297afb5fb52a1c052905154f3e79c219`.
+- The local save-store candidate remains independently pinned at `199201f1e43413925718af1a384ccbff2a3c7a59`; the two candidate builds do not share mutable refs.
