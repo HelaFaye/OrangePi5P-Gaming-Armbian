@@ -18,6 +18,7 @@ cat > "$TMP/bin/FEXBash" <<'FEX'
 printf 'FEXBash' >> "$VEXROCK_PE_SMOKE_LOG"
 printf ' <%s>' "$@" >> "$VEXROCK_PE_SMOKE_LOG"
 printf '\n' >> "$VEXROCK_PE_SMOKE_LOG"
+printf '%s' "${2:-}" > "$VEXROCK_PE_SMOKE_COMMAND"
 printf '%s\n' "${VEXROCK_PE_SMOKE_OUTPUT:-FEX_GUEST_ARCH=x86_64
 WINE_GUEST_VERSION=wine-9.0
 WINDOWS_PE_BANNER=Microsoft Windows 10.0 test}"
@@ -25,6 +26,7 @@ exit "${VEXROCK_PE_SMOKE_EXIT:-0}"
 FEX
 chmod 0755 "$TMP/bin/setup" "$TMP/bin/FEXBash"
 export VEXROCK_PE_SMOKE_LOG="$TMP/smoke.log"
+export VEXROCK_PE_SMOKE_COMMAND="$TMP/guest-command.sh"
 export VEXROCK_FEX_SETUP="$TMP/bin/setup"
 export VEXROCK_FEXBASH="$TMP/bin/FEXBash"
 export PATH="$TMP/bin:$PATH"
@@ -34,6 +36,8 @@ grep -Fqx 'FEX_GUEST_ARCH=x86_64' "$TMP/out" || fail "guest architecture marker 
 grep -Eq '^WINE_GUEST_VERSION=wine-9\.' "$TMP/out" || fail "Wine version marker was not accepted"
 grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' "$TMP/out" || fail "Windows PE banner was not accepted"
 grep -Fq '<-c>' "$VEXROCK_PE_SMOKE_LOG" || fail "FEXBash command mode was not used"
+grep -Fq 'wineboot-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix bootstrap wrapper is not used"
+grep -Fq -- '--init' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix initialisation is missing"
 
 if VEXROCK_PE_SMOKE_OUTPUT='FEX_GUEST_ARCH=x86_64
 WINE_GUEST_VERSION=wine-9.0
