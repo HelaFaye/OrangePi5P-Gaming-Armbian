@@ -68,11 +68,14 @@ jobs:
       - name: Test pinned x86-64 Wine guest installer
         run: bash tests/test-vexrock-install-guest-wine.sh
 
+      - name: Test FEX guest Wine execution smoke
+        run: bash tests/test-vexrock-wine-smoke.sh
+
       - name: Test VexRock image build wrapper
         run: bash tests/test-build-vexrock-image.sh
 
       - name: ShellCheck VexRock runtime setup scripts
-        run: shellcheck --severity=warning scripts/vexrock-customize-image.sh scripts/vexrock-setup-fex-rootfs.sh scripts/vexrock-fex-smoke.sh scripts/vexrock-fex-guest-chroot.sh scripts/vexrock-install-guest-wine.sh tests/test-vexrock-customize-image.sh tests/test-vexrock-fex-rootfs.sh tests/test-vexrock-fex-smoke.sh tests/test-vexrock-fex-guest-chroot.sh
+        run: shellcheck --severity=warning scripts/vexrock-customize-image.sh scripts/vexrock-setup-fex-rootfs.sh scripts/vexrock-fex-smoke.sh scripts/vexrock-fex-guest-chroot.sh scripts/vexrock-install-guest-wine.sh scripts/vexrock-wine-smoke.sh tests/test-vexrock-customize-image.sh tests/test-vexrock-fex-rootfs.sh tests/test-vexrock-fex-smoke.sh tests/test-vexrock-fex-guest-chroot.sh
 
       - name: Check whitespace errors
         run: git diff --check
