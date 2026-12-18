@@ -264,7 +264,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 7f3af31953e44b68a02341864f9724e7c81faf22
+          ref: fe9959b410527f25875086cf5087044db396edfc
           path: OpenEra-XMem
 
       - name: Configure, build and test with MSVC + C++ Core Check
