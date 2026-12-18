@@ -18,7 +18,7 @@ CHROOT=${VEXROCK_FEX_CHROOT:-vexrock-fex-guest-chroot}
 command -v "$CHROOT" >/dev/null 2>&1 || fail "vexrock-fex-guest-chroot is missing."
 "$CHROOT" --check || fail "the writable x86-64 FEX guest is not ready."
 
-# Ubuntu Noble's official amd64 wine64 and wine64-preloader package version.
+# Ubuntu Noble's official amd64 Wine standard-suite and 64-bit loader version.
 # This is a baseline Wine runtime for the FEX x86-64 guest, not Proton and not
 # the ARM64EC/WoW64 DLL package installed on the host.
 WINE_VERSION="9.0~repack-4build3"
