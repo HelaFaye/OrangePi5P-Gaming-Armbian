@@ -37,13 +37,24 @@ wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; e
   echo "wine64 package installed but /usr/lib/wine/wine64 is missing" >&2
   exit 1
 }
+wine_command=$(command -v wine-stable || true)
+[[ -n "$wine_command" && -x "$wine_command" ]] || {
+  echo "Wine standard suite is missing wine-stable" >&2
+  exit 1
+}
 wineboot_binary=$(command -v wineboot-stable || true)
 [[ -n "$wineboot_binary" && -x "$wineboot_binary" ]] || {
   echo "Wine standard suite is missing wineboot-stable" >&2
   exit 1
 }
-"$wine_binary" --version
+wine_version=$("$wine_command" --version)
+case "$wine_version" in
+  wine-9.*) ;;
+  *) echo "unexpected Wine version output: $wine_version" >&2; exit 1 ;;
+esac
+printf 'WINE_COMMAND=%s\n' "$wine_command"
 printf 'WINEBOOT_BINARY=%s\n' "$wineboot_binary"
+printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
 GUEST
 )
 
