@@ -36,7 +36,7 @@ grep -Fq 'VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r' "$TMP/rootfs/etc/vexr
   || fail "the exact FEX ARM64 build was not recorded"
 grep -Fq 'VEXROCK_FEX_WINE_MODULES=installed-2612.1-1~r' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the pinned FEX ARM64EC/WoW64 modules were not recorded"
-grep -Fq 'VEXROCK_ARM64EC_WINE=not-installed-pending-Wine-fork-build' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
+grep -Fq 'VEXROCK_ARM64EC_WINE=not-installed-experimental' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the unqualified ARM64EC Wine build was misreported as installed"
 grep -Fq 'VEXROCK_FEX_ROOTFS=per-user-setup-required-writable-ubuntu-24.04-x86-64' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the missing x86-64 guest RootFS was not recorded"
