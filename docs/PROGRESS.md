@@ -96,27 +96,27 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - No full VexRock image build, Orange Pi boot, MI50 PCIe/Vulkan test, FEX/Wine/Proton runtime test, or GTA VI launch has been performed.
 
 
-### Shared core validation update — 2026-12-18
+### Shared core validation update — 2026-12-17
 
 - mi50-arm PR #22 exact head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` passed standard CI run [50218101093](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101093) and GFX906 compile workflow [50218101095](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101095).
 - The GFX906 workflow successfully compiled a test HSACO kernel and the bitsandbytes HIP backend for gfx906, and passed x86-64/AArch64 libdrm compile experiments. The physical self-hosted MI50 job was skipped. These are compile results, not GPU execution or Orange Pi hardware qualification.
 - Advanced VexRock's submodule and lock candidate to the exact tested core PR head. It remains a draft dependency until core PR #22 merges; the VexRock exact-head CI must pass again on the updated gitlink.
 
-## 2026-12-18 — Add VexRock image build delegation wrapper
+## 2026-12-17 — Add VexRock image build delegation wrapper
 
 - Added `scripts/build-vexrock-image.sh`. It verifies the immutable platform-core gitlink, clean VexRock checkout, expected GitHub origin, tracked customizer, and SHA-256, then exports the downstream source identity and calls the pinned core runner.
 - Supports `all` for the first core+VexRock image build and `image` to reuse a previously built MI50 ROCm prefix. Both support the core's non-writing `--check-only` preflight. It requires an explicit `MI50_BUILDER_ROOT` outside the VexRock checkout and does not expose image publication.
 - Added `tests/test-build-vexrock-image.sh` to check help, missing/external storage, and unsupported modes; added it to CI. ShellCheck is already applied to all scripts/tests.
 - Updated the operator documentation and plan. The first image has not yet been built; CI validates wrapper guardrails only. The next target-side step is local `all --check-only` on the configured x86-64 builder, then a full build and physical Orange Pi/MI50 qualification.
 
-### Exact-head VexRock integration CI — 2026-12-18
+### Exact-head VexRock integration CI — 2026-12-17
 
 - VexRock PR #12 is now stacked directly on PR #11's verified core-pin branch; its diff contains only the downstream gaming-layer changes.
 - Exact-head workflow run [50219113075](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50219113075) passed all four jobs at commit `8aa053eec736756fa4bb21b8387411ae316ccbde`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and upstream Armbian board-metadata validation.
 - Both architecture jobs passed the shared `mi50-arm` gitlink check, VexRock customizer fixture, build-wrapper guard test, ShellCheck, Bash syntax, and existing diagnostic tests.
 - This validates repository integration and script guardrails only. It does not build the image, boot the Orange Pi, execute Vulkan on the MI50, install FEX/Wine/Proton/VKD3D, or launch GTA VI.
 
-## 2026-12-18 — Verify FEX host packages on Resolute
+## 2026-12-17 — Verify FEX host packages on Resolute
 
 - Fetched the official FEX PPA's live Resolute ARM64 package index. It publishes `fex-emu-armv8.0`, `fex-emu-armv8.2`, `fex-emu-armv8.4`, and `fex-emu-wine`, all at version `2612.1-1~r`.
 - Updated the VexRock customizer to request `fex-emu-armv8.0=2612.1-1~r` and `fex-emu-wine=2612.1-1~r` from the official FEX PPA. The companion `fex-emu-wine` package is not the Windows Wine/Proton runtime.
@@ -124,3 +124,13 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - FEX's official RootFS catalog currently provides Ubuntu 24.04 EroFS at `https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.ero`, catalog hash `52d6c0dab39efaed`. No Ubuntu 26.04 guest is published in the catalog. The RootFS remains uninstalled; the next implementation must provision it under the gaming user's FEX data directory, verify the FEX hash, and set it as the user's default.
 - Corrected the runtime policy so the FEX ARM64 host runtime and the x86-64 guest RootFS are separate states. Windows Wine/Proton, VKD3D-Proton, and game launch remain deferred.
 - Latest VexRock exact-head CI run [50219944706](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50219944706) passed all four jobs, including the customizer and build-wrapper fixtures on x86-64 and native ARM64. This validates the scripted install intent only; no FEX package has yet been installed in a built image or run on RK3588.
+
+## 2026-12-17 — Add per-user FEX guest RootFS provisioning
+
+- Added `scripts/vexrock-setup-fex-rootfs.sh` and installed it as `/usr/local/bin/vexrock-setup-fex-rootfs` from the downstream image customizer.
+- The setup command must run as the gaming user, not root. It follows FEX's legacy/XDG data and config directory precedence, downloads the catalogued Ubuntu 24.04 x86-64 SquashFS archive, verifies the official XXH3-64 hash `3517e0e5ea25a473` by invoking `FEXRootFSFetcher <file>`, and selects `RootFS=Ubuntu_24_04.sqsh` in the user's FEX `Config.json` without discarding other settings.
+- Existing valid archives are reused. Existing mismatched archives, malformed FEX configuration, root invocation, and concurrent/stale provisioning lock conditions fail closed. Downloads use a temporary file and are renamed into place only after hash validation.
+- Added `squashfuse` to the Resolute ARM64 user-space package set. Ubuntu's package index lists `squashfuse` for Resolute ARM64, version `0.5.2-0.3`.
+- Added `tests/test-vexrock-fex-rootfs.sh`: fake curl/fetcher fixture exercises first install, hash verification, XDG placement, preservation of existing config fields, idempotent reruns, and corrupt/malformed fail-closed behavior. The image-customizer test also compares the installed helper byte-for-byte with its tracked source.
+- Added the test and ShellCheck coverage to the x86-64 and native ARM64 CI matrix. This is synthetic test evidence; it does not download the real guest or prove FEX execution on RK3588.
+- The next validation gate is an actual guest download/install in a built VexRock image as a non-root gaming user, followed by a minimal FEX x86-64 user-space test. Windows Wine/Proton and VKD3D-Proton remain uninstalled.
