@@ -49,11 +49,15 @@ wine_server=$(command -v wineserver-stable || true)
   exit 57
 }
 
-wine_version=$("$wine_command" --version 2>&1)
-case "$wine_version" in
-  wine-9.*) ;;
-  *) echo "unexpected Wine version output: $wine_version" >&2; exit 58 ;;
-esac
+wine_output=$("$wine_command" --version 2>&1) || {
+  echo "the packaged Wine command wrapper failed to start" >&2
+  exit 58
+}
+wine_version=$(grep -Eo 'wine-9\.[0-9]+' <<< "$wine_output" | tail -n 1)
+[ -n "$wine_version" ] || {
+  echo "unexpected Wine version output: $wine_output" >&2
+  exit 58
+}
 
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
 preserve_prefix=0
