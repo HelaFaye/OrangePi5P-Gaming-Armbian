@@ -32,7 +32,7 @@ export PATH="$TMP/bin:$PATH"
 bash "$SCRIPT" > "$TMP/out"
 grep -Fqx 'FEX_GUEST_ARCH=x86_64' "$TMP/out" || fail "guest architecture marker was not accepted"
 grep -Eq '^WINE_GUEST_VERSION=wine-9\.' "$TMP/out" || fail "Wine version marker was not accepted"
-grep -Eq '^WINDOWS_PE_BANNER=.*Windows' "$TMP/out" || fail "Windows PE banner was not accepted"
+grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' "$TMP/out" || fail "Windows PE banner was not accepted"
 grep -Fq '<-c>' "$VEXROCK_PE_SMOKE_LOG" || fail "FEXBash command mode was not used"
 
 if VEXROCK_PE_SMOKE_OUTPUT='FEX_GUEST_ARCH=x86_64
