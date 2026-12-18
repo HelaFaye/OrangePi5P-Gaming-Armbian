@@ -56,11 +56,14 @@ jobs:
       - name: Test VexRock downstream image customizer
         run: bash tests/test-vexrock-customize-image.sh
 
+      - name: Test per-user FEX guest RootFS provisioning
+        run: bash tests/test-vexrock-fex-rootfs.sh
+
       - name: Test VexRock image build wrapper
         run: bash tests/test-build-vexrock-image.sh
 
-      - name: ShellCheck VexRock image customizer
-        run: shellcheck --severity=warning scripts/vexrock-customize-image.sh tests/test-vexrock-customize-image.sh
+      - name: ShellCheck VexRock runtime setup scripts
+        run: shellcheck --severity=warning scripts/vexrock-customize-image.sh scripts/vexrock-setup-fex-rootfs.sh tests/test-vexrock-customize-image.sh tests/test-vexrock-fex-rootfs.sh
 
       - name: Check whitespace errors
         run: git diff --check
