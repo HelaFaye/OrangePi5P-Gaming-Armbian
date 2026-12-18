@@ -81,6 +81,25 @@ bash "$SCRIPT" --check
 bash "$SCRIPT"
 [[ "$(wc -l < "$VEXROCK_CURL_LOG")" -eq "$curl_count" ]] || fail "idempotent setup downloaded the RootFS again"
 
+# FEX_APP_CONFIG_LOCATION has priority over the legacy ~/.fex-emu directory.
+mkdir -p "$TMP/override-config"
+export FEX_APP_CONFIG_LOCATION="$TMP/override-config"
+bash "$SCRIPT"
+python3 - "$FEX_APP_CONFIG_LOCATION/Config.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    data = json.load(handle)
+assert data["Config"]["RootFS"] == "Ubuntu_24_04.sqsh"
+PY
+unset FEX_APP_CONFIG_LOCATION
+
+if FEX_APP_CONFIG_LOCATION=relative-config bash "$SCRIPT" --check >/dev/null 2>&1; then
+  fail "relative FEX_APP_CONFIG_LOCATION was accepted"
+fi
+if STEAM_COMPAT_DATA_PATH="$TMP/steam" bash "$SCRIPT" --check >/dev/null 2>&1; then
+  fail "Steam compatibility environment was accepted"
+fi
+
 # A mismatched existing archive is never silently replaced.
 printf '%s\n' 'corrupt-fixture' > "$ROOTFS_FILE"
 if bash "$SCRIPT" --check >/dev/null 2>&1; then
