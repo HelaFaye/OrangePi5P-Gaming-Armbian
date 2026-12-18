@@ -29,12 +29,12 @@ export VEXROCK_APT_GET="$TMP/bin/apt-get"
 export PATH="$TMP/bin:$PATH"
 
 bash "$HOOK" resolute rockchip-rk3588 orangepi5-plus yes
-grep -Fq 'install -y --no-install-recommends gamemode mesa-vulkan-drivers squashfuse vulkan-tools vulkan-validationlayers xwayland' "$VEXROCK_APT_LOG" \
+grep -Fq 'install -y --no-install-recommends gamemode mesa-vulkan-drivers squashfs-tools vulkan-tools vulkan-validationlayers xwayland' "$VEXROCK_APT_LOG" \
   || fail "expected Resolute ARM64 gaming diagnostics package set was not requested"
 [[ -s "$TMP/rootfs/etc/vexrock/runtime-policy.conf" ]] || fail "VexRock runtime policy was not installed"
 grep -Fq 'VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the exact FEX ARM64 build was not recorded"
-grep -Fq 'VEXROCK_FEX_ROOTFS=per-user-setup-required-ubuntu-24.04-x86-64-squashfs' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
+grep -Fq 'VEXROCK_FEX_ROOTFS=per-user-setup-required-writable-ubuntu-24.04-x86-64' "$TMP/rootfs/etc/vexrock/runtime-policy.conf" \
   || fail "the missing x86-64 guest RootFS was not recorded"
 grep -Fq 'add-apt-repository -y ppa:fex-emu/fex' "$VEXROCK_APT_LOG" \
   || fail "the official FEX PPA was not configured"
