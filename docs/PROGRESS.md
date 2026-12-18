@@ -173,3 +173,11 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added `tests/test-vexrock-wine-smoke.sh` and byte-for-byte customizer integration coverage. The fixture mocks FEXBash and rejects the wrong guest architecture, wrong Wine major, Steam compatibility environments, and FEX launch errors.
 - Latest exact-head CI run [50228282011](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50228282011) passed all four jobs at `44be6d562e9c680e9237123a73b43f2763cb9d93`: native x86-64 script/lint tests, native ARM64 script/lint tests, workflow lint, and live Armbian board metadata.
 - CI exercises fake FEX/Wine output; it does not start Wine on the real guest or run a Windows PE executable. The next target-side gates are actual FEX guest extraction, guest Wine package installation, Wine 9.x startup, then a minimal x86-64 Windows PE program before any Direct3D 12/VKD3D-Proton test.
+
+## 2026-12-17 — Add Windows PE smoke under Wine/FEX
+
+- Added `scripts/vexrock-windows-pe-smoke.sh`, installed as `vexrock-windows-pe-smoke`. It runs Wine's built-in x86-64 `cmd.exe /c ver` in a temporary prefix via FEXBash and requires both the x86-64 guest marker and a `Microsoft Windows` version banner.
+- Added `tests/test-vexrock-windows-pe-smoke.sh`; the fixture rejects wrong guest architecture, missing/false version banner, FEX launch failure, and Steam compatibility context. The image customizer verifies its embedded copy matches the tracked script.
+- The first fixture used an overly broad `*Windows*` check, which accepted a negative test string. The implementation and fixture were tightened to require `Microsoft Windows`.
+- Exact-head VexRock CI run [50229187973](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50229187973) passed all four jobs at `cb4d81c4a12062d21e7e5878d59999f31f3fce06`: x86-64 scripts/tests, native ARM64 scripts/tests, workflow lint, and live Armbian board metadata.
+- Evidence is still synthetic: CI mocks FEXBash output. The command has not yet been run against the real guest on the Orange Pi. It does not test third-party Windows PE files, Direct3D 12, VKD3D-Proton, or GTA VI.
