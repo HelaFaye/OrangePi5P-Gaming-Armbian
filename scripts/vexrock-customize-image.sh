@@ -73,8 +73,10 @@ VEXROCK_GAMEMODE=installed
 VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r
 VEXROCK_FEX_WINE_MODULES=installed-2612.1-1~r
 VEXROCK_FEX_ROOTFS=per-user-setup-required-writable-ubuntu-24.04-x86-64
-VEXROCK_ARM64EC_WINE=not-installed-pending-Wine-fork-build
+VEXROCK_ARM64EC_WINE=not-installed-experimental
+VEXROCK_GUEST_WINE=not-installed-user-runs-vexrock-install-guest-wine
 VEXROCK_WINE_PROTON=not-installed
+
 VEXROCK_VKD3D_PROTON=not-installed
 VEXROCK_GAME_PAYLOAD=local-user-provisioning-only
 POLICY
@@ -498,6 +500,56 @@ log "PASS: guest command completed successfully and chroot.py returned control."
 CHROOT
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-fex-guest-chroot"
 
+cat > "$ROOTFS/usr/local/bin/vexrock-install-guest-wine" <<'WINE'
+#!/usr/bin/env bash
+# Install pinned x86-64 Wine into this user's writable FEX Ubuntu guest.
+set -euo pipefail
+
+fail() {
+  printf '[vexrock-wine] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+log() {
+  printf '[vexrock-wine] %s\n' "$*"
+}
+
+[[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run from the normal desktop session, outside a Steam compatibility environment."
+
+CHROOT=${VEXROCK_FEX_CHROOT:-vexrock-fex-guest-chroot}
+command -v "$CHROOT" >/dev/null 2>&1 || fail "vexrock-fex-guest-chroot is missing."
+"$CHROOT" --check || fail "the writable x86-64 FEX guest is not ready."
+
+# Ubuntu Noble's official amd64 wine64 and wine64-preloader package version.
+# This is a baseline Wine runtime for the FEX x86-64 guest, not Proton and not
+# the ARM64EC/WoW64 DLL package installed on the host.
+WINE_VERSION="9.0~repack-4build3"
+GUEST_COMMAND=$(cat <<'GUEST'
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+WINE_VERSION='9.0~repack-4build3'
+apt-get update
+apt-get install -y --no-install-recommends \
+  "wine64=$WINE_VERSION" \
+  "wine64-preloader=$WINE_VERSION"
+
+wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
+[[ -n "$wine_binary" && -x "$wine_binary" ]] || {
+  echo "wine64 package installed but /usr/lib/wine/wine64 is missing" >&2
+  exit 1
+}
+"$wine_binary" --version
+GUEST
+)
+
+log "Installing Ubuntu Noble amd64 wine64 and wine64-preloader $WINE_VERSION inside the guest."
+"$CHROOT" --command "$GUEST_COMMAND"
+log "PASS: the guest package command completed and its wine64 loader reported a version."
+log "This does not install Proton, VKD3D-Proton, Steam, or qualify any Windows application."
+WINE
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-install-guest-wine"
+
 cat > "$ROOTFS/usr/local/bin/vexrock-runtime-check" <<'CHECK'
 #!/usr/bin/env bash
 set -u
@@ -519,7 +571,7 @@ else
 fi
 
 printf '\nTool availability:\n'
-for tool in FEX FEXBash FEXLoader FEXRootFSFetcher FEXServer patchelf readelf ldd sudo mount umount mountpoint chroot vexrock-setup-fex-rootfs vexrock-fex-guest-chroot wine wine64 gamemoderun vulkaninfo; do
+for tool in FEX FEXBash FEXLoader FEXRootFSFetcher FEXServer patchelf readelf ldd sudo mount umount mountpoint chroot vexrock-setup-fex-rootfs vexrock-fex-guest-chroot vexrock-install-guest-wine wine wine64 gamemoderun vulkaninfo; do
   if command -v "$tool" >/dev/null 2>&1; then
     printf '  PRESENT  %s\n' "$tool"
   else
