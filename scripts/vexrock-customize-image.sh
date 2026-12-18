@@ -565,7 +565,6 @@ log "Installing Ubuntu Noble amd64 Wine standard suite and wine64 loader $WINE_V
 "$CHROOT" --command "$GUEST_COMMAND"
 log "PASS: the guest package command completed and its wine64 loader reported a version."
 log "This does not install Proton, VKD3D-Proton, Steam, or qualify any Windows application."
-
 WINE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-install-guest-wine"
 
@@ -627,7 +626,6 @@ grep -Fqx 'FEX_GUEST_ARCH=x86_64' <<< "$output" || fail "FEX guest did not repor
 grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version marker is missing."
 log "PASS: x86-64 Wine starts and reports its version under FEX."
 log "This does not test Windows PE execution, Direct3D 12, VKD3D-Proton, or GTA VI."
-
 WINESMOKE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-wine-smoke"
 
@@ -763,7 +761,6 @@ grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version 
 grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' <<< "$output" || fail "Windows PE version banner is missing."
 log "PASS: Wine executed its built-in Windows cmd.exe PE under FEX."
 log "This does not test Direct3D 12, VKD3D-Proton, game launch, or GTA VI."
-
 PESMOKE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-windows-pe-smoke"
 
