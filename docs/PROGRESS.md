@@ -278,7 +278,7 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - VexRock CI run [#202 / 50245667318](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50245667318) passed workflow lint, board metadata, both x86-64 and ARM64 shell/script matrices, and both Windows builds/tests for OpenEra PR #1 and the XMem PR #2 candidate.
 - The ARM64 FEX job installed the pinned Ubuntu Noble Wine 9.0 packages successfully. It then failed in the Wine version smoke because `wine-stable --version` emitted the informational `wine32 is missing` warning before its valid `wine-9.0` version line. The smoke had compared the complete output to the version pattern. It failed before the Windows PE launch and before OpenEra CLI launch.
 - Updated the guest installer, Wine startup smoke, and Windows-PE smoke to extract the `wine-9.x` token while preserving command failure checks. This does not suppress or mislabel the 32-bit warning; it distinguishes it from the version token. Re-synchronized all three embedded helpers with their tracked source files byte-for-byte.
-- Added an exact-commit Windows MSVC + C++ Core Check build/test job for OpenEra local-save-store PR #4. The pinned candidate is `116f2a350050e8aa36d26c9ef142ada98357c9f5`.
+- Added an exact-commit Windows MSVC + C++ Core Check build/test job for OpenEra local-save-store PR #4. The pinned candidate is `199201f1e43413925718af1a384ccbff2a3c7a59`.
 - Exact-head CI after these changes is pending. No successful Wine PE or OpenEra CLI-under-FEX result is claimed yet.
 
 
@@ -287,4 +287,4 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - The earlier ARM64 CLI workflow step bypassed `wine-stable` and invoked `/usr/lib/wine/wine64` directly after the Windows-PE smoke had already cleaned up its temporary prefix. That left the actual OpenEra CLI step without an initialized prefix.
 - Added `scripts/vexrock-openera-cli-smoke.sh`: it checks the x86-64 guest and packaged `wine-stable`, `wineboot-stable`, and `wineserver-stable` wrappers; creates a fresh `WINEARCH=win64` prefix; initializes it; and launches only `openera.exe --help`. Failed prefixes are retained for diagnosis.
 - Added a mocked fixture test and wired it into both Linux shell matrices. The native ARM64 workflow now uses this helper rather than invoking the internal Wine loader directly, and its staging preflight verifies the wrappers.
-- The OpenEra local save-store candidate in the Windows CI job is pinned to `116f2a350050e8aa36d26c9ef142ada98357c9f5`, including the remaining-quota API. The previous candidate still had Core Check findings; the new exact-head Windows build/test remains pending.
+- The OpenEra local save-store candidate in the Windows CI job is pinned to `199201f1e43413925718af1a384ccbff2a3c7a59`, including the remaining-quota API. The previous candidate still had Core Check findings; the new exact-head Windows build/test remains pending.
