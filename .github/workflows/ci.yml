@@ -191,6 +191,10 @@ jobs:
           name: openera-windows-x64
           path: openera-dist
 
+      - name: Make VexRock guest helpers executable in this runner
+        run: |
+          chmod 0755 scripts/vexrock-setup-fex-rootfs.sh scripts/vexrock-fex-guest-chroot.sh
+
       - name: Install FEX host prerequisites
         run: |
           sudo apt-get update
@@ -238,12 +242,12 @@ jobs:
             exit 1
           }
           test -f openera-dist/openera.exe
-          install -d "$guest_root/root/openera"
-          cp -a openera-dist/. "$guest_root/root/openera/"
+          install -d "$guest_root/tmp/vexrock-openera"
+          cp -a openera-dist/. "$guest_root/tmp/vexrock-openera/"
 
       - name: Launch OpenEra CLI under Wine + FEX
         run: |
-          output="$(FEXBash -c 'set -eu; cd /root/openera; test -x /usr/lib/wine/wine64; /usr/lib/wine/wine64 ./openera.exe --help' 2>&1)" || {
+          output="$(FEXBash -c 'set -eu; cd /tmp/vexrock-openera; test -x /usr/lib/wine/wine64; /usr/lib/wine/wine64 ./openera.exe --help' 2>&1)" || {
             printf '%s\\n' "$output" >&2
             exit 1
           }
