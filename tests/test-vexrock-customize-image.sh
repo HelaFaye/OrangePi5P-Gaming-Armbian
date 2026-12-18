@@ -51,7 +51,7 @@ grep -Fq 'x86-64 guest RootFS' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check"
   || fail "per-user FEX RootFS setup command was not installed"
 cmp -s "$ROOT/scripts/vexrock-setup-fex-rootfs.sh" "$TMP/rootfs/usr/local/bin/vexrock-setup-fex-rootfs" \
   || fail "installed per-user FEX RootFS command differs from its tracked source"
-grep -Fq 'vexrock-setup-fex-rootfs --check' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
+grep -Fq 'vexrock-setup-fex-rootfs --status' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime checker does not report per-user guest provisioning status"
 
 : > "$TMP/apt.log"
