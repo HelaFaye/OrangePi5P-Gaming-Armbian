@@ -37,6 +37,7 @@ grep -Fq '<-c>' "$VEXROCK_WINE_SMOKE_LOG" || fail "FEXBash command mode was not 
 grep -Fqx -- '--check' "$VEXROCK_WINE_SMOKE_LOG" || fail "RootFS integrity check was not performed"
 grep -Fq 'command -v wine-stable' "$VEXROCK_WINE_SMOKE_COMMAND" || fail "packaged Wine wrapper is not checked"
 grep -Fq '"$wine_command" --version' "$VEXROCK_WINE_SMOKE_COMMAND" || fail "version smoke does not invoke the packaged Wine wrapper"
+grep -Fq "grep -Eo 'wine-9" "$VEXROCK_WINE_SMOKE_COMMAND" || fail "version smoke does not ignore the optional wine32 warning"
 
 if VEXROCK_WINE_SMOKE_OUTPUT='FEX_GUEST_ARCH=aarch64
 WINE_GUEST_VERSION=wine-9.0' bash "$SCRIPT" >/dev/null 2>&1; then
