@@ -84,3 +84,13 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Final exact-head workflow run [50215915390](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50215915390) (run #76) passed all four jobs at commit `480b1bf4b745c1b269972bc2fd91a8feba47cabf`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and live Armbian board metadata.
 - Both native architectures checked out `platform/mi50-arm` at the immutable lock SHA and passed `tests/test-platform-core.sh`.
 - The evidence is limited to repository metadata and script CI. It is not a platform image build, board boot, PCIe/AMDGPU/Vulkan/KFD test, or game execution.
+
+## 2026-12-17 — VexRock downstream Vulkan diagnostic layer
+
+- Added `scripts/vexrock-customize-image.sh`, a target-guarded Armbian downstream hook for Resolute / Orange Pi 5 Plus / ARM64 / desktop images. It adds only `gamemode`, `mesa-vulkan-drivers`, `vulkan-tools`, `vulkan-validationlayers`, and `xwayland`; it does not replace the shared kernel, AMDGPU/KFD, coherency, firmware, or ROCm layer.
+- Added `/usr/local/bin/vexrock-runtime-check` and `/etc/vexrock/runtime-policy.conf`. The utility reports FEX/Wine/Proton tool availability and captures the current Vulkan device summary; this is a diagnostic, not a hardware-qualification test.
+- Added `tests/test-vexrock-customize-image.sh` with fake dpkg/apt-get, temporary rootfs, and negative tests for wrong release, board, desktop mode, and architecture. CI now runs the test and ShellCheck.
+- Ubuntu package catalogue evidence checked on 2026-12-17: Resolute ARM64 packages are available for mesa-vulkan-drivers, vulkan-tools, vulkan-validationlayers, xwayland, and gamemode. No package is pulled from an external PPA.
+- FEX installation is explicitly deferred: upstream's tested Ubuntu list ends at 25.04 while the VexRock target is Resolute 26.04; FEX also requires an x86-64 RootFS. Valve's Proton README says ARM64 Proton builds cannot be used in x86 Steam running through FEX. A pinned Resolute host build and matching x86-64 Wine/Proton guest must be proven first.
+- Updated the VexRock gitlink and lock to mi50-arm PR #22 head `a98370827e9f6eafbb6bf9649b5407f84cd6ef49`, which provides the downstream hook interface. This is a stacked review dependency, not a production pin until PR #22 passes exact-head CI and merges.
+- No full VexRock image build, Orange Pi boot, MI50 PCIe/Vulkan test, FEX/Wine/Proton runtime test, or GTA VI launch has been performed.
