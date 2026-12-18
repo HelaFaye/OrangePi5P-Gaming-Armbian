@@ -67,3 +67,11 @@ A release must not be described as MI50-supported until the exact target has pas
 ## Licensing and provenance
 
 **Status: inventory started; no root license has been adopted.** Apache-2.0 is proposed only for cleared VexRock-authored build tooling, diagnostics, tests, documentation and original image customization glue. The Armbian/Linux/U-Boot patch and Rockchip DDR inputs retain their upstream GPL/custom-agreement terms. See [LICENSING.md](LICENSING.md) and [THIRD_PARTY_INVENTORY.md](THIRD_PARTY_INVENTORY.md). Do not add bulk SPDX/REUSE metadata or package proprietary firmware before contributor rights and exact source/redistribution terms are confirmed.
+
+
+## 2026-12-17 — Wine PE smoke follow-up
+
+- [x] Change the guest smoke to invoke Ubuntu's `wine-stable` wrapper rather than directly launching the internal `/usr/lib/wine/wine64` binary; validate the `wineboot-stable` and `wineserver-stable` wrappers and explicitly create a `WINEARCH=win64` prefix.
+- [x] Preserve the failed prefix and collect Wine loader diagnostics so a remaining `kernel32.dll` failure can be classified from the actual prefix and module-load trace.
+- [x] Extend fixture tests to check wrapper use, 64-bit prefix selection, and diagnostic retention.
+- [ ] Re-run the real FEX/Wine PE test on native ARM64 CI at the new immutable branch head. The wrapper correction is a hypothesis to test, not a demonstrated fix.
