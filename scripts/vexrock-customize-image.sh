@@ -91,16 +91,18 @@ MODE=setup
 case "${1:-}" in
   "") ;;
   --check) MODE=check ;;
+  --status) MODE=status ;;
   -h|--help)
     cat <<'USAGE'
-Usage: vexrock-setup-fex-rootfs [--check]
+Usage: vexrock-setup-fex-rootfs [--check|--status]
 
 Run as the gaming user, not root. The command downloads the catalogued
 Ubuntu 24.04 x86-64 FEX RootFS into this user's FEX data directory, verifies
 the archive using FEXRootFSFetcher's XXH3-64 implementation, and selects it
 in this user's FEX Config.json without discarding other settings.
 
---check  Verify the archive hash and that this user's FEX RootFS setting points to it.
+--check  Recompute the archive hash and verify the FEX RootFS selection.
+--status Check only that the archive exists and is selected (no full-file hash pass).
 USAGE
     exit 0
     ;;
@@ -259,6 +261,13 @@ else
   trap - EXIT
 fi
 
+if [[ "$MODE" == status ]]; then
+  [[ -f "$ROOTFS_FILE" && ! -L "$ROOTFS_FILE" ]] || fail "RootFS archive is not present for this user: $ROOTFS_FILE"
+  config_matches || fail "FEX Config.json does not select $ROOTFS_NAME for this user."
+  log "PASS: $ROOTFS_NAME is present and selected; run --check for a full hash revalidation."
+  exit 0
+fi
+
 if [[ "$MODE" == check ]]; then
   config_matches || fail "FEX Config.json does not select $ROOTFS_NAME for this user."
   log "PASS: $ROOTFS_NAME is present, hash-verified, and selected for this user."
@@ -303,7 +312,7 @@ for tool in FEX FEXBash FEXLoader FEXRootFSFetcher vexrock-setup-fex-rootfs wine
 done
 
 printf '\nFEX guest RootFS status:\n'
-if command -v vexrock-setup-fex-rootfs >/dev/null 2>&1 && vexrock-setup-fex-rootfs --check; then
+if command -v vexrock-setup-fex-rootfs >/dev/null 2>&1 && vexrock-setup-fex-rootfs --status; then
   printf '  READY  per-user Ubuntu 24.04 x86-64 guest\n'
 else
   printf '  ACTION  run vexrock-setup-fex-rootfs as the gaming user\n'
