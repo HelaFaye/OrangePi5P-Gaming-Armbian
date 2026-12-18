@@ -115,3 +115,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Exact-head workflow run [50219113075](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50219113075) passed all four jobs at commit `8aa053eec736756fa4bb21b8387411ae316ccbde`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and upstream Armbian board-metadata validation.
 - Both architecture jobs passed the shared `mi50-arm` gitlink check, VexRock customizer fixture, build-wrapper guard test, ShellCheck, Bash syntax, and existing diagnostic tests.
 - This validates repository integration and script guardrails only. It does not build the image, boot the Orange Pi, execute Vulkan on the MI50, install FEX/Wine/Proton/VKD3D, or launch GTA VI.
+
+## 2026-12-18 — Verify FEX host packages on Resolute
+
+- Fetched the official FEX PPA's live Resolute ARM64 package index. It publishes `fex-emu-armv8.0`, `fex-emu-armv8.2`, `fex-emu-armv8.4`, and `fex-emu-wine`, all at version `2612.1-1~r`.
+- Updated the VexRock customizer to request `fex-emu-armv8.0=2612.1-1~r` and `fex-emu-wine=2612.1-1~r` from the official FEX PPA. The companion `fex-emu-wine` package is not the Windows Wine/Proton runtime.
+- Captured the package-index SHA-256 entries: ARMv8.0 host package `a13b7b4bc7911e3a9f0f29c8aaeb5d576930846525529afa6fae30396d91b205`; FEX companion `146bcf48276fd8d57bbf799ff0297113ff62972449cb0651694b48ce62de6532`. The build currently pins package versions and relies on apt's signed repository metadata; CI tests command selection with fake apt tools, not a real network download.
+- FEX's official RootFS catalog currently provides Ubuntu 24.04 EroFS at `https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.ero`, catalog hash `52d6c0dab39efaed`. No Ubuntu 26.04 guest is published in the catalog. The RootFS remains uninstalled; the next implementation must provision it under the gaming user's FEX data directory, verify the FEX hash, and set it as the user's default.
+- Corrected the runtime policy so the FEX ARM64 host runtime and the x86-64 guest RootFS are separate states. Windows Wine/Proton, VKD3D-Proton, and game launch remain deferred.
+- Latest VexRock exact-head CI run [50219944706](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50219944706) passed all four jobs, including the customizer and build-wrapper fixtures on x86-64 and native ARM64. This validates the scripted install intent only; no FEX package has yet been installed in a built image or run on RK3588.
