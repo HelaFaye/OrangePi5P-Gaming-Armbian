@@ -35,3 +35,13 @@
 - After a guest Wine install, use `vexrock-wine-smoke` to confirm the x86-64 Wine loader starts and reports the expected version. Then use `vexrock-windows-pe-smoke` to exercise Wine's built-in `cmd.exe /c ver` and check the `Microsoft Windows` banner. CI mocks both wrappers; do not claim real Windows PE execution until this is run against the actual guest on the Orange Pi, and do not claim Direct3D 12 compatibility until separately tested.
 - CI fixtures use fake package managers, fetchers, chroot tools, and FEX launchers. They establish script control flow only; they do not download a guest, run FEX, install Wine, execute Windows applications, or qualify the Orange Pi/MI50 hardware.
 - The ARM64EC/WoW64 approach is an experimental alternative. Do not treat the presence of the FEX module package as proof of a complete ARM64 Wine runtime or title compatibility.
+
+
+## Xbox Series X|S GameCore target
+
+- The intended GTA VI target is the local Xbox Series X|S edition, not a Windows PC release. Keep FEX/Wine/Proton Windows-PE experiments labelled as generic Windows-PC groundwork; they are not an Xbox GameCore runtime.
+- Track the external OpenEra candidate at the audited immutable commit in `docs/GTA-VI-FEASIBILITY.md`. OpenEra is GPL-3.0, Windows x64-only, experimental, and follows its own clean-room policy. Do not vendor, copy, relicense, or silently make it part of VexRock's candidate Apache-2.0 scope.
+- OpenEra's supported content input is an already-unpacked title folder. Its XVD/XVC parser supports only unencrypted metadata; encrypted packages/decryption are explicitly out of scope. Do not implement or automate retail XVC decryption, key extraction, security circumvention, leaked SDK use, or proprietary package handling.
+- Do not place retail game packages, executable payloads, assets, keys, console dumps, proprietary firmware, or personal console data in Git, CI, workflow artifacts, issues, or test fixtures. Use original synthetic test programs and permitted public specifications for CI.
+- A Wine/FEX process-start smoke for the OpenEra Windows executable proves only that the CLI starts. It does not qualify GameCore APIs, XVC/package access, D3D12.x, audio, input, title loading, or GTA VI compatibility.
+- Keep OpenEra's upstream Windows x64 build, ARM64-hosted FEX/Wine experiment, generic synthetic PE tests, Orange Pi/MI50 hardware validation, and actual title compatibility as separate evidence gates. See `docs/GTA-VI-FEASIBILITY.md`.
