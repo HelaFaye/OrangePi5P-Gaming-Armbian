@@ -101,3 +101,10 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - mi50-arm PR #22 exact head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` passed standard CI run [50218101093](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101093) and GFX906 compile workflow [50218101095](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101095).
 - The GFX906 workflow successfully compiled a test HSACO kernel and the bitsandbytes HIP backend for gfx906, and passed x86-64/AArch64 libdrm compile experiments. The physical self-hosted MI50 job was skipped. These are compile results, not GPU execution or Orange Pi hardware qualification.
 - Advanced VexRock's submodule and lock candidate to the exact tested core PR head. It remains a draft dependency until core PR #22 merges; the VexRock exact-head CI must pass again on the updated gitlink.
+
+## 2026-12-18 — Add VexRock image build delegation wrapper
+
+- Added `scripts/build-vexrock-image.sh`. It verifies the immutable platform-core gitlink, clean VexRock checkout, expected GitHub origin, tracked customizer, and SHA-256, then exports the downstream source identity and calls the pinned core runner.
+- Supports `all` for the first core+VexRock image build and `image` to reuse a previously built MI50 ROCm prefix. Both support the core's non-writing `--check-only` preflight. It requires an explicit `MI50_BUILDER_ROOT` outside the VexRock checkout and does not expose image publication.
+- Added `tests/test-build-vexrock-image.sh` to check help, missing/external storage, and unsupported modes; added it to CI. ShellCheck is already applied to all scripts/tests.
+- Updated the operator documentation and plan. The first image has not yet been built; CI validates wrapper guardrails only. The next target-side step is local `all --check-only` on the configured x86-64 builder, then a full build and physical Orange Pi/MI50 qualification.
