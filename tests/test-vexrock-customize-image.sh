@@ -53,6 +53,10 @@ cmp -s "$ROOT/scripts/vexrock-setup-fex-rootfs.sh" "$TMP/rootfs/usr/local/bin/ve
   || fail "installed per-user FEX RootFS command differs from its tracked source"
 grep -Fq 'vexrock-setup-fex-rootfs --status' "$TMP/rootfs/usr/local/bin/vexrock-runtime-check" \
   || fail "runtime checker does not report per-user guest provisioning status"
+[[ -x "$TMP/rootfs/usr/local/bin/vexrock-fex-smoke" ]] \
+  || fail "FEX guest smoke command was not installed"
+cmp -s "$ROOT/scripts/vexrock-fex-smoke.sh" "$TMP/rootfs/usr/local/bin/vexrock-fex-smoke" \
+  || fail "installed FEX guest smoke command differs from its tracked source"
 
 : > "$TMP/apt.log"
 if bash "$HOOK" noble rockchip-rk3588 orangepi5-plus yes >/dev/null 2>&1; then
