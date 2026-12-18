@@ -1,6 +1,7 @@
 # Implementation plan
 
 ## Phase 0 — Establish evidence and constraints
+- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
 
 - [x] Establish repository instructions and a documentation-only baseline.
 - [x] Record the target architecture and explicit non-qualification status.
@@ -29,6 +30,7 @@
 - [ ] Establish CPU fallback and deterministic device selection.
 
 ## Phase 3 — Gaming and desktop integration
+- [ ] Add a reviewed downstream VexRock overlay contract to the `mi50-arm` image builder; VexRock owns gaming packages/configuration while the core owns kernel, AMDGPU/KFD, firmware, coherency, and shared ROCm/Vulkan platform integration.
 
 - [ ] Validate the RK3588 iGPU desktop path without the MI50.
 - [ ] Validate MI50 display output only if the exact flashed VBIOS and board wiring support it.
@@ -38,7 +40,7 @@
 
 ## Phase 4 — Reproducible image and CI
 
-- [ ] Pin Armbian framework and external source revisions (the metadata CI records but does not yet pin the selected production build revision).
+- [ ] Integrate the VexRock image build with the pinned `mi50-arm` image builder through a reviewed, hash-verified downstream overlay contract. Keep Armbian/kernel/firmware source pins owned by the shared core rather than introducing a competing VexRock AMDGPU/KFD stack.
 - [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
 - [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
