@@ -32,13 +32,19 @@ wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; e
   echo "the pinned wine64 loader is not installed in the guest" >&2
   exit 42
 }
-wine_version=$("$wine_binary" --version 2>&1)
+wine_command=$(command -v wine-stable || true)
+[ -n "$wine_command" ] && [ -x "$wine_command" ] || {
+  echo "the Ubuntu Wine command wrapper (wine-stable) is not installed" >&2
+  exit 44
+}
+wine_version=$("$wine_command" --version 2>&1)
 case "$wine_version" in
   wine-9.*) ;;
   *) echo "unexpected Wine version output: $wine_version" >&2; exit 43 ;;
 esac
 printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE_COMMAND=%s\n' "$wine_command"
 GUEST
 )
 
