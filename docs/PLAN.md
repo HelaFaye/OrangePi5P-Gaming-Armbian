@@ -38,6 +38,7 @@
 - [x] Add `vexrock-fex-smoke` to run `FEXBash -c` against the configured guest and require `uname -m` to report `x86_64`; fixture tests cover the wrapper. Actual execution against the downloaded guest on Orange Pi remains a hardware/user-space validation step.
 - [x] Add `vexrock-fex-guest-chroot` using FEX's official `chroot.py` package-management path, and `vexrock-install-guest-wine` to optionally install pinned Ubuntu Noble amd64 `wine64`/`wine64-preloader` in the writable guest. Fixture tests validate command delegation and status propagation; actual guest package download/install and execution remain target-side gates.
 - [x] Add `vexrock-wine-smoke` to run the installed x86-64 `wine64 --version` under FEX and require a Wine 9.x result. This validates Wine startup only; a real Windows PE launch and D3D12 test remain pending on the board.
+- [x] Add `vexrock-windows-pe-smoke` to run Wine's built-in `cmd.exe /c ver` under FEX and require a `Microsoft Windows` version banner. The CI fixture is mocked; a real run on the Orange Pi image is still required before claiming Windows PE execution.
 - [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. Validate the exact RootFS mount and run a synthetic x86-64 Linux program under FEX, then pin/test Windows Wine/Proton.
 - [ ] Remove unsupported or stale package sources and avoid unpinned installer scripts.
 - [ ] Keep user-owned BIOS/ROM/ISO provisioning separate from the image build.
