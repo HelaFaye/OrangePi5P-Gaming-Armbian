@@ -653,12 +653,23 @@ case "$wine_version" in
   *) echo "unexpected Wine version output: $wine_version" >&2; exit 53 ;;
 esac
 
+wineboot_binary=$(command -v wineboot-stable || true)
+[ -n "$wineboot_binary" ] && [ -x "$wineboot_binary" ] || {
+  echo "the pinned Wine standard suite did not install wineboot-stable" >&2
+  exit 56
+}
+
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
 cleanup() {
   "$wine_binary" wineserver -k >/dev/null 2>&1 || true
   rm -rf -- "$wine_prefix"
 }
 trap cleanup EXIT
+
+# wine64 --version does not initialise a prefix. Invoke the Ubuntu Wine
+# standard-suite wineboot wrapper explicitly before asking the PE loader to
+# start cmd.exe; otherwise an empty prefix can fail to provide kernel32.dll.
+WINEPREFIX="$wine_prefix" WINEDEBUG=-all "$wineboot_binary" --init
 
 # Wine's built-in cmd.exe is a Windows PE shipped by Wine; invoking "ver"
 # exercises its x86-64 Windows loader without a user-supplied executable.
