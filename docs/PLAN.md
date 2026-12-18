@@ -1,7 +1,7 @@
 # Implementation plan
 
 ## Phase 0 — Establish evidence and constraints
-- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
+- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `a98370827e9f6eafbb6bf9649b5407f84cd6ef49` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
 
 - [x] Establish repository instructions and a documentation-only baseline.
 - [x] Record the target architecture and explicit non-qualification status.
@@ -30,18 +30,18 @@
 - [ ] Establish CPU fallback and deterministic device selection.
 
 ## Phase 3 — Gaming and desktop integration
-- [ ] Add a reviewed downstream VexRock overlay contract to the `mi50-arm` image builder; VexRock owns gaming packages/configuration while the core owns kernel, AMDGPU/KFD, firmware, coherency, and shared ROCm/Vulkan platform integration.
+- [x] Add the optional pinned downstream VexRock overlay contract in mi50-arm PR #22; the VexRock hook consumes this source pin while the core owns kernel, AMDGPU/KFD, firmware, coherency, and ROCm/HIP platform integration.
 
 - [ ] Validate the RK3588 iGPU desktop path without the MI50.
 - [ ] Validate MI50 display output only if the exact flashed VBIOS and board wiring support it.
-- [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations.
+- [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. FEX's official tested-host list currently ends at Ubuntu 25.04; Resolute 26.04 needs a separately pinned build and the x86-64 guest rootfs must be validated.
 - [ ] Remove unsupported or stale package sources and avoid unpinned installer scripts.
 - [ ] Keep user-owned BIOS/ROM/ISO provisioning separate from the image build.
 
 ## Phase 4 — Reproducible image and CI
 
 - [ ] Integrate the VexRock image build with the pinned `mi50-arm` image builder through a reviewed, hash-verified downstream overlay contract. Keep Armbian/kernel/firmware source pins owned by the shared core rather than introducing a competing VexRock AMDGPU/KFD stack.
-- [ ] Implement idempotent Armbian customization hooks with shell linting and fixture tests.
+- [x] Add the VexRock downstream user-space customizer and fixture tests. The first package set is Vulkan diagnostics, XWayland, and GameMode only; FEX/Wine/Proton/VKD3D remain deferred pending feature and package qualification.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
 - [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
