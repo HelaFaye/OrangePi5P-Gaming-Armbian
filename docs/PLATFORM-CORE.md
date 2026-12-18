@@ -6,7 +6,9 @@ VexRock is the downstream Orange Pi 5 Plus gaming distribution. It is built on t
 
 - **`mi50-arm` owns the shared core:** RK3588/MI50 kernel and AMDGPU/KFD integration, PCIe non-coherency handling, shared diagnostics, firmware/ROCm/HIP integration, and the reusable Armbian platform base.
 - **VexRock owns the gaming distribution:** desktop and gaming package composition, FEX/Wine/Proton, VKD3D-Proton, controller/input integration, launchers, per-game configuration, and release packaging on top of the core.
-- **VIctory owns title compatibility:** Xbox Series PE loading, HLE/API emulation, GPU command translation, shader translation, and GTA VI-specific compatibility work.
+- **VexRock owns gaming compatibility:** gaming-specific FEX/Wine/Proton integration, Vulkan and Direct3D translation, controller/input support, per-title configuration, and GTA VI compatibility work. Keep any shared hardware or driver fix in `mi50-arm` and consume it through the pinned core.
+
+`Carbide` is a separate hardened distribution built on `mi50-arm`; it owns Proxmox VE integration, deployment hardening, and serving policy. `OmniCortex` independently owns the AI workbench integrated into Carbide. Neither is a VexRock dependency, and VexRock must not absorb their distribution or AI-workbench responsibilities. This describes repository ownership, not a claim that every repository directly depends on every other one.
 
 Shared kernel, firmware, coherency, and ROCm changes belong in `mi50-arm` first. VexRock should consume them through this immutable gitlink. Do not copy patches or rebuild a second AMDGPU/KFD stack here.
 
