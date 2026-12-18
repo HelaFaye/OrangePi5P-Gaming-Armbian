@@ -115,7 +115,6 @@ fi
 [[ -n "$COMMAND_TEXT" ]] || fail "the guest command string is empty."
 status_id="${BASHPID}-${RANDOM}-${RANDOM}"
 status_relative="/var/tmp/.vexrock-chroot-${status_id}.status"
-status_in_guest="$GUEST_ROOT$([ -d "$GUEST_ROOT/chroot" ] && printf '/chroot' || printf '')$status_relative"
 
 # chroot.py intentionally cleans /var/tmp back into its chroot backup on exit.
 # Write the guest command status there so this wrapper can report apt failures
@@ -128,14 +127,12 @@ exit 0"
 log "Running guest command as root inside the x86-64 userspace."
 "$PYTHON" "$GUEST_ROOT/chroot.py" chroot /bin/bash -lc "$payload"
 
-# On a normal chroot.py cleanup, BackupBreak moves /var/tmp under chroot/.
-status_in_backup="$GUEST_ROOT/chroot"
-status_in_backup="$GUEST_ROOT/chroot$([[ -d "$GUEST_ROOT/chroot/var" ]] && printf '/var/tmp' || printf '/var/tmp')"
-if [[ ! -f "$status_in_backup/${status_relative##*/}" ]]; then
-  # Some failure paths can exit before BackupBreak moves the temporary file.
-  status_in_backup="$GUEST_ROOT/var/tmp"
+# On normal chroot.py cleanup, BackupBreak moves /var/tmp under chroot/.
+# If cleanup stopped early, the marker can remain in the live guest instead.
+status_file="$GUEST_ROOT/chroot/var/tmp/${status_relative##*/}"
+if [[ ! -f "$status_file" ]]; then
+  status_file="$GUEST_ROOT/var/tmp/${status_relative##*/}"
 fi
-status_file="$status_in_backup/${status_relative##*/}"
 [[ -f "$status_file" ]] || fail "chroot.py did not leave a guest command status file. Check mount state before retrying; do not start another chroot blindly."
 
 guest_status=$(cat "$status_file")
