@@ -93,3 +93,13 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Validate presence of the guest's three Wine wrappers before staging OpenEra.
 - [ ] Re-run the native ARM64 PE and OpenEra CLI smokes after all preceding Windows and Wine gates pass.
 - [ ] Complete MSVC + C++ Core Check + Catch2 validation for OpenEra local save-store candidate `199201f1e43413925718af1a384ccbff2a3c7a59`.
+
+
+## 2026-12-18 — OpenEra LDS instruction follow-up
+
+- [x] Add `ds_wrap_rtn_b32` ring-buffer atomic lowering in the OpenEra RDNA2 translator.
+- [x] Add translator coverage and DXC compilation through the existing test helper where DXC is available.
+- [x] Add a dedicated VexRock Windows CI build/test job pinned to `50fa0b43297afb5fb52a1c052905154f3e79c219`.
+- [ ] Pass MSVC + C++ Core Check + full Catch2 suite for OpenEra PR #5.
+- [ ] Continue the remaining LDS instruction audit only after checking exact semantics and translator memory model.
+- [ ] Keep the save-store candidate at its independent immutable pin `199201f1e43413925718af1a384ccbff2a3c7a59` while its compile gate is resolved.
