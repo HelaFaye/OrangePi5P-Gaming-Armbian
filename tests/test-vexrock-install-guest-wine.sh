@@ -34,6 +34,7 @@ grep -Fq 'command -v wineboot-stable' "$VEXROCK_WINE_COMMAND" || fail "Wine pref
 grep -Fq '"wine64-preloader=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "matching pinned wine64 preloader request missing"
 grep -Fq 'dpkg-query -L wine64' "$VEXROCK_WINE_COMMAND" || fail "Wine loader path is not discovered from the package"
 grep -Fq '"$wine_command" --version' "$VEXROCK_WINE_COMMAND" || fail "packaged Wine wrapper version verification missing"
+grep -Fq "grep -Eo 'wine-9" "$VEXROCK_WINE_COMMAND" || fail "Wine version parser does not tolerate wrapper diagnostics"
 
 if VEXROCK_WINE_EXIT=31 bash "$SCRIPT" >/dev/null 2>&1; then
   fail "guest Wine installation failure was reported as success"
