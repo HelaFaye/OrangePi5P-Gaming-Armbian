@@ -1,7 +1,7 @@
 # Implementation plan
 
 ## Phase 0 — Establish evidence and constraints
-- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `bf02e42316151ce58a6350b3f38a6183a5f1dd93` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
+- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
 
 - [x] Establish repository instructions and a documentation-only baseline.
 - [x] Record the target architecture and explicit non-qualification status.
