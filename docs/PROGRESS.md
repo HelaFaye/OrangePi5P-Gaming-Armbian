@@ -263,3 +263,11 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Replaced the two diagnostic calls with Core::DefaultLogger().Log(Core::LogLevel::Warn, literal), which takes a std::string_view and is explicitly noexcept. This retains one-time logging of unowned frees without introducing a throwing format-string conversion into XMemFreeDefaultShim.
 - OpenEra PR #2 now points to immutable head fe9959b410527f25875086cf5087044db396edfc; compare against main reports three commits ahead, zero behind, and only the intended two files changed. Updated the VexRock CI's pinned XMem candidate to that head.
 - Exact-head CI for this revised candidate is pending. The previous XMem build result was a C++ Core Check failure, not a test failure; no build/test pass is claimed yet.
+
+## 2026-12-17 — FEX/Wine Windows-PE smoke diagnosis
+
+- The prior exact-head ARM64 CI run passed FEX guest provisioning, the x86-64 guest smoke, and Wine 9 version startup. The Windows-PE step still failed when Wine reported `could not load kernel32.dll, status c0000135`; no OpenEra executable was launched in that failed job.
+- Review found that the PE smoke invoked `/usr/lib/wine/wine64` directly after prefix initialization. Ubuntu Noble's `wine` package provides the `wine-stable`, `wineboot-stable`, and `wineserver-stable` command wrappers. The updated smoke uses those wrappers for version/init/PE launch and forces `WINEARCH=win64`.
+- The smoke enables Wine loader/module/exception diagnostics and preserves the temporary prefix on failure, printing the retained prefix path and relevant system DLL presence checks. Successful runs still remove the temporary prefix.
+- Updated installer and smoke tests verify wrapper availability and invocation. These fixture tests are mocked; the new exact-head native ARM64 run is required to determine whether the wrapper correction resolves the failure.
+- No claim is made for Windows application execution until the actual FEX/Wine PE smoke passes. No D3D12, VKD3D-Proton, GameCore, or GTA VI qualification is implied.
