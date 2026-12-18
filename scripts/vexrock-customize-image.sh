@@ -226,9 +226,11 @@ PY
 
 if [[ -e "$ROOTFS_FILE" ]]; then
   [[ -f "$ROOTFS_FILE" && ! -L "$ROOTFS_FILE" ]] || fail "existing RootFS path is not a regular file: $ROOTFS_FILE"
-  actual_hash "$ROOTFS_FILE" || fail "existing RootFS archive does not match the pinned FEX catalog hash. It was left untouched: $ROOTFS_FILE"
+  if [[ "$MODE" != status ]]; then
+    actual_hash "$ROOTFS_FILE" || fail "existing RootFS archive does not match the pinned FEX catalog hash. It was left untouched: $ROOTFS_FILE"
+  fi
 else
-  [[ "$MODE" != check ]] || fail "RootFS archive is not installed for this user: $ROOTFS_FILE"
+  [[ "$MODE" != check && "$MODE" != status ]] || fail "RootFS archive is not installed for this user: $ROOTFS_FILE"
   command -v "$CURL" >/dev/null 2>&1 || fail "curl is required to download the guest RootFS."
   command -v squashfuse >/dev/null 2>&1 || fail "squashfuse is required to mount the compressed guest RootFS."
 
