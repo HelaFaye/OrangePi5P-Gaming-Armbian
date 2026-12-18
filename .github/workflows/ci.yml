@@ -153,16 +153,16 @@ jobs:
           $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
           $output
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path 'build/src/App/openera.exe')) {
-              Write-Error 'OpenEra executable was not produced.'
+              Write-Error 'OpenEra executable was not produced by the build.'
               exit 1
           }
           if (-not (Test-Path 'build/src/App/OpenEraTlsSlot.dll')) {
-              Write-Error 'OpenEra TLS helper was not produced.'
+              Write-Error 'OpenEra TLS helper was not produced by the build.'
               exit 1
           }
-          cmake --build build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ctest --test-dir build --output-on-failure --no-tests=error -C Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -243,10 +243,9 @@ jobs:
 
       - name: Launch OpenEra CLI under Wine + FEX
         run: |
-          output="$(FEXBash -c 'set -eu; cd /root/openera; wine_binary="$(dpkg-query -L wine64 | awk '\''$0 == "/usr/lib/wine/wine64" { print; exit }'\'')"; test -x "$wine_binary"; "$wine_binary" ./openera.exe --help' 2>&1)" || {
-            printf '%s\n' "$output" >&2
+          output="$(FEXBash -c 'set -eu; cd /root/openera; test -x /usr/lib/wine/wine64; /usr/lib/wine/wine64 ./openera.exe --help' 2>&1)" || {
+            printf '%s\\n' "$output" >&2
             exit 1
           }
-          printf '%s\n' "$output"
           grep -Fq 'Usage:' <<< "$output"
           grep -Fq 'openera run <title folder>' <<< "$output"
