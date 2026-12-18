@@ -38,7 +38,27 @@ VKD3D-Proton's driver requirements include Vulkan 1.3, one million update-after-
 
 References: [FEX supported distributions and prerequisites](https://github.com/FEX-Emu/FEX#prerequisites), [FEX x86-64 RootFS quick start](https://github.com/FEX-Emu/FEX#quick-start), [Valve Proton ARM64 build note](https://github.com/ValveSoftware/Proton#arm64-builds), [VKD3D-Proton driver requirements](https://github.com/HansKristian-Work/vkd3d-proton#drivers), [VKD3D-Proton mesh shader requirement](https://github.com/HansKristian-Work/vkd3d-proton/blob/master/CHANGELOG.md).
 
-The complete VexRock gaming-image path still needs a reviewed and tested invocation of the core builder with the pinned VexRock checkout, a reproducible FEX/Wine/Proton/VKD3D layer, an image-build manifest, and actual-board validation. Do not build a second kernel/AMDGPU stack here.
+## Build the VexRock image through the core
+
+The supported VexRock build entry point is `bash scripts/build-vexrock-image.sh`. It verifies the clean VexRock checkout and exact `platform/mi50-arm` gitlink, computes the tracked customizer SHA-256, exports the six downstream source-identity fields, and delegates to the core's `run-mi50-resolute-image-local.sh`. The wrapper does not build or patch a separate kernel/AMDGPU/KFD/ROCm stack.
+
+From a clean, committed VexRock checkout with its submodule initialized and a large external x86-64 Linux build volume:
+
+```bash
+MI50_BUILDER_ROOT=/path/to/large-volume/mi50-builder \
+  bash scripts/build-vexrock-image.sh all --check-only
+```
+
+After preflight succeeds, build:
+
+```bash
+MI50_BUILDER_ROOT=/path/to/large-volume/mi50-builder \
+  bash scripts/build-vexrock-image.sh all
+```
+
+Use `image` instead of `all` only when the pinned core's validated cross-built ROCm prefix already exists under the selected builder root. The core runner enforces its own resource requirements (at least 24 GiB RAM and 120 GiB free space for `all`; 50 GiB for `image`), Armbian/Docker prerequisites, source pins, and sudo checks. The wrapper deliberately does not expose publication.
+
+The wrapper is covered by shell tests and exact-head CI, but no VexRock image has yet been built through it. The resulting image still needs a boot on the exact Orange Pi 5 Plus, PCIe/BAR and AMDGPU bring-up, Vulkan feature and workload tests, and then FEX/Wine/Proton/VKD3D qualification. Do not build a second kernel/AMDGPU stack here.
 
 Do not merge the existing VexRock PR #10 pinned vendor-kernel baseline as the MI50 platform base without reconciling it with this core. PR #10 selects a separate RK35xx vendor kernel source and its own AMDGPU/KFD config path; independently enabling those alongside the core would create competing kernel/driver ownership and patch provenance.
 
