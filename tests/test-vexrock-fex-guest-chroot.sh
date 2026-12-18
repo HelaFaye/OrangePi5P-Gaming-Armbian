@@ -68,7 +68,9 @@ bash "$SCRIPT" --status
 bash "$SCRIPT" --command 'apt-get update && apt-get install -y wine64'
 grep -Fq 'python3 <' "$VEXROCK_FEX_LOG" || fail "chroot.py did not run"
 grep -Fq '<chroot> </bin/bash> <-lc>' "$VEXROCK_FEX_LOG" || fail "guest Bash command was not passed to chroot.py"
-[[ ! -e "$GUEST/chroot/var/tmp/"* ]] 2>/dev/null || fail "guest command status marker was not cleaned up"
+for status_file in "$GUEST/chroot/var/tmp/".vexrock-chroot-*.status; do
+  [[ ! -e "$status_file" ]] || fail "guest command status marker was not cleaned up"
+done
 
 set +e
 VEXROCK_TEST_GUEST_STATUS=37 bash "$SCRIPT" --command 'apt-get install intentionally-missing-package' >/dev/null 2>&1
