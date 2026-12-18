@@ -25,8 +25,10 @@ jobs:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     steps:
-      - name: Check out project
+      - name: Check out project and pinned platform core
         uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - name: Install ShellCheck
         run: |
@@ -47,6 +49,9 @@ jobs:
 
       - name: Test Armbian board metadata validator
         run: bash tests/test-armbian-board-config.sh
+
+      - name: Verify immutable mi50-arm platform core pin
+        run: bash tests/test-platform-core.sh
 
       - name: Check whitespace errors
         run: git diff --check
