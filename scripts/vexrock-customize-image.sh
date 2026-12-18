@@ -98,9 +98,10 @@ case "${1:-}" in
   "") ;;
   --check) MODE=check ;;
   --status) MODE=status ;;
+  --path) MODE=path ;;
   -h|--help)
     cat <<'USAGE'
-Usage: vexrock-setup-fex-rootfs [--check|--status]
+Usage: vexrock-setup-fex-rootfs [--check|--status|--path]
 
 Run as the gaming user, not root. This downloads the catalogued Ubuntu 24.04
 x86-64 SquashFS guest, verifies the official FEX XXH3-64 hash, extracts it
@@ -109,6 +110,7 @@ this user's FEX Config.json without discarding other settings.
 
 --check  Recompute the archive hash and verify the extracted guest/config.
 --status Check only that the extracted guest exists and is selected (fast).
+--path   Print this user\047s expected guest directory path (no download).
 USAGE
     exit 0
     ;;
@@ -160,6 +162,11 @@ ROOTFS_URL="https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.sqsh"
 EXPECTED_HASH="3517e0e5ea25a473"
 CONFIG_FILE="$FEX_CONFIG_DIR/Config.json"
 
+if [[ "$MODE" == path ]]; then
+  printf '%s\n' "$ROOTFS_GUEST_DIR"
+  exit 0
+fi
+
 actual_hash() {
   local file=$1 output actual
   output=$("$FETCHER" "$file" 2>&1) || fail "FEXRootFSFetcher could not hash $file: $output"
@@ -176,6 +183,7 @@ guest_valid() {
   local guest=$1
   [[ -d "$guest" && ! -L "$guest" ]] || return 1
   [[ -x "$guest/bin/bash" && -s "$guest/etc/os-release" ]] || return 1
+  [[ -s "$guest/chroot.py" && -x "$guest/usr/bin/python3" ]] || return 1
   grep -Eq '^ID="?ubuntu"?$' "$guest/etc/os-release" || return 1
   grep -Eq '^VERSION_ID="?24\.04"?$' "$guest/etc/os-release" || return 1
 }
