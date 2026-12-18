@@ -160,3 +160,9 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added fake-chroot fixtures for the chroot wrapper and guest Wine installer, including real command exit-status propagation. Exact-head VexRock CI run [50226355669](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50226355669) passed both x86-64 and native ARM64 test matrices, including the chroot wrapper, guest RootFS, FEX smoke, customizer, build wrapper, ShellCheck, actionlint and Armbian board metadata.
 - FEX 2612 release notes now describe updated ARM64EC AVX support in Wine and removal of a downstream Wine patch. The PPA's `fex-emu-wine` modules are installed on the ARM64 host, but no ARM64 Wine is bundled. FEX's ARM64EC guide still documents a custom Wine fork as the best-results path; keep ARM64EC as a separate experiment until a current upstream-compatible Wine build is produced and tested.
 - No actual guest package install, FEX process run, Wine launch, Vulkan workload, image build, physical board boot, or GTA VI execution has been performed.
+
+## 2026-12-17 — Add Wine-under-FEX startup smoke command
+
+- Added `scripts/vexrock-wine-smoke.sh`, an unprivileged user-level command that first verifies the per-user FEX guest/archive, executes a package-database lookup for the installed `wine64` loader inside FEXBash, runs `wine64 --version`, and requires a Wine 9.x version string.
+- Added `tests/test-vexrock-wine-smoke.sh` and installed the command in the image customizer. CI tests the successful version marker and rejects wrong guest architecture, wrong Wine major, FEX launch failure, and Steam compatibility context.
+- The command validates FEX guest shell + Wine loader startup only. It does not launch a Windows PE executable, exercise WoW64/ARM64EC, create a Wine prefix, test graphics, or run GTA VI.
