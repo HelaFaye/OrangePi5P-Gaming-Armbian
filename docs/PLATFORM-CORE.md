@@ -16,11 +16,11 @@ Shared kernel, firmware, coherency, and ROCm changes belong in `mi50-arm` first.
 |---|---|
 | Submodule path | `platform/mi50-arm` |
 | Repository | `https://github.com/HelaFaye/mi50-arm.git` |
-| Pinned commit | `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5` |
+| Pinned commit | `a98370827e9f6eafbb6bf9649b5407f84cd6ef49` |
 | Lock file | `userpatches/config/platform-core.lock` |
 | Git submodule declaration | `.gitmodules` |
 
-The pin is the `mi50-arm` main HEAD observed during this audit on 2026-12-17. It is immutable in the gitlink. It is not the unmerged Linux 6.18.68 follow-up PR branch. Updating the pin requires review of the new core commit, its kernel/ROCm source locks, CI results, patch provenance, and downstream compatibility; do not follow a moving branch automatically.
+This VexRock integration branch pins the core's downstream image-hook contract at `a98370827e9f6eafbb6bf9649b5407f84cd6ef49`, the current head of mi50-arm PR #22. This is a review dependency, not yet a production pin: PR #22 must pass exact-head CI and merge before VexRock's release branch is repinned to the resulting merge commit. The gitlink remains immutable. It is not the separate unmerged Linux 6.18.68 follow-up branch. Updating the pin requires review of the core commit, kernel/ROCm source locks, CI results, patch provenance, and downstream compatibility; do not follow a moving branch automatically.
 
 CI checks out the submodule at the gitlink SHA and runs `tests/test-platform-core.sh`, which compares the submodule configuration, lock file, gitlink object, and checked-out commit. A gitlink pin alone does not build an image or prove hardware operation.
 
@@ -28,9 +28,17 @@ CI checks out the submodule at the gitlink SHA and runs `tests/test-platform-cor
 
 The selected `mi50-arm` revision already provides the shared Resolute platform image builder and MI50 base-image customizer. That base image is a core platform image, not a VexRock gaming release. It does not include the VexRock gaming layer or prove Orange Pi/MI50 hardware operation.
 
-The current core builder prepares its own Armbian checkout, kernel patches, ROCm payload, and image customization. It does not yet define a stable, reviewed downstream overlay contract for a distribution such as VexRock. Therefore this pin PR deliberately does **not** add a second Armbian kernel configuration, copy the core's kernel patches, or claim that the full VexRock image is already assembled.
+The core's downstream customization contract is being added in mi50-arm PR #22. It validates an all-or-none source identity: downstream ID, clean Git checkout, exact origin URL, immutable commit SHA, tracked relative hook path, and SHA-256. It stages the hook and runs it after the MI50 core customizer. The exact hook identity is recorded in the image manifest. The core remains the owner of kernel, AMDGPU/KFD, firmware, PCIe coherency, and ROCm/HIP.
 
-The next integration step should be a small, versioned downstream customization interface in `mi50-arm` (for example a VexRock-owned overlay directory passed by an explicit path and verified SHA-256 manifest). The core must own and validate its kernel/driver/firmware/ROCm stack; the VexRock layer should add only downstream user-space packages and game-runtime configuration. That contract must be tested with a disposable image build before being treated as the VexRock release path.
+VexRock's first consumer is added in its downstream integration branch via `scripts/vexrock-customize-image.sh`. It installs only Ubuntu Resolute ARM64 gaming diagnostics and prerequisites: `mesa-vulkan-drivers`, `vulkan-tools`, `vulkan-validationlayers`, `xwayland`, and `gamemode`. It also installs `vexrock-runtime-check` to report runtime-tool availability and enumerate Vulkan devices. This is a first user-space layer, not a complete game runtime: it does not install FEX, Wine/Proton, VKD3D-Proton, Steam, or the GTA VI package.
+
+The VexRock hook is intentionally conservative about FEX. The upstream FEX README currently lists Ubuntu 22.04, 24.04, 24.10, and 25.04 as tested host distributions, while VexRock's core image is Ubuntu 26.04 Resolute. FEX requires an x86-64 RootFS. Valve's Proton documentation says ARM64 Proton builds cannot be used in x86 Steam running through FEX. A pinned, reproducible x86-64 guest Wine/Proton stack on the Resolute ARM64 host must be validated before it is installed by VexRock. Do not use an unpinned curl-to-shell/Python install script.
+
+VKD3D-Proton's driver requirements include Vulkan 1.3, one million update-after-bind descriptors for each applicable descriptor type, the descriptor-indexing features, `samplerMirrorClampToEdge`, `shaderDrawParameters`, `VK_EXT_robustness2`, and `VK_KHR_push_descriptor`. Mesh shaders additionally require `VK_EXT_mesh_shader`. None of these device capabilities is qualified for the physical MI50 on RK3588. The first downstream customizer is not proof of Vulkan functionality or a completed gaming image.
+
+References: [FEX supported distributions and prerequisites](https://github.com/FEX-Emu/FEX#prerequisites), [FEX x86-64 RootFS quick start](https://github.com/FEX-Emu/FEX#quick-start), [Valve Proton ARM64 build note](https://github.com/ValveSoftware/Proton#arm64-builds), [VKD3D-Proton driver requirements](https://github.com/HansKristian-Work/vkd3d-proton#drivers), [VKD3D-Proton mesh shader requirement](https://github.com/HansKristian-Work/vkd3d-proton/blob/master/CHANGELOG.md).
+
+The complete VexRock gaming-image path still needs a reviewed and tested invocation of the core builder with the pinned VexRock checkout, a reproducible FEX/Wine/Proton/VKD3D layer, an image-build manifest, and actual-board validation. Do not build a second kernel/AMDGPU stack here.
 
 Do not merge the existing VexRock PR #10 pinned vendor-kernel baseline as the MI50 platform base without reconciling it with this core. PR #10 selects a separate RK35xx vendor kernel source and its own AMDGPU/KFD config path; independently enabling those alongside the core would create competing kernel/driver ownership and patch provenance.
 
