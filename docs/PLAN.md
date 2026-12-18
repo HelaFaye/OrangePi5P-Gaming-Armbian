@@ -83,3 +83,13 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `116f2a350050e8aa36d26c9ef142ada98357c9f5`.
 - [ ] Run the new exact-head VexRock CI and resolve any OpenEra compilation/test failures.
 - [ ] Re-run the native ARM64 Wine startup and built-in Windows PE test; only after both pass, continue to the OpenEra CLI `--help` launch. These are distinct gates.
+
+
+## 2026-12-18 — OpenEra CLI Wine-prefix follow-up
+
+- [x] Use `wine-stable` for the OpenEra CLI smoke rather than directly invoking the private loader binary.
+- [x] Create and initialize a dedicated 64-bit prefix for the CLI launch; retain it on failure.
+- [x] Add a fixture test covering wrapper use, prefix initialization, architecture/version markers, and CLI help output.
+- [x] Validate presence of the guest's three Wine wrappers before staging OpenEra.
+- [ ] Re-run the native ARM64 PE and OpenEra CLI smokes after all preceding Windows and Wine gates pass.
+- [ ] Complete MSVC + C++ Core Check + Catch2 validation for OpenEra local save-store candidate `116f2a350050e8aa36d26c9ef142ada98357c9f5`.
