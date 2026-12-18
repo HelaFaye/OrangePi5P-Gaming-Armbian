@@ -34,14 +34,15 @@
 
 - [ ] Validate the RK3588 iGPU desktop path without the MI50.
 - [ ] Validate MI50 display output only if the exact flashed VBIOS and board wiring support it.
-- [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. The Resolute ARM64 PPA index is verified and the host packages are version-pinned at `2612.1-1~r`; now provision the catalogued Ubuntu 24.04 x86-64 EroFS guest (`52d6c0dab39efaed`) for the gaming user, validate it with FEXRootFSFetcher, and separately pin/test Windows Wine/Proton.
+- [x] Add per-user FEX guest provisioning: `vexrock-setup-fex-rootfs` installs the catalogued Ubuntu 24.04 x86-64 SquashFS under the invoking user's FEX data directory, verifies the pinned XXH3-64 catalog hash with `FEXRootFSFetcher`, preserves the user's existing config, and has mocked-download/idempotence/fail-closed tests. The actual guest download and runtime still need target validation.
+- [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. Validate the exact RootFS mount and run a synthetic x86-64 Linux program under FEX, then pin/test Windows Wine/Proton.
 - [ ] Remove unsupported or stale package sources and avoid unpinned installer scripts.
 - [ ] Keep user-owned BIOS/ROM/ISO provisioning separate from the image build.
 
 ## Phase 4 — Reproducible image and CI
 
 - [x] Integrate the VexRock image build entry point with the pinned `mi50-arm` builder through the verified downstream overlay contract (`scripts/build-vexrock-image.sh`). Keep Armbian/kernel/firmware source pins owned by the shared core rather than introducing a competing VexRock AMDGPU/KFD stack.
-- [x] Add the VexRock downstream user-space customizer, build wrapper, and fixture tests. The package set includes Vulkan diagnostics, XWayland, GameMode, and version-pinned FEX ARM64 host packages; the x86-64 RootFS, Windows Wine/Proton, and VKD3D-Proton remain pending separate qualification.
+- [x] Add the VexRock downstream user-space customizer, build wrapper, and fixture tests. The package set includes Vulkan diagnostics, XWayland, GameMode, squashfuse, and version-pinned FEX ARM64 host packages; per-user x86-64 guest provisioning is implemented and tested with a mock fetcher; Windows Wine/Proton and VKD3D-Proton remain pending qualification.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
 - [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
