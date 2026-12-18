@@ -128,3 +128,125 @@ jobs:
 
       - name: Record tested upstream revision
         run: echo "Validated Armbian build framework revision ${{ steps.upstream.outputs.framework_sha }}"
+
+  # This exploratory path is limited to VexRock PRs. It builds an immutable
+  # upstream OpenEra source revision on Windows, then attempts only CLI startup
+  # under the real FEX + Wine stack on a native ARM64 hosted runner. No game
+  # package, title folder, key, or proprietary payload is supplied.
+  openera-windows-build:
+    name: Build and test pinned OpenEra (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra source
+        uses: actions/checkout@v7
+        with:
+          repository: PlutonusDev/OpenEra
+          ref: 4512c123b1c4330e91daa361ebd2cc5c04b63573
+          path: OpenEra
+
+      - name: Build and test with MSVC
+        shell: pwsh
+        working-directory: OpenEra
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path 'build/src/App/openera.exe')) {
+              Write-Error 'OpenEra executable was not produced.'
+              exit 1
+          }
+          if (-not (Test-Path 'build/src/App/OpenEraTlsSlot.dll')) {
+              Write-Error 'OpenEra TLS helper was not produced.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload OpenEra CLI and runtime dependencies
+        uses: actions/upload-artifact@v4
+        with:
+          name: openera-windows-x64
+          path: OpenEra/build/src/App/
+          if-no-files-found: error
+          retention-days: 2
+
+  openera-arm64-fex-smoke:
+    name: Launch OpenEra CLI under FEX + Wine (ARM64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    needs: openera-windows-build
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Check out VexRock test harness
+        uses: actions/checkout@v7
+        with:
+          submodules: false
+
+      - name: Download pinned OpenEra Windows x64 build
+        uses: actions/download-artifact@v4
+        with:
+          name: openera-windows-x64
+          path: openera-dist
+
+      - name: Install FEX host prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes software-properties-common squashfs-tools patchelf binutils util-linux
+          sudo add-apt-repository --yes ppa:fex-emu/fex
+          sudo apt-get update
+          apt-cache policy fex-emu-armv8.0 fex-emu-wine
+          FEX_VERSION='2612.1-1~n'
+          sudo apt-get install --yes "fex-emu-armv8.0=$FEX_VERSION" "fex-emu-wine=$FEX_VERSION"
+          command -v FEX
+          command -v FEXBash
+          command -v FEXServer
+          command -v FEXRootFSFetcher
+
+      - name: Provision real Ubuntu 24.04 x86-64 FEX guest
+        env:
+          VEXROCK_FEX_SETUP: ${{ github.workspace }}/scripts/vexrock-setup-fex-rootfs.sh
+        run: bash scripts/vexrock-setup-fex-rootfs.sh
+
+      - name: Execute real x86-64 Linux guest smoke
+        env:
+          VEXROCK_FEX_SETUP: ${{ github.workspace }}/scripts/vexrock-setup-fex-rootfs.sh
+        run: bash scripts/vexrock-fex-smoke.sh
+
+      - name: Install pinned x86-64 Wine inside the guest
+        env:
+          VEXROCK_FEX_SETUP: ${{ github.workspace }}/scripts/vexrock-setup-fex-rootfs.sh
+          VEXROCK_FEX_CHROOT: ${{ github.workspace }}/scripts/vexrock-fex-guest-chroot.sh
+        run: bash scripts/vexrock-install-guest-wine.sh
+
+      - name: Execute real Wine and Windows PE smokes
+        env:
+          VEXROCK_FEX_SETUP: ${{ github.workspace }}/scripts/vexrock-setup-fex-rootfs.sh
+        run: |
+          bash scripts/vexrock-wine-smoke.sh
+          bash scripts/vexrock-windows-pe-smoke.sh
+
+      - name: Stage OpenEra binary in the test guest
+        env:
+          VEXROCK_FEX_SETUP: ${{ github.workspace }}/scripts/vexrock-setup-fex-rootfs.sh
+        run: |
+          guest_root="$(bash scripts/vexrock-setup-fex-rootfs.sh --path)"
+          test -x "$guest_root/usr/lib/wine/wine64" || {
+            echo 'Pinned Wine loader is missing from the guest.' >&2
+            exit 1
+          }
+          test -f openera-dist/openera.exe
+          install -d "$guest_root/root/openera"
+          cp -a openera-dist/. "$guest_root/root/openera/"
+
+      - name: Launch OpenEra CLI under Wine + FEX
+        run: |
+          output="$(FEXBash -c 'set -eu; cd /root/openera; wine_binary="$(dpkg-query -L wine64 | awk '\''$0 == "/usr/lib/wine/wine64" { print; exit }'\'')"; test -x "$wine_binary"; "$wine_binary" ./openera.exe --help' 2>&1)" || {
+            printf '%s\n' "$output" >&2
+            exit 1
+          }
+          printf '%s\n' "$output"
+          grep -Fq 'Usage:' <<< "$output"
+          grep -Fq 'openera run <title folder>' <<< "$output"
