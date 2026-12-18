@@ -18,6 +18,7 @@ cat > "$TMP/bin/FEXBash" <<'FEX'
 printf 'FEXBash' >> "$VEXROCK_WINE_SMOKE_LOG"
 printf ' <%s>' "$@" >> "$VEXROCK_WINE_SMOKE_LOG"
 printf '\n' >> "$VEXROCK_WINE_SMOKE_LOG"
+printf '%s' "${2:-}" > "$VEXROCK_WINE_SMOKE_COMMAND"
 printf '%s\n' "${VEXROCK_WINE_SMOKE_OUTPUT:-FEX_GUEST_ARCH=x86_64
 WINE_GUEST_VERSION=wine-9.0}"
 exit "${VEXROCK_WINE_SMOKE_EXIT:-0}"
