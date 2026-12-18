@@ -12,6 +12,12 @@ This repository is intended to hold a reproducible Armbian image recipe for an O
 - OS/build framework: Armbian. Current upstream board metadata advertises `current`, `edge`, and `vendor` kernel targets. `vendor` is the working candidate; release selection is being updated against current published images rather than retaining the older Noble handoff assumption.
 - Intended workloads: desktop gaming/emulation and GPU-accelerated inference, with CPU fallback.
 
+## Shared MI50 platform core
+
+VexRock is built on the shared [mi50-arm platform core](https://github.com/HelaFaye/mi50-arm). The core owns RK3588/MI50 hardware enablement, kernel/AMDGPU/KFD integration, PCIe coherency handling, firmware, and the reusable platform base. VexRock owns the downstream gaming distribution: desktop packages, FEX/Wine/Proton, VKD3D-Proton, controller/input integration, launchers, and game-specific configuration.
+
+The dependency is pinned as the `platform/mi50-arm` git submodule. See [the platform-core contract](docs/PLATFORM-CORE.md). Do not copy the core's kernel patches or create a second AMDGPU/KFD stack in VexRock.
+
 ## Engineering gates
 
 1. Confirm exact board PCIe controller, lane width, link speed, firmware configuration, and resource windows.
@@ -39,7 +45,7 @@ These checks validate scripts and upstream metadata; they do not build a bootabl
 
 ## Build status
 
-No image build entrypoint is published yet. The initial reproducible build baseline should use the Armbian-supported Orange Pi 5 Plus vendor branch. For an initial lightweight build-framework validation, the official board page documents `RELEASE=trixie`, `BUILD_MINIMAL=yes`, and `BUILD_DESKTOP=no`; the current desktop catalog also lists Ubuntu 26.04 (Resolute) KDE Plasma on the vendor kernel. The desktop release and KDE configuration need to be pinned and tested before implementing the image customization layer.
+No VexRock gaming-layer image build entrypoint is published yet. The reusable MI50 platform base is provided by the pinned `mi50-arm` core; VexRock's downstream image composition still needs a reviewed overlay contract with that core. Do not create an independent AMDGPU/KFD kernel baseline here. For an initial lightweight build-framework validation, the official board page documents `RELEASE=trixie`, `BUILD_MINIMAL=yes`, and `BUILD_DESKTOP=no`; the current desktop catalog also lists Ubuntu 26.04 (Resolute) KDE Plasma on the vendor kernel. The desktop release and KDE configuration need to be pinned and tested before implementing the image customization layer.
 
 
 The project is named **VexRock**; the GitHub repository slug remains `OrangePi5P-Gaming-Armbian`. Licensing scope and upstream provenance are tracked in [docs/LICENSING.md](docs/LICENSING.md) and [docs/THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md). No root license has been adopted.
