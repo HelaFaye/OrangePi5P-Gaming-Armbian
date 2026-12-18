@@ -80,6 +80,6 @@ A release must not be described as MI50-supported until the exact target has pas
 ## 2026-12-18 — Additional OpenEra and Wine test gates
 
 - [x] Keep the Wine wrapper for PE execution and parse the version token independently of Ubuntu's optional `wine32` warning.
-- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `b8a001a0115b8eaf9c5c96597e7c33428fdf3f51`.
+- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `af03d9a8b87256a09c99417d178c950fb2100b24`.
 - [ ] Run the new exact-head VexRock CI and resolve any OpenEra compilation/test failures.
 - [ ] Re-run the native ARM64 Wine startup and built-in Windows PE test; only after both pass, continue to the OpenEra CLI `--help` launch. These are distinct gates.
