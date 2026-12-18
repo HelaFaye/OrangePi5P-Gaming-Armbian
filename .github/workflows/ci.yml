@@ -56,6 +56,9 @@ jobs:
       - name: Test VexRock downstream image customizer
         run: bash tests/test-vexrock-customize-image.sh
 
+      - name: Test VexRock image build wrapper
+        run: bash tests/test-build-vexrock-image.sh
+
       - name: ShellCheck VexRock image customizer
         run: shellcheck --severity=warning scripts/vexrock-customize-image.sh tests/test-vexrock-customize-image.sh
 
