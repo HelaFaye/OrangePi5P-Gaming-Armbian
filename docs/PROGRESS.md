@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-19 — Wine builtin DLL search-path follow-up
+
+- Rechecked VexRock exact-head CI run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835): all wired OpenEra Windows MSVC/C++ Core Check/Catch2 jobs, both Linux shell matrices, workflow lint, and Armbian board metadata passed.
+- The native ARM64 FEX job still fails at Wine's builtin `kernel32.dll` lookup before any OpenEra binary is staged or launched. Its Wine trace reports the DLL search path as null.
+- Corrected the next PE-smoke candidate to pass the package-discovered `x86_64-windows` and `i386-windows` directories themselves through `WINEDLLPATH`, print the selected paths, and keep the image-customizer embedded copy byte-for-byte synchronized with the source script.
+- Updated fixture assertions to require the exact architecture-specific directories. Fresh x64/ARM64 CI and the real Wine PE smoke are pending; no Windows PE or OpenEra CLI launch success is claimed.
+
 ## 2026-12-15 — Initial repository audit
 
 - GitHub contents API reported the repository empty.
