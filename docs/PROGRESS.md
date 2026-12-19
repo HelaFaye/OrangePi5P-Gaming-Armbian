@@ -671,3 +671,12 @@ The two extracted artifacts are validation evidence only. This does not authoriz
 - The intermediate OpenEra candidate `7bd6b543f59daa315edca238f5f23e4b3733c11d` had a duplicate `noexcept` token in the out-of-line `LocalSaveStore::Update` constructor definition from concurrent changes. OpenEra fixed it in `e8bfac353779d4bb6e95e1916d9599f379332912`; the header and definition now each have one `noexcept`.
 - Updated the combined OpenEra Windows build input in this validation branch to `e8bfac353779d4bb6e95e1916d9599f379332912`. Re-run Windows build and CTest on this exact pin before attempting the dependent ARM64 FEX/Wine CLI smoke.
 - The prior run against the older pin was superseded; its failure is not evidence about this updated candidate.
+
+
+## 2026-12-19 — Wine 9 PE loader trace for exact-path diagnosis
+
+- The current native FEX/Wine follow-up [#50521060041](https://github.com/HelaFaye/VexRock/actions/runs/50521060041) has passed the Windows x64 MSVC/Core Check + CTest job. Its ARM64 job has provisioned the FEX guest and is installing the pinned amd64/i386 Wine 9.0 packages; no PE or OpenEra CLI result is available yet.
+- Additional source review of Wine 9.0 `dlls/ntdll/unix/env.c` shows `WINEDLLDIR<n>` is classified as a dynamic/internal variable: Wine regenerates those Windows-process variables from its Unix `dll_paths` array rather than treating shell exports as authoritative overrides. `WINEDLLPATH` is the Unix-side input that populates `dll_paths`; the explicit `WINEDLLDIR0/1` exports are retained as declared expected roots, but the next trace must prove the paths Wine actually attempted.
+- Enabled Wine's `+file` debug channel alongside `+loaddll,+module,+seh`. On prefix/PE failure the script now filters and prints the kernel32/kernelbase/ntdll, architecture-specific PE/Unix directory and failed-module lookup trace, while preserving the full log in the disposable CI prefix artifact/output path.
+- Updated the smoke fixture to require this lookup-diagnostic path. This progress-file update is also a trigger for a fresh exact-head native ARM64 FEX/Wine workflow run on the current validation branch.
+- Do not call the WINEDLLDIR export a proven fix unless the next native run demonstrates successful Wine PE execution. The OpenEra CLI step remains strictly downstream of that gate.
