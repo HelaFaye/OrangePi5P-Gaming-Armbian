@@ -193,5 +193,12 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Implement 32-bit unsigned SUB/RSUB/INC/DEC with and without RTN.
 - [x] Preserve the pre-operation value for RTN and avoid destination writes for non-RTN variants.
 - [x] Add tests for exact INC/DEC boundary conditions and return behavior.
-- [x] Add VexRock Windows CI job pinned at `98cafda99b7cd2dc54ae9a1b1ec7978825206a83`.
+- [x] Add VexRock Windows CI job pinned at `1fc70eac285a60e64463a3753f9f61d2b55ddfb4`.
 - [ ] Pass MSVC + C++ Core Check + Catch2 for the unsigned LDS atomic candidate.
+
+
+## 2026-12-18 — DS_NOP coverage
+
+- [x] Treat `ds_nop` as an explicit no-op in DS instruction translation.
+- [x] Add it to the unsigned LDS atomic regression test.
+- [ ] Validate candidate `1fc70eac285a60e64463a3753f9f61d2b55ddfb4` through Windows MSVC + C++ Core Check + Catch2.
