@@ -343,7 +343,7 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added tests for multiple profiles, enumeration, retrieval, explicit selection, persistence across store instances, invalid labels/IDs, and corrupted profile/selection records.
 - Strict identity boundary is preserved: the profile ID is not an Xbox XUID or XUserLocalId; the display label is not a gamertag; the profile catalog does not authenticate or create an Xbox user.
 - VexRock now has a separate Windows MSVC + C++ Core Check + Catch2 job pinned at `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
-- Updated immutable candidate pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`; DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`; DS_PERMUTE `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
+- Updated immutable candidate pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`; DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`; DS_PERMUTE `4b3c63b5177b630f09d7da184e482c32483d884e`.
 - Exact-head VexRock CI is required before claiming the local profile implementation compiles or passes its tests.
 
 
@@ -353,7 +353,7 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Signed loads extend the addressed byte/halfword to a full VGPR. Byte stores update the selected byte through a compare-exchange loop over its containing dword, preserving writes by concurrent lanes to neighboring bytes.
 - Public contract checked against AMD's RDNA2 LDS field and operation tables.
 - Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `b658f666fa6927e699de89db8d244639a52271cc`.
-- Current independent OpenEra pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`, LocalProfileStore `9c88d52a11056ac27f95bb262d3d5a87432d23ef`, DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`, DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`, DS_PERMUTE `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
+- Current independent OpenEra pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`, LocalProfileStore `9c88d52a11056ac27f95bb262d3d5a87432d23ef`, DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`, DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`, DS_PERMUTE `4b3c63b5177b630f09d7da184e482c32483d884e`.
 
 
 ## 2026-12-18 — LocalProfileStore Core Check refinement
@@ -368,3 +368,10 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - D16 loads update only the selected low/high 16-bit half of the destination VGPR. The high-half byte store sources DATA[23:16] and uses the same atomic byte-merge loop.
 - Added tests that assert untouched destination halves are preserved. Semantics referenced from the RDNA2 and AMD MI200 public LDS tables.
 - Current LDS subword candidate pin: `0d10d71d7213c5ff818359a3c0c10ed40dbab0dd`.
+
+
+## 2026-12-18 — DS_PERMUTE Core Check refinement
+
+- The corrected DS_PERMUTE/BPERMUTE candidate compiled through its prior missing-lane-width issue but then Core Check reported C4189 for the now-obsolete `width` local in `EmitDs`.
+- Removed only the stale declaration; the separate lane-width calculation used by `EmitValuSpecial` remains intact for `v_writelane_b32`.
+- New immutable candidate: `4b3c63b5177b630f09d7da184e482c32483d884e`.
