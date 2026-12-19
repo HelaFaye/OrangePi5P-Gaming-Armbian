@@ -712,3 +712,20 @@ The disposable PE smoke prefix now creates the standard `dosdevices/c:` relative
 The first explicit prefix-drive check in run [#50523600543](https://github.com/HelaFaye/VexRock/actions/runs/50523600543), validation head `0bfd1cffb78c3f321546d5b3c7309b448f836e52`, showed that `dosdevices/z:` resolved to `/` but the subsequent package-file read through Z: returned false. That run passed the Windows aggregate build and the x86_64 Linux/Wine version smokes, but failed before prefix initialization and before any Windows PE was launched. The run predates the current diagnostic update and is not a pass.
 
 The PE helper now records the exact dpkg kernel32 paths, prefix path, Z: symlink target, resolved Z:-relative paths, directory metadata and package-file stat data before failing. It reports the actual filesystem-visible reason instead of assuming the symlink model is correct. The image customizer's embedded helper and the source fixture are synchronized with this trace. A new exact-head FEX/Wine run is required.
+
+
+## 2026-12-19 — use relative Wine Z: mapping for FEX path resolution
+
+The exact-head native run [#50524623273](https://github.com/HelaFaye/VexRock/actions/runs/50524623273)
+confirmed that the package DLLs exist and are readable through their direct
+guest paths, but an absolute `dosdevices/z:` symlink to `/` does not resolve
+the same files in FEX's path view. `readlink -f` reported `/`, while a
+`stat` through the symlink returned `ENOENT`. This is now documented as a
+guest path-resolution limitation to investigate, not a missing Wine package.
+
+The current probe replaces the absolute target with a relative
+`../../..` link from `$WINEPREFIX/dosdevices` to the guest root. The helper
+prints the resolved paths and retains the failing lookup trace. The embedded
+image-customizer copy and shell fixture are synchronized. This is still a
+hypothesis until Wine executes the Windows `cmd.exe` PE and emits the version
+banner.
