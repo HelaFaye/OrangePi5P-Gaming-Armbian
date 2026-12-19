@@ -33,6 +33,11 @@ wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; e
   echo "the pinned wine64 loader is not installed in the guest" >&2
   exit 52
 }
+wine32_version=$(dpkg-query -W -f='${Version}' 'wine32:i386' 2>/dev/null || true)
+[ "$wine32_version" = "9.0~repack-4build3" ] || {
+  echo "the matching pinned wine32:i386 loader is missing; Wine prefix initialisation requires it" >&2
+  exit 60
+}
 wine_command=$(command -v wine-stable || true)
 [ -n "$wine_command" ] && [ -x "$wine_command" ] || {
   echo "the Ubuntu Wine command wrapper (wine-stable) is not installed" >&2
@@ -120,6 +125,7 @@ fi
 cmd_banner=$(grep -m 1 -F 'Microsoft Windows' "$wine_prefix/cmd.log" | tr -d '\r')
 printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
 printf 'WINE_COMMAND=%s\n' "$wine_command"
 printf 'WINDOWS_PE_BANNER=%s\n' "$cmd_banner"
 GUEST
