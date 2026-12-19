@@ -278,7 +278,7 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - VexRock CI run [#202 / 50245667318](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50245667318) passed workflow lint, board metadata, both x86-64 and ARM64 shell/script matrices, and both Windows builds/tests for OpenEra PR #1 and the XMem PR #2 candidate.
 - The ARM64 FEX job installed the pinned Ubuntu Noble Wine 9.0 packages successfully. It then failed in the Wine version smoke because `wine-stable --version` emitted the informational `wine32 is missing` warning before its valid `wine-9.0` version line. The smoke had compared the complete output to the version pattern. It failed before the Windows PE launch and before OpenEra CLI launch.
 - Updated the guest installer, Wine startup smoke, and Windows-PE smoke to extract the `wine-9.x` token while preserving command failure checks. This does not suppress or mislabel the 32-bit warning; it distinguishes it from the version token. Re-synchronized all three embedded helpers with their tracked source files byte-for-byte.
-- Added an exact-commit Windows MSVC + C++ Core Check build/test job for OpenEra local-save-store PR #4. The pinned candidate is `64a29d0cd9c96feec92a7d104dd064614ba86337`.
+- Added an exact-commit Windows MSVC + C++ Core Check build/test job for OpenEra local-save-store PR #4. The pinned candidate is `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
 - Exact-head CI after these changes is pending. No successful Wine PE or OpenEra CLI-under-FEX result is claimed yet.
 
 
@@ -287,7 +287,7 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - The earlier ARM64 CLI workflow step bypassed `wine-stable` and invoked `/usr/lib/wine/wine64` directly after the Windows-PE smoke had already cleaned up its temporary prefix. That left the actual OpenEra CLI step without an initialized prefix.
 - Added `scripts/vexrock-openera-cli-smoke.sh`: it checks the x86-64 guest and packaged `wine-stable`, `wineboot-stable`, and `wineserver-stable` wrappers; creates a fresh `WINEARCH=win64` prefix; initializes it; and launches only `openera.exe --help`. Failed prefixes are retained for diagnosis.
 - Added a mocked fixture test and wired it into both Linux shell matrices. The native ARM64 workflow now uses this helper rather than invoking the internal Wine loader directly, and its staging preflight verifies the wrappers.
-- The OpenEra local save-store candidate in the Windows CI job is pinned to `64a29d0cd9c96feec92a7d104dd064614ba86337`, including the remaining-quota API. The previous candidate still had Core Check findings; the new exact-head Windows build/test remains pending.
+- The OpenEra local save-store candidate in the Windows CI job is pinned to `58f86fc24fcac701951700c28607bd6f7dcaaaaa`, including the remaining-quota API. The previous candidate still had Core Check findings; the new exact-head Windows build/test remains pending.
 
 
 ## 2026-12-18 — Additional OpenEra LDS shader instruction port
@@ -296,13 +296,13 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added a compute-shader translation test; existing helper compiles emitted HLSL with DXC where available.
 - Semantics checked against AMD's public ISA reference; Belobug PR #7 is recorded as the discovery lead only.
 - VexRock CI now has an independent Windows MSVC + C++ Core Check + Catch2 job pinned to `50fa0b43297afb5fb52a1c052905154f3e79c219`.
-- The local save-store candidate remains independently pinned at `64a29d0cd9c96feec92a7d104dd064614ba86337`; the two candidate builds do not share mutable refs.
+- The local save-store candidate remains independently pinned at `58f86fc24fcac701951700c28607bd6f7dcaaaaa`; the two candidate builds do not share mutable refs.
 
 
 ## 2026-12-18 — Save-store file I/O Core Check refinement
 
 - VexRock run [#50251825834](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50251825834) passed board metadata, workflow lint, and both Linux shell matrices. Its Windows save-store job compiled through earlier diagnostics but then failed on bounded file-size casts and raw pointer arithmetic in chunked reads/writes.
-- Updated the local backend to use a checked non-negative file length represented with a same-width bit cast and bounded spans for chunked ReadFile/WriteFile calls. The next exact candidate is `64a29d0cd9c96feec92a7d104dd064614ba86337`.
+- Updated the local backend to use a checked non-negative file length represented with a same-width bit cast and bounded spans for chunked ReadFile/WriteFile calls. The next exact candidate is `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
 - VexRock's independent DS_WRAP_RTN_B32 candidate job remains pinned at `50fa0b43297afb5fb52a1c052905154f3e79c219`.
 
 
@@ -310,7 +310,13 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 
 - OpenEra PR #5 now pins the corrected `ds_wrap_rtn_b32` test: DS operand and destination fields are 8-bit VGPR indices, so its fixture now uses raw indices instead of VOP source-code encodings. The returned VGPR assertion also matches OpenEra's active-lane guard.
 - OpenEra PR #6 adds `ds_add_rtn_f32` translation using an LDS compare-exchange retry loop and pre-operation return value. Its independent Windows validation candidate is `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`.
-- The DS_WRAP_RTN_B32 CI candidate is independently pinned at `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; the local save-store CI candidate is `64a29d0cd9c96feec92a7d104dd064614ba86337`.
+- The DS_WRAP_RTN_B32 CI candidate is independently pinned at `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; the local save-store CI candidate is `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
 - The FEX guest executes command strings through `/bin/sh`, not Bash. Wine version parsing and OpenEra CLI output checks now use POSIX `printf | grep` pipelines. The Wine, PE, and CLI fixture tests capture each guest command, reject here-string syntax, and run `sh -n` over it.
 - The image customizer's embedded Wine and PE helpers are synchronized byte-for-byte with their tracked scripts.
 - The previous CI workflow had a duplicate `openera-ds-wrap-windows-build` YAML job key, which prevented GitHub from creating usable job runs. Removed the duplicate and added a separate DS_ADD job. New pull-request validation is required before treating these changes as tested.
+
+
+## 2026-12-18 — SCID marker serialization Core Check refinement
+
+- The first complete Windows pass for the bounded-span save-store candidate reached provider-marker serialization and found one remaining C++ Core Check narrowing warning: a validated SCID byte length (capped at 128 by construction) was converted to the fixed-width manifest field.
+- Added a narrowly scoped `type.1` suppression to the provider-marker writer with the constructor bound documented at the function. The next immutable save-store candidate is `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
