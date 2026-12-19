@@ -649,3 +649,11 @@ The two extracted artifacts are validation evidence only. This does not authoriz
 - Updated the repository identifier in the licensing document to the canonical `HelaFaye/VexRock` repository name.
 - PR #8's read-only DDR audit source is present in this candidate branch from the earlier integration commit. The original PR remains open because GitHub rejected retargeting it after finding no new commits between its head and the candidate base; do not report that PR as merged.
 - No DDR firmware was changed or packaged. The x86-64 and ARM64/QEMU extraction checks validate the read-only userspace extractor and pinned inputs only, not RK3588 DRAM behavior or physical RowHammer mitigation.
+
+
+## 2026-12-19 — refresh combined OpenEra validation pin
+
+- The combined OpenEra Windows validation on prior pin `6abea58cad59ce64a04309f718d2e5accf48e5c8` failed at MSVC C++ Core Check with C26439 for `LocalSaveStore::Update`'s private move-taking constructor. The OpenEra integration branch corrected the constructor to `noexcept`, corrected move-ownership and generated-HLSL regression expectations, and recorded the failure in its integration validation ledger.
+- Updated this PR's Windows build input to exact OpenEra aggregate candidate `7bd6b543f59daa315edca238f5f23e4b3733c11d`. This includes all integrated work and the new Core Check/test corrections.
+- The Windows build must pass before the dependent native ARM64 FEX + Wine CLI launch job runs. The earlier failure and skipped FEX job are not a validation pass.
+- The new exact-head workflow run is required; this change does not qualify a game title, MI50 hardware, D3D12/VKD3D-Proton, or production distro image.
