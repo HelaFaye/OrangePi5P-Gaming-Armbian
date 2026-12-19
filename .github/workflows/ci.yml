@@ -418,7 +418,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: b658f666fa6927e699de89db8d244639a52271cc
+          ref: 0d10d71d7213c5ff818359a3c0c10ed40dbab0dd
           path: OpenEra-LdsSubword
 
       - name: Configure, build and test with MSVC + C++ Core Check
