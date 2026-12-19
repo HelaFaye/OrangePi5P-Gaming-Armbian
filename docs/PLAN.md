@@ -202,3 +202,18 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Treat `ds_nop` as an explicit no-op in DS instruction translation.
 - [x] Add it to the unsigned LDS atomic regression test.
 - [ ] Validate candidate `1fc70eac285a60e64463a3753f9f61d2b55ddfb4` through Windows MSVC + C++ Core Check + Catch2.
+
+
+## 2026-12-19 — OpenEra VIctory ports and VexRock rename
+
+- [x] Use `HelaFaye/VexRock` as the canonical repository name and URL.
+- [x] Update image-build origin validation to accept canonical HTTPS/SSH VexRock remotes and reject the legacy pre-rename slug.
+- [x] Add OpenEra shader-cache single-flight/torn-entry hardening; its Windows MSVC + C++ Core Check + Catch2 candidate passed.
+- [x] Add VOP3 `v_cmpx` EXEC regression coverage; its Windows candidate passed.
+- [x] Add the XAsync completion lifetime fix; its Windows candidate passed.
+- [x] Add the wave32 logical-subwave and null analytics output regression candidates.
+- [x] Add separate immutable Windows candidate jobs for OpenEra PRs #14 and #15; exact-head results are pending.
+- [x] Confirm exact-head VexRock run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835) passed the Windows OpenEra candidate jobs then wired for PRs #1–13, both shell matrices, workflow lint, and Armbian board metadata.
+- [ ] Rerun the real ARM64 FEX/Wine Windows-PE smoke after package-derived amd64/i386 Wine builtin roots are exported through `WINEDLLPATH`.
+- [ ] Only after the Windows-PE smoke passes, rerun OpenEra CLI `--help` under FEX + Wine. This still proves process startup only.
+- [ ] Keep MI50 physical hardware, Vulkan/D3D12/VKD3D-Proton, authorized GameCore title input, and GTA VI compatibility as independent unqualified gates.
