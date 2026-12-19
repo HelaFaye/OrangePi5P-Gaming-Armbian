@@ -41,7 +41,7 @@ wine_output=$("$wine_command" --version 2>&1) || {
   echo "the packaged Wine command wrapper failed to start" >&2
   exit 43
 }
-wine_version=$(printf '%s\\n' "$wine_output" | grep -Eo 'wine-9\\.[0-9]+' | tail -n 1)
+wine_version=$(printf '%s\n' "$wine_output" | grep -Eo 'wine-9\.[0-9]+' | tail -n 1)
 [ -n "$wine_version" ] || {
   echo "unexpected Wine version output: $wine_output" >&2
   exit 43
