@@ -48,6 +48,9 @@ jobs:
       - name: Test Armbian board metadata validator
         run: bash tests/test-armbian-board-config.sh
 
+      - name: Test AMDGPU/KFD kernel config hook and validator
+        run: bash tests/test-amdgpu-kernel-config.sh
+
       - name: Check whitespace errors
         run: git diff --check
 

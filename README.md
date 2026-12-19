@@ -2,14 +2,14 @@
 
 This repository is intended to hold a reproducible Armbian image recipe for an Orange Pi 5 Plus (RK3588, 16 GB) paired with an AMD Instinct MI50 32 GB accelerator through an M.2-to-OCuLink PCIe connection.
 
-**Current status: CI and diagnostic foundation; no image build yet.** The repository was empty when work began. It now contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, tests, and GitHub Actions checks. There are still no kernel patches, image customization scripts, image artifacts, or hardware qualification results. Nothing here claims a bootable or GPU-qualified image.
+**Current status: pinned build foundation with a board-scoped AMDGPU/KFD hook and a pinned-source kernel/module cross-build workflow; no hardware qualification yet.** The repository contains engineering documentation, read-only hardware diagnostics, an upstream Armbian board-metadata validator, a pinned stock desktop profile, a guarded build entrypoint, a board-scoped AMDGPU/KFD kernel-config hook, config validators, tests, and GitHub Actions checks. A dedicated CI workflow resolves the hook's options through `olddefconfig` and cross-builds the kernel image and modules on the exact pinned kernel source. The pinned kernel build applies a narrowly scoped AMDGPU compatibility patch for the scheduler's `drm_client_id` API before cross-compilation. The result is compile evidence, not proof of MI50 runtime operation. The profile selects Ubuntu's `linux-firmware-amd-graphics` package for the board, but image-level firmware installation/loading and ROCm/HIP userspace remain unverified.
 
 ## Target architecture
 
 - Board: Orange Pi 5 Plus, RK3588, 16 GB RAM.
 - Accelerator: Radeon-flashed AMD Instinct MI50 32 GB, Vega 20 / gfx906.
 - Link: board M.2 PCIe connection to OCuLink adapter/cabling and externally powered GPU.
-- OS/build framework: Armbian. Current upstream board metadata advertises `current`, `edge`, and `vendor` kernel targets. `vendor` is the working candidate; release selection is being updated against current published images rather than retaining the older Noble handoff assumption.
+- OS/build framework: Armbian. Current upstream board metadata advertises `current`, `edge`, and `vendor` kernel targets. The initial pinned stock desktop profile selects the `vendor` kernel and Ubuntu 26.04 Resolute with KDE Plasma minimal; see [the build guide](docs/BUILD.md).
 - Intended workloads: desktop gaming/emulation and GPU-accelerated inference, with CPU fallback.
 
 ## Engineering gates
@@ -33,13 +33,25 @@ See [the technical audit](docs/TECHNICAL-AUDIT.md), [the plan](docs/PLAN.md), an
 
 ## Continuous integration
 
-The GitHub Actions workflow in `.github/workflows/ci.yml` runs on x64 and native ARM64 GitHub-hosted runners. It performs Bash syntax checks, ShellCheck, diagnostic-collector smoke tests, board-metadata validator tests, and actionlint validation. A scheduled job also rechecks the current upstream Armbian Orange Pi 5 Plus board configuration at a recorded commit SHA.
+The GitHub Actions workflows run on x64 and native ARM64 GitHub-hosted runners. The main workflow performs Bash syntax checks, ShellCheck, diagnostic-collector and validator tests, AMDGPU/KFD hook/config-fixture tests, workflow lint, and a live Armbian board metadata check. A second workflow checks the pinned desktop profile and kernel/U-Boot family overrides; a third resolves the pinned RK35xx vendor Kconfig, validates the final `.config`, and cross-builds the kernel image and modules with AMDGPU/KFD enabled.
 
 These checks validate scripts and upstream metadata; they do not build a bootable Armbian image or emulate the RK3588 PCIe root complex. GitHub's standard runners expose 14 GB of storage, while Armbian documents roughly 50 GB of free disk for builds, so a full image build is not placed on the standard runner path.
 
 ## Build status
 
-No image build entrypoint is published yet. The initial reproducible build baseline should use the Armbian-supported Orange Pi 5 Plus vendor branch. For an initial lightweight build-framework validation, the official board page documents `RELEASE=trixie`, `BUILD_MINIMAL=yes`, and `BUILD_DESKTOP=no`; the current desktop catalog also lists Ubuntu 26.04 (Resolute) KDE Plasma on the vendor kernel. The desktop release and KDE configuration need to be pinned and tested before implementing the image customization layer.
+A guarded image-build entrypoint and a pinned stock desktop profile are now published. The project pins the Armbian framework, RK35xx vendor kernel, and Radxa U-Boot sources and checks the board-definition checksum. The documented Trixie minimal configuration remains a lightweight upstream smoke-test option; the project's selected desktop profile is Resolute KDE Plasma. Neither the image build nor target hardware has yet been validated.
+
+## Pinned build baseline
+
+The first stock desktop build profile and its source pins are documented in [the build guide](docs/BUILD.md). It targets Ubuntu 26.04 Resolute with KDE Plasma on the Orange Pi 5 Plus vendor kernel. This is a starting Armbian desktop image, not an MI50-enabled or hardware-qualified image.
+
+Run the non-building preflight against an existing clean Armbian checkout at the pinned revision:
+
+```bash
+scripts/build-image.sh --check /path/to/armbian/build
+```
+
+Do not treat a successful preflight, image build, or CI run as PCIe, graphics, or MI50 compute qualification.
 
 
 The project is named **VexRock**; the GitHub repository slug remains `OrangePi5P-Gaming-Armbian`. Licensing scope and upstream provenance are tracked in [docs/LICENSING.md](docs/LICENSING.md) and [docs/THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md). No root license has been adopted.
