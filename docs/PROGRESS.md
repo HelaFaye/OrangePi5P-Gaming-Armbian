@@ -335,3 +335,13 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - The current save-store Windows build progressed beyond SCID marker serialization and reported that `CleanupUnreferencedBlobs` was declared `noexcept` while calling `std::set::contains`, which the analyzer considers potentially throwing.
 - Removed the unnecessary `noexcept` promise. The cleanup remains best-effort with an internal catch-all; the committed manifest remains authoritative if cleanup cannot complete.
 - New exact candidate: `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+
+
+## 2026-12-18 — LocalProfileStore implementation and validation gate
+
+- OpenEra PR #8 adds the persistent OpenEra-local profile catalog: cryptographically random RFC 4122 v4 IDs, validated UTF-8 local labels, versioned binary records, atomic profile/selection writes, explicit profile selection, per-profile directory resolution, and process/file locking.
+- Added tests for multiple profiles, enumeration, retrieval, explicit selection, persistence across store instances, invalid labels/IDs, and corrupted profile/selection records.
+- Strict identity boundary is preserved: the profile ID is not an Xbox XUID or XUserLocalId; the display label is not a gamertag; the profile catalog does not authenticate or create an Xbox user.
+- VexRock now has a separate Windows MSVC + C++ Core Check + Catch2 job pinned at `2eb401d38c8c38a59ae53fa1ceba8cd3d61d7fa0`.
+- Updated immutable candidate pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`; DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`; DS_PERMUTE `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
+- Exact-head VexRock CI is required before claiming the local profile implementation compiles or passes its tests.
