@@ -1,7 +1,7 @@
 # Implementation plan
 
 ## Phase 0 — Establish evidence and constraints
-- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
+- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `d3c9f9a9ef7ceccf6d2a4fccdd26c2fc3874a052` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
 
 - [x] Establish repository instructions and a documentation-only baseline.
 - [x] Record the target architecture and explicit non-qualification status.
@@ -16,8 +16,12 @@
 - [ ] Validate all endpoint BARs, including 64-bit and prefetchable windows; record any firmware or kernel resource reassignment.
 - [ ] Confirm MSI/MSI-X operation and DMA/IOMMU behavior.
 - [x] Verify current upstream Armbian Orange Pi 5 Plus board metadata and confirm the vendor kernel target is advertised; CI rechecks the moving upstream branch at a recorded SHA.
-- [ ] Select and pin the exact Armbian framework revision, vendor kernel source revision, and desktop/release combination.
-- [ ] Build AMDGPU as a module and verify required DRM/KFD options against the selected kernel source.
+- [x] Select and pin the Armbian framework, vendor kernel source, U-Boot source, and initial desktop/release combination.
+- [x] Add a board/vendor-scoped Armbian custom kernel-config hook requesting AMDGPU as a module, HSA/KFD, PCI MSI, and PCIe AER; add final-.config validation and fixture tests.
+- [x] Select Ubuntu's `linux-firmware-amd-graphics` package for the Orange Pi 5 Plus vendor image; verify its Resolute file list includes the pinned driver's Vega 20 firmware names.
+- [ ] Build the image and verify the firmware files are present and load successfully on the actual target.
+- [x] Run the pinned kernel's actual `olddefconfig` in CI and validate the resolved AMDGPU/KFD/PCIe/SMMU/firmware-loader options.
+- [x] Confirm the pinned-source ARM64 kernel/Image/module cross-build completes in CI; exact-head run 50006586216 built the ARM64 Image and `amdgpu.ko`.
 - [ ] Test driver binding, firmware loading, render-node creation, reset/recovery, and sustained stability on the physical target.
 
 ## Phase 2 — Graphics and compute capability
@@ -55,6 +59,7 @@
 - [x] Integrate the VexRock image build entry point with the pinned `mi50-arm` builder through the verified downstream overlay contract (`scripts/build-vexrock-image.sh`). Keep Armbian/kernel/firmware source pins owned by the shared core rather than introducing a competing VexRock AMDGPU/KFD stack.
 - [x] Add the VexRock downstream user-space customizer, build wrapper, and fixture tests. The package set includes Vulkan diagnostics, XWayland, GameMode, squashfs-tools, and version-pinned FEX ARM64 host packages; per-user x86-64 guest provisioning is implemented and tested with a mock fetcher; Windows Wine/Proton and VKD3D-Proton remain pending qualification.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
+- [ ] Run the pinned RK3588 DDR parameter extractor in x86_64 and ARM64 userspace under QEMU; treat this strictly as extractor portability/reproducibility, not emulation of RK3588 DDR firmware.
 - [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.

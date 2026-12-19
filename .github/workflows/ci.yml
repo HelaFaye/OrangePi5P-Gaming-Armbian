@@ -50,6 +50,22 @@ jobs:
       - name: Test Armbian board metadata validator
         run: bash tests/test-armbian-board-config.sh
 
+      - name: Check Bash syntax for Armbian profile hooks
+        run: |
+          bash -n userpatches/customize-image.sh
+          bash -n userpatches/config-orange-pi-gaming.conf
+          bash -n userpatches/config/armbian-build.lock
+          bash -n userpatches/config/sources/families/rk35xx.conf
+
+      - name: Test pinned Armbian build profile and source overrides
+        run: bash tests/test-build-image.sh
+
+      - name: Test AMDGPU/KFD kernel config hook and validator
+        run: bash tests/test-amdgpu-kernel-config.sh
+
+      - name: Test VexRock Armbian image customization hook
+        run: bash tests/test-customize-image.sh
+
       - name: Verify immutable mi50-arm platform core pin
         run: bash tests/test-platform-core.sh
       

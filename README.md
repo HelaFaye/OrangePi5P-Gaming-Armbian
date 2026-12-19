@@ -16,7 +16,7 @@ This repository is intended to hold a reproducible Armbian image recipe for an O
 
 VexRock is built on the shared [mi50-arm platform core](https://github.com/HelaFaye/mi50-arm). The core owns RK3588/MI50 hardware enablement, kernel/AMDGPU/KFD integration, PCIe coherency handling, firmware, and the reusable platform base. VexRock owns the downstream gaming distribution: desktop packages, FEX/Wine/Proton, VKD3D-Proton, controller/input integration, launchers, and game-specific configuration.
 
-The dependency is pinned as the `platform/mi50-arm` git submodule. This downstream integration branch pins the optional image-customizer contract under mi50-arm PR #22; the production pin must be updated to the merged core commit after review. See [the platform-core contract](docs/PLATFORM-CORE.md). Do not copy the core's kernel patches or create a second AMDGPU/KFD stack in VexRock.
+The dependency is pinned as the `platform/mi50-arm` git submodule at temporary integration commit `d3c9f9a9ef7ceccf6d2a4fccdd26c2fc3874a052` (branch `integration/all-open-prs-20261219`). This combines mi50-arm PR #21 and #22 but is not merged to core main. Its exact-image RK3588 QEMU boot failed at UEFI (`Boot0000 'mmc 1'`, `err=-14`), so the pin is for cross-repository integration testing only. Update it to the accepted mi50-arm main commit before release. See [the platform-core contract](docs/PLATFORM-CORE.md). Do not copy the core's kernel patches or create a second AMDGPU/KFD stack in VexRock.
 
 ## Engineering gates
 
@@ -37,6 +37,10 @@ See [the technical audit](docs/TECHNICAL-AUDIT.md), [the plan](docs/PLAN.md), an
 - VBIOS flashing and proprietary/copyrighted game payload provisioning are explicitly outside the automated image build.
 - CI, cross-compilation, and emulation are not substitutes for testing on the actual Orange Pi 5 Plus and exact MI50 card.
 
+## Pinned Armbian base profile
+
+The repository also retains the pinned Orange Pi 5 Plus/vendor-kernel/Ubuntu Resolute/KDE Plasma baseline and its AMDGPU/KFD configuration and cross-build validation. See [docs/BUILD.md](docs/BUILD.md). This baseline is useful for source/profile verification; the current VexRock gaming image entry point is `scripts/build-vexrock-image.sh`, which delegates shared kernel and ROCm work to the pinned `mi50-arm` core. Do not use the standalone legacy kernel path to create a second competing AMDGPU/KFD stack.
+
 ## Continuous integration
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` runs on x64 and native ARM64 GitHub-hosted runners. It performs Bash syntax checks, ShellCheck, diagnostic-collector smoke tests, board-metadata validator tests, and actionlint validation. A scheduled job also rechecks the current upstream Armbian Orange Pi 5 Plus board configuration at a recorded commit SHA.
@@ -49,3 +53,8 @@ The first VexRock downstream customizer and the `bash scripts/build-vexrock-imag
 
 
 The project and canonical GitHub repository are **VexRock**: [github.com/HelaFaye/VexRock](https://github.com/HelaFaye/VexRock). Licensing scope and upstream provenance are tracked in [docs/LICENSING.md](docs/LICENSING.md) and [docs/THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md). No root license has been adopted.
+
+
+## Current integration gate status
+
+The last completed native ARM64 FEX/Wine end-to-end run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835), on an earlier candidate head, provisioned the Ubuntu 24.04 x86-64 guest and passed the guest-shell and Wine-version checks, but failed Wine's real Windows-PE prefix initialization because `kernel32.dll` could not be loaded. The next PE/CLI candidate now discovers amd64/i386 Wine builtin directories from the installed `libwine` package manifests, validates the core DLL files, and sets Wine's documented `WINEDLLPATH`; this remains an unverified fix until a fresh native ARM64 run passes. The OpenEra CLI launch remains gated on the PE smoke. All Windows x64 OpenEra jobs in run #50467472835 passed for the candidates then wired into CI, but they do not prove Wine PE startup, GameCore API coverage, D3D12 support, or GTA VI compatibility. The mi50-arm candidate image's RK3588 QEMU UEFI boot also remains failed; no physical Orange Pi 5 Plus + MI50 qualification is claimed.
