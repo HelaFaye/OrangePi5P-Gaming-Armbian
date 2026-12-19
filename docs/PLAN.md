@@ -186,3 +186,12 @@ A release must not be described as MI50-supported until the exact target has pas
 
 - [x] Remove obsolete `EmitDs` width local after explicitly implementing 32-lane half-wave indexing.
 - [ ] Re-run MSVC + C++ Core Check + Catch2 at `4b3c63b5177b630f09d7da184e482c32483d884e`.
+
+
+## 2026-12-18 — Unsigned LDS atomic follow-up
+
+- [x] Implement 32-bit unsigned SUB/RSUB/INC/DEC with and without RTN.
+- [x] Preserve the pre-operation value for RTN and avoid destination writes for non-RTN variants.
+- [x] Add tests for exact INC/DEC boundary conditions and return behavior.
+- [x] Add VexRock Windows CI job pinned at `98cafda99b7cd2dc54ae9a1b1ec7978825206a83`.
+- [ ] Pass MSVC + C++ Core Check + Catch2 for the unsigned LDS atomic candidate.
