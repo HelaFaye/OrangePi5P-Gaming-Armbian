@@ -16,11 +16,11 @@ Shared kernel, firmware, coherency, and ROCm changes belong in `mi50-arm` first.
 |---|---|
 | Submodule path | `platform/mi50-arm` |
 | Repository | `https://github.com/HelaFaye/mi50-arm.git` |
-| Pinned commit | `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5` |
+| Pinned commit | `d3c9f9a9ef7ceccf6d2a4fccdd26c2fc3874a052` |
 | Lock file | `userpatches/config/platform-core.lock` |
 | Git submodule declaration | `.gitmodules` |
 
-The pin is the `mi50-arm` main HEAD observed during this audit on 2026-12-17. It is immutable in the gitlink. It is not the unmerged Linux 6.18.68 follow-up PR branch. Updating the pin requires review of the new core commit, its kernel/ROCm source locks, CI results, patch provenance, and downstream compatibility; do not follow a moving branch automatically.
+The pin is the temporary `mi50-arm` integration commit `d3c9f9a9ef7ceccf6d2a4fccdd26c2fc3874a052` on branch `integration/all-open-prs-20261219`. It combines current mi50-arm main with PR #21 (Resolute 6.18.68 image rebuild) and PR #22 (downstream image customization contract). This commit is reachable in the mi50-arm repository, but has not yet been merged to mi50-arm main. Its exact-image RK3588 QEMU job failed at UEFI boot (Boot0000 `mmc 1`, `err=-14`); the ARM64 compile and userspace/customizer checks passed, while the self-hosted MI50 run was skipped. This is candidate integration evidence, not board qualification. Keep the pin on this candidate for cross-repository integration testing; update it to the final accepted mi50-arm main commit before promoting VexRock to a release.
 
 CI checks out the submodule at the gitlink SHA and runs `tests/test-platform-core.sh`, which compares the submodule configuration, lock file, gitlink object, and checked-out commit. A gitlink pin alone does not build an image or prove hardware operation.
 
@@ -28,9 +28,9 @@ CI checks out the submodule at the gitlink SHA and runs `tests/test-platform-cor
 
 The selected `mi50-arm` revision already provides the shared Resolute platform image builder and MI50 base-image customizer. That base image is a core platform image, not a VexRock gaming release. It does not include the VexRock gaming layer or prove Orange Pi/MI50 hardware operation.
 
-The current core builder prepares its own Armbian checkout, kernel patches, ROCm payload, and image customization. It does not yet define a stable, reviewed downstream overlay contract for a distribution such as VexRock. Therefore this pin PR deliberately does **not** add a second Armbian kernel configuration, copy the core's kernel patches, or claim that the full VexRock image is already assembled.
+The integrated mi50-arm candidate now provides a downstream image-customization contract through PR #22. VexRock must consume that interface rather than introduce another Armbian kernel configuration or copy the core's kernel patches. The contract is present in the temporary mi50-arm candidate, not yet on mi50-arm main, and the complete VexRock gaming image is not yet assembled or qualified.
 
-The next integration step should be a small, versioned downstream customization interface in `mi50-arm` (for example a VexRock-owned overlay directory passed by an explicit path and verified SHA-256 manifest). The core must own and validate its kernel/driver/firmware/ROCm stack; the VexRock layer should add only downstream user-space packages and game-runtime configuration. That contract must be tested with a disposable image build before being treated as the VexRock release path.
+Next: validate the PR #22 contract through a disposable VexRock image build, verify the overlay path and SHA-256 manifest, and run the exact resulting image through boot and runtime smoke tests. The core must continue to own the kernel/driver/firmware/ROCm stack; VexRock should add only downstream user-space packages and game-runtime configuration.
 
 Do not merge the existing VexRock PR #10 pinned vendor-kernel baseline as the MI50 platform base without reconciling it with this core. PR #10 selects a separate RK35xx vendor kernel source and its own AMDGPU/KFD config path; independently enabling those alongside the core would create competing kernel/driver ownership and patch provenance.
 
