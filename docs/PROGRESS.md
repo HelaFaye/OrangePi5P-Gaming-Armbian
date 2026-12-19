@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-19 — LDS narrow-read candidate
+
+- OpenEra PR #19 adds signed and unsigned byte/halfword LDS reads for the existing RDNA2 opcode-table entries, including lower/upper D16 variants. Signed forms sign-extend; unsigned forms zero-extend; D16 forms preserve the untouched half of the destination VGPR.
+- Catch2 covers byte and halfword, signed and unsigned, and both D16 destination halves through the public decoder/translator path.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #19 head `9748cbb0d38a1df80f43a22c7e07f95284822673`; the exact-head run and DXC result are pending.
+
 ## 2026-12-19 — LDS byte/halfword store candidate
 
 - OpenEra PR #18 adds `ds_write_b8` translation and changes byte/halfword masked stores to a compare-exchange retry loop so adjacent subword writes do not clobber each other through separate atomic AND/OR operations.
