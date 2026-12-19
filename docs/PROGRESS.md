@@ -1,3 +1,12 @@
+## 2026-12-19 — Combined OpenEra candidate and independent FEX/Wine gate
+
+- OpenEra's combined candidate PR #22 is now at immutable head `a70adbc9a7102c4b1cacf2f3f44c8deecdd37802`. Its preceding aggregate run [#50513027500](https://github.com/HelaFaye/OpenEra/actions/runs/50513027500) enabled MSVC C++ Core Check successfully, then failed the build on MSVC C4702 in the provider-directory guard. The guard's loop returned on the first entry, making its iterator increment unreachable. The integration candidate now uses a single-entry probe and includes a regression test that an unmarked non-empty provider directory is rejected rather than adopted.
+- OpenEra's new exact-head pull-request run [#50513669661](https://github.com/HelaFaye/OpenEra/actions/runs/50513669661) was queued at the last status check. The earlier MSVC failure is not a pass; compatibility docs, Clang-CL, lint and MSVC must all complete against the updated head.
+- VexRock PR #18 merged the Wine package-root fix and expanded LDS candidate matrix into `integration/all-open-prs-20261219`. Its run [#50510263000](https://github.com/HelaFaye/VexRock/actions/runs/50510263000) passed x64 and ARM64 shell suites, workflow lint, and Armbian board metadata. The initial combined-fork build pinned to the older OpenEra PR #1 head failed two LDS CTest cases; consequently the dependent FEX/Wine CLI job was skipped. Independent feature-candidate builds remain in progress/queued; do not treat this as an aggregate pass.
+- Added a separate `.github/workflows/openera-integration-fex.yml` experiment, pinned to the exact OpenEra combined head above. It builds with MSVC + C++ Core Check + CTest, uploads only the runtime output, then runs on a native ARM64 hosted runner through FEX guest setup, pinned Wine startup, built-in Windows PE execution, and OpenEra CLI `--help`. This does not invoke a title or proprietary content.
+- Wine 9's loader uses each `WINEDLLPATH` item as a package/search root and appends architecture-specific PE/Unix directories. The current scripts validate both amd64/i386 package contents and export those package roots. Real PE/CLI results remain pending.
+- No D3D12/VKD3D-Proton, GameCore title, MI50, physical Orange Pi, or GTA VI qualification is claimed.
+
 # Progress
 
 ## 2026-12-19 — DS assembler fixture corrections and exact-head CI pins
