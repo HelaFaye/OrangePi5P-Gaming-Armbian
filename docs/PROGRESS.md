@@ -320,3 +320,11 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 
 - The first complete Windows pass for the bounded-span save-store candidate reached provider-marker serialization and found one remaining C++ Core Check narrowing warning: a validated SCID byte length (capped at 128 by construction) was converted to the fixed-width manifest field.
 - Added a narrowly scoped `type.1` suppression to the provider-marker writer with the constructor bound documented at the function. The next immutable save-store candidate is `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
+
+
+## 2026-12-18 — DS_PERMUTE_B32 and wave64 half-wave correction
+
+- OpenEra PR #7 adds forward `ds_permute_b32` scatter translation. It scans the current 32-lane half-wave, honors source EXEC, applies the byte offset, and writes the selected source value to active destination lanes.
+- The same change corrects the existing `ds_bpermute_b32` gather path: RDNA2 wave64 permutes are two independent 32-lane halves, not one 64-lane permute. Both paths now preserve the half-wave base and wrap indexes within 0–31.
+- Duplicate scatter targets are unspecified by the ISA; this HLSL translation chooses the highest-numbered active source lane deterministically and documents that limit.
+- Added wave32 and wave64 tests and an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `b1d03abadfc4267b4b2b3d01edeeb4e416844680`.
