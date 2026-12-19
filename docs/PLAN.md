@@ -111,3 +111,13 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Replace flagged signed/unsigned file-length casts with a same-width bit-preserving conversion after rejecting negative file sizes.
 - [ ] Validate the updated save-store candidate `64a29d0cd9c96feec92a7d104dd064614ba86337` with MSVC + C++ Core Check + Catch2.
 - [ ] Keep the DS_WRAP_RTN_B32 test job pinned independently at `50fa0b43297afb5fb52a1c052905154f3e79c219`.
+
+
+## 2026-12-18 — Parallel shader and FEX validation gates
+
+- [x] Correct the DS_WRAP test's DS register-field encoding and guarded destination assertion.
+- [x] Add the independent DS_ADD_RTN_F32 translator port and fixture.
+- [x] Use POSIX syntax in all guest-shell Wine/PE/OpenEra CLI commands and statically check them with `sh -n`.
+- [x] Remove the duplicate DS-wrap job key from the CI workflow and create one Windows candidate job per OpenEra port.
+- [ ] Run the repaired exact-head workflow; validate save-store, DS_WRAP_RTN_B32, DS_ADD_RTN_F32, and existing OpenEra candidates independently.
+- [ ] Pass FEX Wine 9 startup, then Windows-PE execution, then OpenEra CLI help as distinct gates.
