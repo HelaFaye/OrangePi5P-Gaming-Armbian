@@ -1,3 +1,10 @@
+## 2026-12-19 — OpenEra exact-head pin corrected after syntax regression
+
+- OpenEra integration head `7bd6b543f59daa315edca238f5f23e4b3733c11d` attempted to add the explicit `noexcept` guarantee to the private save-update constructor but duplicated the specifier on its definition. Clang-CL run [#50518862041](https://github.com/HelaFaye/OpenEra/actions/runs/50518862041) stopped at the syntax error; its MSVC and clang-tidy jobs were left running.
+- OpenEra corrected the definition without changing behavior and advanced to immutable head `e8bfac353779d4bb6e95e1916d9599f379332912`. This is now the VexRock focused workflow's downstream pin.
+- The previous VexRock workflow attempt at `94d9e20af5ddf04fd8ec5bc4037f1588d0a4b5d5` remains preserved as exact-head evidence; the new revision gets a separate run because the FEX workflow concurrency group includes the PR head SHA.
+- No FEX/Wine, PE, CLI, Vulkan, D3D12, GameCore, MI50 or physical Orange Pi success is claimed.
+
 ## 2026-12-19 — Read-only Vulkan capability evidence collector
 
 - Added `scripts/vexrock-vulkan-capability-audit.sh` to preserve multi-GPU `vulkaninfo` summary/full output, per-GPU Vulkan Profiles JSON where supported, PCI/sysfs identity, active ICD manifest contents, and Mesa/Vulkan package versions.
