@@ -37,6 +37,7 @@ grep -Eq '^WINE_GUEST_VERSION=wine-9\.' "$TMP/out" || fail "Wine version marker 
 grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' "$TMP/out" || fail "Windows PE banner was not accepted"
 grep -Fq '<-c>' "$VEXROCK_PE_SMOKE_LOG" || fail "FEXBash command mode was not used"
 grep -Fq 'wineboot-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix bootstrap wrapper is not used"
+grep -Fq "dpkg-query -W -f='${Version}' 'wine32:i386'" "$VEXROCK_PE_SMOKE_COMMAND" || fail "matching Wine i386 runtime is not checked"
 grep -Fq 'wine-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "packaged Wine command wrapper is not used"
 grep -Fq "grep -Eo 'wine-9" "$VEXROCK_PE_SMOKE_COMMAND" || fail "PE smoke does not parse Wine version"
 sh -n "$VEXROCK_PE_SMOKE_COMMAND" || fail "guest PE command is not valid POSIX shell"
