@@ -220,7 +220,7 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add the wave32 logical-subwave and null analytics output regression candidates.
 - [x] Add separate immutable Windows candidate jobs for OpenEra PRs #14 and #15; exact-head results are pending.
 - [x] Confirm exact-head VexRock run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835) passed the Windows OpenEra candidate jobs then wired for PRs #1–13, both shell matrices, workflow lint, and Armbian board metadata.
-- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #16 at immutable SHA `49418e648eee82ad6bb4ef6d038e353519da0233`.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #16 at immutable SHA `2b586be4c145031db3fcff6994376ed0947c84d1`.
 - [ ] Pass the OpenEra PR #16 `DS_MSKOR_B32`/`DS_MSKOR_RTN_B32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
 - [ ] Rerun the real ARM64 FEX/Wine Windows-PE smoke after package-derived amd64/i386 Wine builtin roots are exported through `WINEDLLPATH`.
 - [ ] Only after the Windows-PE smoke passes, rerun OpenEra CLI `--help` under FEX + Wine. This still proves process startup only.
