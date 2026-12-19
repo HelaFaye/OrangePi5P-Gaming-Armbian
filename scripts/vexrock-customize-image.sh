@@ -521,19 +521,27 @@ CHROOT=${VEXROCK_FEX_CHROOT:-vexrock-fex-guest-chroot}
 command -v "$CHROOT" >/dev/null 2>&1 || fail "vexrock-fex-guest-chroot is missing."
 "$CHROOT" --check || fail "the writable x86-64 FEX guest is not ready."
 
-# Ubuntu Noble's official amd64 Wine standard-suite and 64-bit loader version.
-# This is a baseline Wine runtime for the FEX x86-64 guest, not Proton and not
-# the ARM64EC/WoW64 DLL package installed on the host.
-WINE_VERSION="9.0~repack-4build3"
+# Ubuntu Noble's official amd64 Wine standard-suite and matching i386 loader.
+# Wine's wine64 package recommends wine32; --no-install-recommends intentionally
+# omits recommendations, so request the i386 loader explicitly. This is the
+# x86-64 FEX guest runtime, not Proton or the ARM64EC/WoW64 host DLL package.
 GUEST_COMMAND=$(cat <<'GUEST'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 WINE_VERSION='9.0~repack-4build3'
+dpkg --add-architecture i386
 apt-get update
 apt-get install -y --no-install-recommends \
   "wine=$WINE_VERSION" \
   "wine64=$WINE_VERSION" \
-  "wine64-preloader=$WINE_VERSION"
+  "wine64-preloader=$WINE_VERSION" \
+  "wine32:i386=$WINE_VERSION"
+
+wine32_version=$(dpkg-query -W -f='${Version}' 'wine32:i386')
+[[ "$wine32_version" == "$WINE_VERSION" ]] || {
+  echo "Wine i386 loader version mismatch: $wine32_version" >&2
+  exit 1
+}
 
 wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
 [[ -n "$wine_binary" && -x "$wine_binary" ]] || {
@@ -562,13 +570,15 @@ wine_version=$(grep -Eo 'wine-9\.[0-9]+' <<< "$wine_output" | tail -n 1)
 printf 'WINE_COMMAND=%s\n' "$wine_command"
 printf 'WINEBOOT_BINARY=%s\n' "$wineboot_binary"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
 GUEST
 )
 
-log "Installing Ubuntu Noble amd64 Wine standard suite and wine64 loader $WINE_VERSION inside the guest."
+log "Installing pinned Wine 9.0 amd64 + i386 loaders inside the writable x86-64 guest."
 "$CHROOT" --command "$GUEST_COMMAND"
 log "PASS: the guest package command completed and its wine64 loader reported a version."
 log "This does not install Proton, VKD3D-Proton, Steam, or qualify any Windows application."
+
 WINE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-install-guest-wine"
 
@@ -673,6 +683,11 @@ wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; e
   echo "the pinned wine64 loader is not installed in the guest" >&2
   exit 52
 }
+wine32_version=$(dpkg-query -W -f='${Version}' 'wine32:i386' 2>/dev/null || true)
+[ "$wine32_version" = "9.0~repack-4build3" ] || {
+  echo "the matching pinned wine32:i386 loader is missing; Wine prefix initialisation requires it" >&2
+  exit 60
+}
 wine_command=$(command -v wine-stable || true)
 [ -n "$wine_command" ] && [ -x "$wine_command" ] || {
   echo "the Ubuntu Wine command wrapper (wine-stable) is not installed" >&2
@@ -760,6 +775,7 @@ fi
 cmd_banner=$(grep -m 1 -F 'Microsoft Windows' "$wine_prefix/cmd.log" | tr -d '\r')
 printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
 printf 'WINE_COMMAND=%s\n' "$wine_command"
 printf 'WINDOWS_PE_BANNER=%s\n' "$cmd_banner"
 GUEST
@@ -773,6 +789,7 @@ grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version 
 grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' <<< "$output" || fail "Windows PE version banner is missing."
 log "PASS: Wine executed its built-in Windows cmd.exe PE under FEX."
 log "This does not test Direct3D 12, VKD3D-Proton, game launch, or GTA VI."
+
 PESMOKE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-windows-pe-smoke"
 
