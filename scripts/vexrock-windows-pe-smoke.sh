@@ -112,6 +112,27 @@ printf 'WINEDLLPATH=%s\n' "$WINEDLLPATH"
 printf 'WINE_BUILTIN_DLL_DIRS=%s\n' "$WINEDLLDIR0:$WINEDLLDIR1"
 
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
+
+# Wine's PE loader can be asked to resolve builtin files through the prefix's
+# Z: drive before wineboot has completed its first-run drive setup. Pre-create
+# the standard C: and Z: links so those first PE lookups can reach the guest's
+# package files. The links are confined to this disposable prefix.
+mkdir -p "$wine_prefix/dosdevices" "$wine_prefix/drive_c"
+ln -sfn ../drive_c "$wine_prefix/dosdevices/c:"
+ln -sfn / "$wine_prefix/dosdevices/z:"
+[ "$(readlink -f "$wine_prefix/dosdevices/z:")" = / ] || {
+  echo "Wine prefix Z: drive does not resolve to the guest root" >&2
+  exit 80
+}
+[ -r "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll" ] || {
+  echo "Wine prefix Z: drive cannot read the x86_64 kernel32.dll package file" >&2
+  exit 81
+}
+[ -r "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll" ] || {
+  echo "Wine prefix Z: drive cannot read the i386 kernel32.dll package file" >&2
+  exit 82
+}
+printf 'WINE_PREFIX_Z_DRIVE=%s\n' "$(readlink -f "$wine_prefix/dosdevices/z:")"
 preserve_prefix=0
 cleanup() {
   status=$?
