@@ -486,7 +486,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 49418e648eee82ad6bb4ef6d038e353519da0233
+          ref: 984d6a088b33499ef56aeb0cf7468bfc7a72a15d
           path: OpenEra-DsMskor
 
       - name: Configure, build and test with MSVC + C++ Core Check
@@ -608,6 +608,35 @@ jobs:
       - name: Configure, build and test with MSVC + C++ Core Check
         shell: pwsh
         working-directory: OpenEra-DsSubU32
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  openera-ds-rsub-inc-dec-windows-build:
+    name: Build and test OpenEra LDS RSUB INC DEC candidates (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra LDS RSUB INC DEC candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: ac9263d46171712a5f23c6a4f641d92aa163ddf4
+          path: OpenEra-DsRsubIncDec
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: OpenEra-DsRsubIncDec
         run: |
           . .github/scripts/Enter-VsDevShell.ps1
           $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
