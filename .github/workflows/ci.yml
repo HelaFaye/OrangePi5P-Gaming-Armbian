@@ -486,7 +486,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 49418e648eee82ad6bb4ef6d038e353519da0233
+          ref: 2b586be4c145031db3fcff6994376ed0947c84d1
           path: OpenEra-DsMskor
 
       - name: Configure, build and test with MSVC + C++ Core Check
