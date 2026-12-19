@@ -345,3 +345,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - VexRock now has a separate Windows MSVC + C++ Core Check + Catch2 job pinned at `2eb401d38c8c38a59ae53fa1ceba8cd3d61d7fa0`.
 - Updated immutable candidate pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`; DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`; DS_PERMUTE `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
 - Exact-head VexRock CI is required before claiming the local profile implementation compiles or passes its tests.
+
+
+## 2026-12-18 — LDS subword access port
+
+- OpenEra PR #9 adds RDNA2 LDS `ds_read_u8`, `ds_read_i8`, `ds_read_i16`, and `ds_write_b8` lowering.
+- Signed loads extend the addressed byte/halfword to a full VGPR. Byte stores update the selected byte through a compare-exchange loop over its containing dword, preserving writes by concurrent lanes to neighboring bytes.
+- Public contract checked against AMD's RDNA2 LDS field and operation tables.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `b658f666fa6927e699de89db8d244639a52271cc`.
+- Current independent OpenEra pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`, LocalProfileStore `2eb401d38c8c38a59ae53fa1ceba8cd3d61d7fa0`, DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`, DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`, DS_PERMUTE `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
