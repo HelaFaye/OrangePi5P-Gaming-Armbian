@@ -127,3 +127,12 @@ A release must not be described as MI50-supported until the exact target has pas
 
 - [x] Document and narrowly suppress the fixed-width SCID length conversion after the constructor's 128-byte validation bound.
 - [ ] Re-run MSVC + C++ Core Check + Catch2 at `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
+
+
+## 2026-12-18 — DS_PERMUTE validation
+
+- [x] Implement RDNA2 `ds_permute_b32` forward scatter with per-source EXEC filtering and active-destination writes.
+- [x] Correct `ds_bpermute_b32` and `ds_permute_b32` to operate within independent 32-lane halves in wave64 mode.
+- [x] Add wave32/wave64 translator tests and a separate Windows CI candidate job.
+- [ ] Pass MSVC + C++ Core Check + Catch2 for OpenEra PR #7; compile HLSL with DXC when present.
+- [ ] Validate all LDS candidate PRs with the same exact-head VexRock workflow.
