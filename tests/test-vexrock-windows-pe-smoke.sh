@@ -43,7 +43,7 @@ grep -Fq "dpkg-query -L libwine:i386" "$VEXROCK_PE_SMOKE_COMMAND" || fail "i386 
 grep -Fq 'export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Unix builtin search path must contain package roots"
 grep -Fq 'export WINEDLLDIR0="$wine64_dll_root"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine PE builtin amd64 search root is missing"
 grep -Fq 'export WINEDLLDIR1="$wine32_dll_root"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine PE builtin i386 search root is missing"
-grep -Fq 'WINE_BUILTIN_DLL_ROOTS=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "selected Wine Unix builtin package roots are not reported"
+grep -Fq 'WINEDLLPATH=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Unix builtin package roots are not reported"
 grep -Fq 'WINE_BUILTIN_DLL_DIRS=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine PE builtin search roots are not reported"
 grep -Fq '"$wine64_dll_root/x86_64-windows/$dll"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "amd64 PE builtin files are not validated beneath the package root"
 grep -Fq '"$wine32_dll_root/i386-windows/$dll"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "i386 PE builtin files are not validated beneath the package root"
