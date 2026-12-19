@@ -59,6 +59,8 @@ grep -Fq 'print_builtin_lookup_trace' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine 
 grep -Fq 'ln -sfn / "$wine_prefix/dosdevices/z:"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Z: prefix drive is not initialized before PE startup"
 grep -Fq 'ln -sfn ../drive_c "$wine_prefix/dosdevices/c:"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine C: prefix drive is not initialized before PE startup"
 grep -Fq 'WINE_PREFIX_Z_DRIVE=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Z: root mapping is not reported"
+grep -Fq 'WINE_PACKAGE_X64_KERNEL32=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine x86_64 kernel32 path is not reported"
+grep -Fq 'WINE_PREFIX_Z_X64_FILE=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Z: resolved x86_64 PE path is not reported"
 
 grep -Fq -- '--init' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix initialisation is missing"
 grep -Fq 'WINE_PREFIX_PRESERVED=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "failed prefix preservation is missing"
