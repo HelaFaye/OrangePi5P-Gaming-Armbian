@@ -22,7 +22,6 @@ command -v "$CHROOT" >/dev/null 2>&1 || fail "vexrock-fex-guest-chroot is missin
 # Wine's wine64 package recommends wine32; --no-install-recommends intentionally
 # omits recommendations, so request the i386 loader explicitly. This is the
 # x86-64 FEX guest runtime, not Proton or the ARM64EC/WoW64 host DLL package.
-WINE_VERSION="9.0~repack-4build3"
 GUEST_COMMAND=$(cat <<'GUEST'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
