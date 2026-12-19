@@ -227,6 +227,8 @@ A release must not be described as MI50-supported until the exact target has pas
 - [ ] Pass the OpenEra PR #18 `DS_WRITE_B8`/`DS_WRITE_B16` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
 - [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #19 at immutable SHA `9748cbb0d38a1df80f43a22c7e07f95284822673`.
 - [ ] Pass the OpenEra PR #19 `DS_READ_I8/U8/I16/U16` and D16 candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #20 at immutable SHA `aec225112c4f574520c10df16764dd610e4593d6`.
+- [ ] Pass the OpenEra PR #20 `DS_SUB_U32`/`DS_SUB_RTN_U32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
 - [ ] Rerun the real ARM64 FEX/Wine Windows-PE smoke after package-derived amd64/i386 Wine builtin roots are exported through `WINEDLLPATH`.
 - [ ] Only after the Windows-PE smoke passes, rerun OpenEra CLI `--help` under FEX + Wine. This still proves process startup only.
 - [ ] Keep MI50 physical hardware, Vulkan/D3D12/VKD3D-Proton, authorized GameCore title input, and GTA VI compatibility as independent unqualified gates.
