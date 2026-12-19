@@ -1,3 +1,11 @@
+## 2026-12-19 — OpenEra combined candidate refreshed after compiler and LDS corrections
+
+- OpenEra's combined PR #22 advanced from `a70adbc9a7102c4b1cacf2f3f44c8deecdd37802` through the public-ISA/LLVM LDS VDST correction at `c3d34e33aef9ee656981df2ceb6b56d99b1b41a5`, then fixed the Clang-CL warning-as-error for `Manifest::Blobs` with explicit `.Blobs = {}` initialization.
+- Current immutable integration candidate: `f15543036b4a47299fbb46667b97d756a177e121`. The focused downstream workflow now pins this exact revision.
+- The Windows x64 combined build and full CTest, then native ARM64 FEX/Wine/Windows-PE/OpenEra CLI gates, remain pending. Earlier VexRock and OpenEra candidate runs stay recorded against their own source heads.
+- The focused FEX/Wine workflow now keys concurrency by pull-request head SHA and disables in-progress cancellation. This lets exact-head runs coexist instead of replacing queued validation runs for earlier SHAs.
+- No D3D12, VKD3D-Proton, GameCore title, MI50, physical Orange Pi, or GTA VI qualification is claimed.
+
 ## 2026-12-19 — Combined OpenEra candidate and independent FEX/Wine gate
 
 - OpenEra's combined candidate PR #22 is now at immutable head `a70adbc9a7102c4b1cacf2f3f44c8deecdd37802`. Its preceding aggregate run [#50513027500](https://github.com/HelaFaye/OpenEra/actions/runs/50513027500) enabled MSVC C++ Core Check successfully, then failed the build on MSVC C4702 in the provider-directory guard. The guard's loop returned on the first entry, making its iterator increment unreachable. The integration candidate now uses a single-entry probe and includes a regression test that an unmarked non-empty provider directory is rejected rather than adopted.

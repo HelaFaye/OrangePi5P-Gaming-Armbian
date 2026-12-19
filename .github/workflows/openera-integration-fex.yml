@@ -16,7 +16,7 @@ permissions:
 # Keep this focused downstream experiment independent from the general VexRock
 # CI and the individual OpenEra instruction-candidate jobs.
 concurrency:
-  group: openera-integration-fex-${{ github.event.pull_request.number || github.ref }}
+  group: openera-integration-fex-${{ github.event.pull_request.head.sha || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: a70adbc9a7102c4b1cacf2f3f44c8deecdd37802
+          ref: f15543036b4a47299fbb46667b97d756a177e121
           path: OpenEra
 
       - name: Build and test with MSVC + C++ Core Check
