@@ -150,7 +150,7 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Validate display labels and profile IDs before storage/path construction.
 - [x] Persist explicit selected-profile state atomically.
 - [x] Add Catch2 tests for persistence, enumeration, selection, validation, and corruption.
-- [x] Add an independent VexRock Windows MSVC + C++ Core Check candidate job at `2eb401d38c8c38a59ae53fa1ceba8cd3d61d7fa0`.
+- [x] Add an independent VexRock Windows MSVC + C++ Core Check candidate job at `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
 - [ ] Pass the new LocalProfileStore Windows build and Catch2 suite.
 - [ ] Pass the updated LocalSaveStore candidate `1e96f5e11ca67b4e6504fe74de383ebcdde85016` and the updated DS_PERMUTE candidate `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
 - [ ] Integrate LocalProfileStore as the profile namespace provider for LocalSaveStore only after both PRs pass review and CI.
@@ -161,8 +161,14 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add persistent OpenEra-local profile creation, enumeration, retrieval, and explicit selection with identity boundaries kept separate from XUser.
 - [x] Add LDS signed byte/short reads and atomic byte writes.
 - [x] Add independent VexRock Windows MSVC + C++ Core Check + Catch2 jobs for LocalProfileStore and LDS subword access.
-- [ ] Pass LocalProfileStore candidate `2eb401d38c8c38a59ae53fa1ceba8cd3d61d7fa0`.
+- [ ] Pass LocalProfileStore candidate `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
 - [ ] Pass LDS subword candidate `b658f666fa6927e699de89db8d244639a52271cc`.
 - [ ] Pass updated LocalSaveStore candidate `1e96f5e11ca67b4e6504fe74de383ebcdde85016`.
 - [ ] Pass corrected DS_PERMUTE candidate `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
 - [ ] Once separate profile and save-store gates pass, plan their integration without conflating local profiles with Xbox identities.
+
+
+## 2026-12-18 — LocalProfileStore follow-up
+
+- [x] Make the pure hexadecimal profile-ID predicate `constexpr` per MSVC C++ Core Check.
+- [ ] Re-run LocalProfileStore MSVC + C++ Core Check + Catch2 at `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
