@@ -297,7 +297,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 50fa0b43297afb5fb52a1c052905154f3e79c219
+          ref: f034b6851ad18df681b10fc58393eccd0b0aa6e7
           path: OpenEra-DsWrap
 
       - name: Configure, build and test with MSVC + C++ Core Check
@@ -318,21 +318,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 
-  openera-ds-wrap-windows-build:
-    name: Build and test OpenEra DS_WRAP_RTN_B32 candidate (Windows x64)
+
+  openera-ds-add-windows-build:
+    name: Build and test OpenEra DS_ADD_RTN_F32 candidate (Windows x64)
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
     runs-on: windows-latest
     steps:
-      - name: Check out pinned OpenEra DS_WRAP_RTN_B32 candidate
+      - name: Check out pinned OpenEra DS_ADD_RTN_F32 candidate
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 50fa0b43297afb5fb52a1c052905154f3e79c219
-          path: OpenEra-DsWrap
+          ref: 3c79efa1eb90d5de610c1330fb2cee6aab5faff2
+          path: OpenEra-DsAdd
 
       - name: Configure, build and test with MSVC + C++ Core Check
         shell: pwsh
-        working-directory: OpenEra-DsWrap
+        working-directory: OpenEra-DsAdd
         run: |
           . .github/scripts/Enter-VsDevShell.ps1
           $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
