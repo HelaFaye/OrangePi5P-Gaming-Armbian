@@ -578,7 +578,6 @@ log "Installing pinned Wine 9.0 amd64 + i386 loaders inside the writable x86-64 
 "$CHROOT" --command "$GUEST_COMMAND"
 log "PASS: the guest package command completed and its wine64 loader reported a version."
 log "This does not install Proton, VKD3D-Proton, Steam, or qualify any Windows application."
-
 WINE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-install-guest-wine"
 
@@ -789,7 +788,6 @@ grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version 
 grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' <<< "$output" || fail "Windows PE version banner is missing."
 log "PASS: Wine executed its built-in Windows cmd.exe PE under FEX."
 log "This does not test Direct3D 12, VKD3D-Proton, game launch, or GTA VI."
-
 PESMOKE
 chmod 0755 "$ROOTFS/usr/local/bin/vexrock-windows-pe-smoke"
 
