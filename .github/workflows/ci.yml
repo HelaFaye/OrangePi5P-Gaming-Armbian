@@ -154,7 +154,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 6abea58cad59ce64a04309f718d2e5accf48e5c8
+          ref: e8bfac353779d4bb6e95e1916d9599f379332912
           path: OpenEra
 
       - name: Build and test with MSVC
