@@ -1,3 +1,10 @@
+## 2026-12-19 — Read-only Vulkan capability evidence collector
+
+- Added `scripts/vexrock-vulkan-capability-audit.sh` to preserve multi-GPU `vulkaninfo` summary/full output, per-GPU Vulkan Profiles JSON where supported, PCI/sysfs identity, active ICD manifest contents, and Mesa/Vulkan package versions.
+- Added synthetic two-adapter fixture coverage for per-GPU JSON capture, raw report preservation, missing-tool handling, and refusal to overwrite prior audit output.
+- Documented the upstream VKD3D-Proton driver feature requirements and the distinction between enumeration/feature inventory, actual Vulkan workload execution, D3D12 device creation, and title compatibility.
+- The change is isolated in the VexRock validation branch; CI covers script control flow only. No Orange Pi/MI50 device report has yet been collected and no VKD3D-Proton readiness is claimed.
+
 ## 2026-12-19 — OpenEra exact-head save/LDS test follow-up
 
 - The combined OpenEra [PR #22](https://github.com/HelaFaye/OpenEra/pull/22) now points to corrected source SHA `94d9e20af5ddf04fd8ec5bc4037f1588d0a4b5d5`. This includes the explicit `noexcept` declaration fix, the save-update move-ownership test corrected to retain the original container identity, and the parenthesized LDS reverse-subtract output assertion.

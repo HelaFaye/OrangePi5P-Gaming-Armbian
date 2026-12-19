@@ -26,6 +26,9 @@
 
 ## Phase 2 — Graphics and compute capability
 
+- [x] Add a read-only Vulkan evidence collector that captures per-device summaries, full vulkaninfo properties/features/limits, Vulkan Profiles JSON where supported, ICD manifests, and PCI/package identity. CI validates the collector with synthetic multi-device fixtures only.
+- [ ] Run the collector on the physical Orange Pi and identify the Mali-G610 and MI50 adapters independently.
+- [ ] Screen each adapter against the exact pinned VKD3D-Proton driver requirements, including Vulkan 1.3, descriptor indexing and UpdateAfterBind limits, required device features, and extensions.
 - [ ] Verify Mesa/RADV Vulkan device enumeration and a real Vulkan workload on the MI50.
 - [ ] Verify PRIME/offload behavior independently from Vulkan ICD selection.
 - [ ] Test KFD discovery, `rocminfo`, HIP runtime initialization, memory allocation, queue creation, and actual kernel execution as separate gates.
