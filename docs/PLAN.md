@@ -221,17 +221,17 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Confirm exact-head VexRock run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835) passed the Windows OpenEra candidate jobs then wired for PRs #1–13, both shell matrices, workflow lint, and Armbian board metadata.
 - [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #16 at immutable SHA `49418e648eee82ad6bb4ef6d038e353519da0233`.
 - [ ] Pass the OpenEra PR #16 `DS_MSKOR_B32`/`DS_MSKOR_RTN_B32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
-- [x] Add a separate VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #17 at immutable SHA `ba24512e1a9ede2ebdd8824afbc5e47c0536b446`.
+- [x] Add a separate VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #17 at immutable SHA `357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54`.
 - [ ] Pass the OpenEra PR #17 `DS_CMPST_B32`/`DS_CMPST_RTN_B32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
-- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #18 at immutable SHA `a4fa14ef99c28332957dfabb1c7109e9e9468dad`.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #18 at immutable SHA `674b540d77b9df7b6cf1eb80e294993a03341372`.
 - [ ] Pass the OpenEra PR #18 `DS_WRITE_B8`/`DS_WRITE_B16` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
-- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #19 at immutable SHA `9748cbb0d38a1df80f43a22c7e07f95284822673`.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #19 at immutable SHA `2e99dbd9c5bad4f85e71fc7432099198624c1b88`.
 - [ ] Pass the OpenEra PR #19 `DS_READ_I8/U8/I16/U16` and D16 candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
-- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #20 at immutable SHA `aec225112c4f574520c10df16764dd610e4593d6`.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #20 at immutable SHA `0a74ba811cefc1b5f57ad17e8102dead064fd269`.
 - [ ] Pass the OpenEra PR #20 `DS_SUB_U32`/`DS_SUB_RTN_U32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
 - [x] Refresh the VexRock DS_MSKOR Windows job to the corrected OpenEra PR #16 head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d` (raw DS register indices and invalid-operand guards).
 - [ ] Pass the refreshed OpenEra PR #16 candidate through Windows MSVC + C++ Core Check + Catch2.
-- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21 at immutable SHA `ac9263d46171712a5f23c6a4f641d92aa163ddf4`.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21 at immutable SHA `238f50e9ebc929c7ce2140fad523becd78a451a9`.
 - [ ] Pass the OpenEra PR #21 `DS_RSUB_U32`, `DS_INC_U32`, `DS_DEC_U32` and `_RTN` candidate through Windows MSVC + C++ Core Check + Catch2.
 - [ ] Rerun the real ARM64 FEX/Wine Windows-PE smoke after package-derived amd64/i386 Wine builtin roots are exported through `WINEDLLPATH`.
 - [ ] Only after the Windows-PE smoke passes, rerun OpenEra CLI `--help` under FEX + Wine. This still proves process startup only.
