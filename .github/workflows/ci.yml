@@ -515,7 +515,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: ba24512e1a9ede2ebdd8824afbc5e47c0536b446
+          ref: 357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54
           path: OpenEra-DsCmpst
 
       - name: Configure, build and test with MSVC + C++ Core Check
@@ -544,7 +544,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: a4fa14ef99c28332957dfabb1c7109e9e9468dad
+          ref: 674b540d77b9df7b6cf1eb80e294993a03341372
           path: OpenEra-LdsSubwordStores
 
       - name: Configure, build and test with MSVC + C++ Core Check
@@ -573,7 +573,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: 9748cbb0d38a1df80f43a22c7e07f95284822673
+          ref: 2e99dbd9c5bad4f85e71fc7432099198624c1b88
           path: OpenEra-LdsSubwordReads
 
       - name: Configure, build and test with MSVC + C++ Core Check
@@ -602,7 +602,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: aec225112c4f574520c10df16764dd610e4593d6
+          ref: 0a74ba811cefc1b5f57ad17e8102dead064fd269
           path: OpenEra-DsSubU32
 
       - name: Configure, build and test with MSVC + C++ Core Check
@@ -631,7 +631,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: ac9263d46171712a5f23c6a4f641d92aa163ddf4
+          ref: 238f50e9ebc929c7ce2140fad523becd78a451a9
           path: OpenEra-DsRsubIncDec
 
       - name: Configure, build and test with MSVC + C++ Core Check
