@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-19 — Wine loader path correction and LDS atomic follow-up
+
+- Inspected Wine 9.0 `dlls/ntdll/unix/loader.c`: `WINEDLLPATH` values are search prefixes; the loader itself appends the PE machine directory (for example `/x86_64-windows` or `/i386-windows`) and the matching Unix directory. Therefore the `*-windows` child directories must not be passed as the path roots.
+- Corrected the PE smoke to pass the `libwine:amd64` and `libwine:i386` package roots, while retaining explicit validation of their PE builtin files and architecture directories. The previous candidate's architecture-subdirectory value was incorrect; this is a source-backed correction to test next, not a claim the FEX/Wine launch now works.
+- The Wine trace `load_dll looking for kernel32.dll in (null)` is the Windows loader's per-DLL search-path argument; it does not by itself prove that the process environment's `WINEDLLPATH` is unset. The preserved-prefix/log capture remains in place.
+- Refreshed the OpenEra DS_MSKOR Windows job to PR #16's corrected head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d` after the original candidate's Catch2 fixture failed because it encoded DS VGPR operands incorrectly.
+- Added a Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21's `DS_RSUB`/`DS_INC`/`DS_DEC` atomic variants, pinned to `ac9263d46171712a5f23c6a4f641d92aa163ddf4`.
+- Fresh x86/ARM64 shell matrices, PE smoke, OpenEra #16/#21 Windows jobs, and the native FEX/Wine path remain pending on this branch.
+
 ## 2026-12-19 — LDS unsigned subtraction candidate
 
 - OpenEra PR #20 adds atomic lowering for `ds_sub_u32` and `ds_sub_rtn_u32` by adding the modulo-2^32 two's-complement operand with `InterlockedAdd`; only the `_rtn` form writes the pre-operation value to VDST.
