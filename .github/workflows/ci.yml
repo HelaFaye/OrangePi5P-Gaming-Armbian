@@ -438,6 +438,36 @@ jobs:
           ctest --test-dir build --output-on-failure --no-tests=error -C Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+
+  openera-ds-u32-atomics-windows-build:
+    name: Build and test OpenEra unsigned LDS atomics (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra unsigned LDS atomic candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: 98cafda99b7cd2dc54ae9a1b1ec7978825206a83
+          path: OpenEra-DsU32Atomics
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: OpenEra-DsU32Atomics
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   openera-xmem-windows-build:
     name: Build and test OpenEra XMem candidate (Windows x64)
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
