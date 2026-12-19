@@ -769,19 +769,30 @@ wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
 mkdir -p "$wine_prefix/dosdevices" "$wine_prefix/drive_c"
 ln -sfn ../drive_c "$wine_prefix/dosdevices/c:"
 ln -sfn / "$wine_prefix/dosdevices/z:"
+printf 'WINE_PACKAGE_X64_KERNEL32=%s\n' "$wine64_kernel32"
+printf 'WINE_PACKAGE_I386_KERNEL32=%s\n' "$wine32_kernel32"
+printf 'WINE_PREFIX=%s\n' "$wine_prefix"
+printf 'WINE_PREFIX_Z_LINK=%s\n' "$(readlink "$wine_prefix/dosdevices/z:" || true)"
+printf 'WINE_PREFIX_Z_DRIVE=%s\n' "$(readlink -f "$wine_prefix/dosdevices/z:" || true)"
+printf 'WINE_PREFIX_Z_X64_FILE=%s\n' "$(readlink -m "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll")"
+printf 'WINE_PREFIX_Z_I386_FILE=%s\n' "$(readlink -m "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll")"
+ls -ld "$wine_prefix" "$wine_prefix/dosdevices" "$wine_prefix/dosdevices/z:" \
+  /usr /usr/lib /usr/lib/x86_64-linux-gnu /usr/lib/i386-linux-gnu >&2
+stat -Lc 'WINE_PACKAGE_STAT=%a %u:%g %s %n' "$wine64_kernel32" "$wine32_kernel32" >&2
 [ "$(readlink -f "$wine_prefix/dosdevices/z:")" = / ] || {
   echo "Wine prefix Z: drive does not resolve to the guest root" >&2
   exit 80
 }
 [ -r "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll" ] || {
   echo "Wine prefix Z: drive cannot read the x86_64 kernel32.dll package file" >&2
+  stat -L "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll" >&2 || true
   exit 81
 }
 [ -r "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll" ] || {
   echo "Wine prefix Z: drive cannot read the i386 kernel32.dll package file" >&2
+  stat -L "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll" >&2 || true
   exit 82
 }
-printf 'WINE_PREFIX_Z_DRIVE=%s\n' "$(readlink -f "$wine_prefix/dosdevices/z:")"
 preserve_prefix=0
 cleanup() {
   status=$?
