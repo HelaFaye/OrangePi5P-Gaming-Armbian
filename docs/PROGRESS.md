@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-19 — LDS unsigned subtraction candidate
+
+- OpenEra PR #20 adds atomic lowering for `ds_sub_u32` and `ds_sub_rtn_u32` by adding the modulo-2^32 two's-complement operand with `InterlockedAdd`; only the `_rtn` form writes the pre-operation value to VDST.
+- Catch2 covers both decoder/translator paths, checks the unsigned subtraction expression, and verifies the VDST return-mode difference.
+- Added a VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #20 head `aec225112c4f574520c10df16764dd610e4593d6`; exact-head build/test and DXC results are pending.
+
 ## 2026-12-19 — LDS narrow-read candidate
 
 - OpenEra PR #19 adds signed and unsigned byte/halfword LDS reads for the existing RDNA2 opcode-table entries, including lower/upper D16 variants. Signed forms sign-extend; unsigned forms zero-extend; D16 forms preserve the untouched half of the destination VGPR.
