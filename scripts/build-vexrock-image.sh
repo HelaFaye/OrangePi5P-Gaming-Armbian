@@ -5,6 +5,8 @@
 set -euo pipefail
 
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+# shellcheck source=scripts/vexrock-origin.sh
+source "$ROOT/scripts/vexrock-origin.sh"
 fail() { printf '[vexrock-build] ERROR: %s\n' "$*" >&2; exit 1; }
 log() { printf '[vexrock-build] %s\n' "$*"; }
 
@@ -72,8 +74,8 @@ LOCK_SHA=$(sed -n 's/^MI50_CORE_COMMIT="\([0-9a-f]\{40\}\)"$/\1/p' "$ROOT/userpa
 
 VEXROCK_SHA=$(git -C "$ROOT" rev-parse HEAD)
 VEXROCK_ORIGIN=$(git -C "$ROOT" remote get-url origin)
-[ "$VEXROCK_ORIGIN" = "https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian.git" ] \
-  || fail "Unexpected VexRock origin: $VEXROCK_ORIGIN"
+vexrock_is_canonical_origin "$VEXROCK_ORIGIN" \
+  || fail "Unexpected VexRock origin (expected HelaFaye/VexRock): $VEXROCK_ORIGIN"
 [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=all)" ] \
   || fail 'VexRock checkout must be clean and committed before image assembly.'
 
