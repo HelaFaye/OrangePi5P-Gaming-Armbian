@@ -91,6 +91,8 @@ for dll in kernel32.dll kernelbase.dll ntdll.dll; do
     exit 79
   }
 done
+# WINEDLLPATH takes package/search roots; Wine appends its architecture
+# specific PE and Unix directories while resolving builtin modules.
 export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
 
 wine_prefix=$(mktemp -d /tmp/vexrock-openera-wine.XXXXXX)
