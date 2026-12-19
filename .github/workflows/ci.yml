@@ -564,6 +564,35 @@ jobs:
           ctest --test-dir build --output-on-failure --no-tests=error -C Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+  openera-ds-subword-reads-windows-build:
+    name: Build and test OpenEra LDS subword-read candidate (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra LDS subword-read candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: 9748cbb0d38a1df80f43a22c7e07f95284822673
+          path: OpenEra-LdsSubwordReads
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: OpenEra-LdsSubwordReads
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   openera-xasync-lifetime-windows-build:
     name: Build and test OpenEra XAsync lifetime candidate (Windows x64)
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
