@@ -172,3 +172,11 @@ A release must not be described as MI50-supported until the exact target has pas
 
 - [x] Make the pure hexadecimal profile-ID predicate `constexpr` per MSVC C++ Core Check.
 - [ ] Re-run LocalProfileStore MSVC + C++ Core Check + Catch2 at `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
+
+
+## 2026-12-18 — LDS D16 follow-up
+
+- [x] Add D16 low/high masked reads for U8, I8, and U16 plus the D16 high byte-write form.
+- [x] Test that the unselected destination half is preserved.
+- [x] Update the VexRock Windows candidate pin to `0d10d71d7213c5ff818359a3c0c10ed40dbab0dd`.
+- [ ] Pass MSVC + C++ Core Check + Catch2, with DXC shader compilation where available.
