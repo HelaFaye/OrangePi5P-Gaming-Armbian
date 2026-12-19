@@ -1,5 +1,54 @@
 # Progress
 
+## 2026-12-19 — DS assembler fixture corrections and exact-head CI pins
+
+- Corrected OpenEra PRs #17–21 to pass raw 8-bit VGPR indices to the DS instruction assembler instead of VOP-encoded `V(n)` operands. Added operand-specific translator assertions so a malformed fixture cannot falsely validate only the presence of an atomic intrinsic.
+- Updated VexRock Windows candidate jobs to immutable corrected heads: PR #17 `357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54`; PR #18 `674b540d77b9df7b6cf1eb80e294993a03341372`; PR #19 `2e99dbd9c5bad4f85e71fc7432099198624c1b88`; PR #20 `0a74ba811cefc1b5f57ad17e8102dead064fd269`; PR #21 `238f50e9ebc929c7ce2140fad523becd78a451a9`. PR #16 remains pinned to corrected head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d`.
+- Confirmed the VexRock Wine PE script and OpenEra CLI helper pass package/search roots in `WINEDLLPATH`. Wine's loader adds the PE/Unix architecture subdirectories itself; passing `x86_64-windows`/`i386-windows` as the roots was the earlier incorrect hypothesis. The real ARM64 PE smoke remains unpassed and is still the next execution gate.
+- Rechecked that the image-customizer's embedded PE smoke remains byte-for-byte identical to the tracked script; fixture assertions check the package-root path form.
+- Exact-head Windows and FEX/Wine results for the corrected pins are pending; no game launch or MI50 hardware qualification is claimed.
+
+## 2026-12-19 — Wine loader path correction and LDS atomic follow-up
+
+- Inspected Wine 9.0 `dlls/ntdll/unix/loader.c`: `WINEDLLPATH` values are search prefixes; the loader itself appends the PE machine directory (for example `/x86_64-windows` or `/i386-windows`) and the matching Unix directory. Therefore the `*-windows` child directories must not be passed as the path roots.
+- Corrected the PE smoke to pass the `libwine:amd64` and `libwine:i386` package roots, while retaining explicit validation of their PE builtin files and architecture directories. The previous candidate's architecture-subdirectory value was incorrect; this is a source-backed correction to test next, not a claim the FEX/Wine launch now works.
+- The Wine trace `load_dll looking for kernel32.dll in (null)` is the Windows loader's per-DLL search-path argument; it does not by itself prove that the process environment's `WINEDLLPATH` is unset. The preserved-prefix/log capture remains in place.
+- Refreshed the OpenEra DS_MSKOR Windows job to PR #16's corrected head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d` after the original candidate's Catch2 fixture failed because it encoded DS VGPR operands incorrectly.
+- Added a Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21's `DS_RSUB`/`DS_INC`/`DS_DEC` atomic variants, pinned to `238f50e9ebc929c7ce2140fad523becd78a451a9`.
+- Fresh x86/ARM64 shell matrices, PE smoke, OpenEra #16/#21 Windows jobs, and the native FEX/Wine path remain pending on this branch.
+
+## 2026-12-19 — LDS unsigned subtraction candidate
+
+- OpenEra PR #20 adds atomic lowering for `ds_sub_u32` and `ds_sub_rtn_u32` by adding the modulo-2^32 two's-complement operand with `InterlockedAdd`; only the `_rtn` form writes the pre-operation value to VDST.
+- Catch2 covers both decoder/translator paths, checks the unsigned subtraction expression, and verifies the VDST return-mode difference.
+- Added a VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #20 head `0a74ba811cefc1b5f57ad17e8102dead064fd269`; exact-head build/test and DXC results are pending.
+
+## 2026-12-19 — LDS narrow-read candidate
+
+- OpenEra PR #19 adds signed and unsigned byte/halfword LDS reads for the existing RDNA2 opcode-table entries, including lower/upper D16 variants. Signed forms sign-extend; unsigned forms zero-extend; D16 forms preserve the untouched half of the destination VGPR.
+- Catch2 covers byte and halfword, signed and unsigned, and both D16 destination halves through the public decoder/translator path.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #19 head `2e99dbd9c5bad4f85e71fc7432099198624c1b88`; the exact-head run and DXC result are pending.
+
+## 2026-12-19 — LDS byte/halfword store candidate
+
+- OpenEra PR #18 adds `ds_write_b8` translation and changes byte/halfword masked stores to a compare-exchange retry loop so adjacent subword writes do not clobber each other through separate atomic AND/OR operations.
+- Catch2 covers `ds_write_b8`, `ds_write_b16`, and `ds_write_b16_d16_hi`, including the byte/halfword masks and high-half source extraction.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #18 head `674b540d77b9df7b6cf1eb80e294993a03341372`; exact-head CI and DXC result are pending.
+
+## 2026-12-19 — Parallel LDS compare-store candidate
+
+- OpenEra PR #17 adds native C++ lowering for `ds_cmpst_b32` while preserving the existing `ds_cmpst_rtn_b32` return behavior; Catch2 coverage verifies that only the return encoding writes VDST.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #17 head `357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54`.
+- This job is intentionally in a separate VexRock PR from the Wine/D S_MSKOR follow-up so its CI run does not cancel the in-flight PR #13 run. The new exact-head CI result is pending.
+
+## 2026-12-19 — Wine builtin DLL search-path follow-up
+
+- Rechecked VexRock exact-head CI run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835): all wired OpenEra Windows MSVC/C++ Core Check/Catch2 jobs, both Linux shell matrices, workflow lint, and Armbian board metadata passed.
+- The native ARM64 FEX job still fails at Wine's builtin `kernel32.dll` lookup before any OpenEra binary is staged or launched. Its Wine trace reports the DLL search path as null.
+- Corrected the next PE-smoke candidate to pass the package-discovered `x86_64-windows` and `i386-windows` directories themselves through `WINEDLLPATH`, print the selected paths, and keep the image-customizer embedded copy byte-for-byte synchronized with the source script.
+- Updated fixture assertions to require the exact architecture-specific directories. Fresh x64/ARM64 CI and the real Wine PE smoke are pending; no Windows PE or OpenEra CLI launch success is claimed.
+- OpenEra PR #16 adds native C++ lowering and regression coverage for both `ds_mskor_b32` and `ds_mskor_rtn_b32`; the non-return form does not write VDST, while the `_rtn` form returns the pre-operation value. VexRock CI now has a dedicated MSVC + C++ Core Check + Catch2 job pinned to the exact PR head; its result is pending.
+
 ## 2026-12-15 — Initial repository audit
 
 - GitHub contents API reported the repository empty.
@@ -57,6 +106,76 @@ These references are leads for further validation, not proof that the target com
 - Exact board config validated by CI: https://github.com/armbian/build/blob/906a5aed259d29c20329a098445dbfe31d094e78/config/boards/orangepi5-plus.conf
 - GitHub-hosted runner specifications: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 
+## 2026-12-16 — Pinned stock Armbian build baseline
+
+- Audited the repository instructions, documentation, source tree, recent commits, pull requests, issues, and current GitHub Actions state. No open issues or pull requests existed at the start of this work.
+- Confirmed the Orange Pi 5 Plus board definition at Armbian framework commit `906a5aed259d29c20329a098445dbfe31d094e78`; its vendor profile selects `LINUXFAMILY=rk35xx`.
+- Added a pinned stock desktop profile: Orange Pi 5 Plus, vendor kernel, Ubuntu 26.04 Resolute, and KDE Plasma minimal tier.
+- Pinned the Armbian framework, RK35xx Linux source, and Radxa U-Boot source to immutable commit IDs. Added a board-definition SHA-256 guard.
+- Added the vendor source override at `userpatches/config/sources/families/rk35xx.conf`, matching the actual family selected by the Orange Pi 5 Plus vendor configuration.
+- Added `scripts/build-image.sh`. It requires an existing clean Armbian checkout at the locked commit and validates its origin and board-definition checksum. Its `--check` mode performs preflight only; it does not clone, fetch, pull, reset, or change the supplied checkout.
+- Added profile/source-override smoke tests, a dedicated GitHub Actions workflow, and the initial build instructions in `docs/BUILD.md`.
+- Local validation passed: Bash syntax checks and `bash tests/test-build-image.sh`.
+- Verified that the current upstream `armbian/configng` KDE Plasma definition lists Ubuntu Resolute for `arm64` and `amd64` and defines a minimal tier. This package-definition source is consumed separately through `armbian-config`; its version/YAML revision is not pinned by the framework lock, and actual APT/package resolution still requires a real image build.
+- GitHub Actions passed for PR #1 commit `d47a6160153ad67b99feaf6fd2f63d1f030d4e16`: the dedicated pinned-profile workflow and all four existing CI jobs (x64 shell tests, native ARM64 shell tests, workflow lint, and live Armbian board metadata validation).
+- PR #1 is open for review: https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/pull/1
+- No Armbian image was built in this work. No Orange Pi 5 Plus/MI50 hardware test was performed. PCIe resource assignment, AMDGPU binding, DRM, Vulkan, KFD/ROCm, power, cooling, and application qualification remain open.
+- The RK3588 vendor desktop's Panthor overlay concerns the integrated RK3588 GPU; it is not MI50 support or evidence about the external accelerator.
+
+
+## 2026-12-16 — AMDGPU/KFD kernel configuration audit
+
+- Audited the exact pinned Armbian vendor kernel configuration `linux-rk35xx-vendor.config` and the pinned `armbian/linux-rockchip` source at `ca8deded5f725d8079cbb1520d50a8765c49f7ab`.
+- Found that the stock vendor config includes generic DRM, the RK3588 DesignWare/Rockchip PCIe host drivers, ARM SMMU v3, and CMA, but omits `CONFIG_DRM_AMDGPU` and `CONFIG_HSA_AMD`.
+- Confirmed the pinned kernel source contains AMDGPU Vega 20 device IDs (gfx906) and KFD's Kconfig permits ARM64. This establishes source-code presence and Kconfig eligibility only, not successful AArch64 compilation or hardware support.
+- Confirmed that the Rockchip PCIe host Kconfig depends on `PCI_MSI_IRQ_DOMAIN`; the board-scoped hook therefore requests `CONFIG_PCI_MSI=y` as well as `CONFIG_PCIEAER=y`.
+- Added a vendor/Orange Pi 5 Plus-only Armbian `custom_kernel_config` hook requesting `CONFIG_DRM_AMDGPU=m`, `CONFIG_HSA_AMD=y`, PCI MSI, and PCIe AER. The AMDGPU module choice preserves independent operation of the RK3588 integrated display stack.
+- Added `scripts/validate-amdgpu-kernel-config.sh` to validate the final post-`olddefconfig` .config, and fixture tests for valid/missing AMDGPU/KFD options and board/branch scoping.
+- Added CI coverage for the new hook and validator tests on x86-64 and native ARM64 runners.
+- The current AMD ROCm 7.14.1 GPU compatibility matrix does not list MI50/gfx906; the older ROCm 6.3.0 documentation lists MI50 as deprecated. Any older MI50 ROCm route must be documented as community/unsupported, not AMD-supported.
+- Not yet done: run the actual pinned kernel `olddefconfig`, inspect its resolved .config, compile the kernel/module, build the image, confirm the selected firmware package's files in the rootfs, verify firmware loading and MI50 binding/KFD, or execute a real GPU workload. No hardware or image qualification is claimed.
+
+
+## 2026-12-16 — Vega 20 firmware package selection
+
+- Inspected the pinned kernel's AMDGPU firmware declarations for GFX9, SDMA, PSP, SMC, VCE, and UVD.
+- Confirmed Ubuntu Resolute publishes `linux-firmware-amd-graphics` as an architecture-independent package. The Resolute-updates file list includes the Vega 20 firmware filenames declared by the pinned driver, including the GFX, SDMA, PSP, SMC, and media blobs, compressed as `.bin.zst`.
+- Added that package to `PACKAGE_LIST_FAMILY` only for `orangepi5-plus/vendor`; no firmware binaries are copied into this repository.
+- Extended the final kernel-config validator to require `CONFIG_FW_LOADER_COMPRESS=y` and `CONFIG_FW_LOADER_COMPRESS_ZSTD=y`, both already present in the pinned vendor config. Added tests for firmware package scoping and the compression prerequisites.
+- This is package-source and configuration evidence only. A real image build must still verify the installed files and kernel firmware-load results; no physical MI50 driver test has been performed.
+
+
+## 2026-12-16 — Pinned kernel Kconfig resolution CI
+
+- Added `.github/workflows/kernel-config.yml`, which reads the immutable Armbian framework/kernel pins from the project lock and checks out those exact commits.
+- The job starts from the framework's `linux-rk35xx-vendor.config`, applies the same AMDGPU module, HSA/KFD, PCI MSI, and PCIe AER options requested by the project hook, runs `make ARCH=arm64 olddefconfig`, and validates the resolved kernel `.config`.
+- This catches real Kconfig dependency resolution on the pinned source. It is not a kernel/module compile, image build, firmware-load, driver-binding, or physical hardware test.
+
+
+## 2026-12-16 — Pinned ARM64 kernel/module cross-build CI
+
+- Extended the pinned-source kernel workflow to install the ARM64 cross toolchain and Linux kernel build dependencies.
+- The job checks out the exact Armbian framework and Linux RK35xx commits, starts from the pinned Armbian vendor kernel config, applies AMDGPU/KFD/PCIe options, runs `olddefconfig`, and validates the resolved config.
+- It then builds `Image` and `modules` with `ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-` and asserts that the kernel Image and `amdgpu.ko` exist.
+- The build is a cross-compile on an Ubuntu x86-64 GitHub runner. It is not a boot test, full Armbian image build, firmware load, MI50 hardware test, or ROCm/HIP workload test.
+
+
+## AMDGPU scheduler API compatibility patch — 2026-12-16
+
+The pinned-source kernel build previously failed because `include/drm/gpu_scheduler.h` exposes the five-argument `drm_sched_job_init` API (including `drm_client_id`), but the pinned AMDGPU job allocator and its callers still used the old four-argument interface.
+
+Added `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch`. It updates the AMDGPU allocator declaration/definition, propagates the submitting DRM file's client ID for userspace CS jobs, and supplies zero for internal/KFD jobs. The pinned kernel workflow now verifies and applies this exact patch before Kconfig resolution and cross-build. Exact-head validation is pending; no successful kernel build is claimed yet.
+
+
+## AMDGPU scheduler API patch validation update — 2026-12-17
+
+The corrected userpatches patch is now accepted by the exact pinned-source workflow. On PR head `b450f40114056bd4780a50afbde495fc7c97a34b`, run [50006300241](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50006300241) passed:
+- exact pinned framework and kernel source checkout;
+- `git apply --check` and application of the AMDGPU scheduler client-ID patch;
+- ARM64 Kconfig resolution and the final AMDGPU/KFD config validator.
+
+The full `Image modules` ARM64 cross-build is still in progress. No successful compile, image build, driver binding, or hardware qualification is claimed yet.
+
 
 ## 2026-12-17 — VexRock licensing and source inventory
 
@@ -64,7 +183,434 @@ The project name is VexRock; repository slug remains `OrangePi5P-Gaming-Armbian`
 
 No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was added. PRs #1-#3 remain unmerged in the reviewed main baseline. No image build, firmware modification, board boot or hardware qualification is claimed. Remaining work: review contributor rights, verify exact Rockchip agreement coverage, inventory AMD firmware/package notices, and generate an SBOM/notice bundle from an actual image.
 
+## 2026-12-17 — exact pinned AMDGPU kernel cross-build passed
 
-## 2026-12-17 — licensing baseline and branch-reference refresh
+The updated exact-head run [50006586216](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50006586216) completed successfully for PR head `ebc6befba93c13612071c0ec9224305dd3eecca6`.
 
-Refreshed VexRock's licensing policy and third-party inventory to identify current `main@1e9b4842263510aff28587bd736d6241b2aece02`. Updated the implementation PR references: PR #1 `0a1351fc58769e201573ba197b4a4b75dcf11c1a`, PR #2 `83b19ff9747805698e4143484770e557e0f9a542` (stacked on #1), and PR #3 `2cb364f1711d40fe919a53c975413311d075aee1`. The contributor-history follow-up is PR #5. Apache-2.0 remains a candidate only for cleared VexRock-authored tooling/docs/tests and original image glue; Armbian, Linux, U-Boot, Rockchip DDR and extractor terms remain independent. No root license, image, firmware binary, SBOM or notice bundle was added.
+- The workflow applied `userpatches/kernel/rk35xx-vendor-6.1/0001-drm-amdgpu-pass-client-id-to-scheduler.patch` to the exact pinned Linux source.
+- ARM64 `olddefconfig` completed and the AMDGPU/KFD, PCI/MSI, PCIe/AER, Rockchip host, ARM SMMU and compressed-firmware configuration assertions passed.
+- The `Image modules` build completed. The log identifies `arch/arm64/boot/Image` as an ARM64 boot image and `drivers/gpu/drm/amd/amdgpu/amdgpu.ko` as an AArch64 ELF relocatable module.
+- This supersedes the earlier failed run/comment [49764434474](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/49764434474), which reported the scheduler API mismatch before the compatibility patch was corrected.
+
+This is pinned-source AArch64 cross-build evidence only. No bootable Armbian image, Orange Pi hardware, PCIe/BAR allocation, firmware loading, AMDGPU binding, DRM/Vulkan, KFD, ROCm/HIP execution, or sustained GPU stability has been demonstrated.
+
+## 2026-12-16 — Guarded image customization hook
+
+- Added `userpatches/customize-image.sh`, using Armbian's documented chroot hook and the four documented arguments (release, Linux family, board, desktop selection).
+- The hook is narrowly scoped to the pinned `resolute/rk35xx/orangepi5-plus/yes` desktop target. Other targets are left unchanged.
+- Added `userpatches/overlay/etc/profile.d/vexrock-gpu.sh`. It sets `HSA_USERPTR_FOR_PAGED_MEM=0` for interactive shells on the documented non-coherent RK3588 PCIe host. It explicitly does not spoof the MI50 gfx version or set experimental `RADV_PERFTEST` flags.
+- The hook does not install packages, enable services, change PCIe configuration, pin IRQs, configure zram, flash firmware, or claim GPU support. Systemd services must receive their own reviewed environment configuration.
+- Added `tests/test-customize-image.sh` for target scoping, idempotent overlay installation, permissions, and missing-overlay rejection; added Bash syntax and test execution to the existing x64/native-ARM64 CI matrix.
+- PR #2 remains stacked on PR #1. Its branch has now incorporated the synchronized PR #1 head `0a1351fc58769e201573ba197b4a4b75dcf11c1a` via a two-parent merge commit; the customization hook remains a separate change.
+- Exact-head CI run [50004684039](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50004684039) passed on head `558cfe420c48ec7b0f141db6da4b5ed06610e31e`: x64 ShellCheck/tests, native ARM64 ShellCheck/tests, actionlint, and current Armbian board metadata validation.
+- No full image build or physical Orange Pi/MI50 test has been performed. CI validates the hook and fixture behavior only.
+
+## 2026-12-17 — Establish VexRock dependency on the shared mi50-arm core
+
+- Confirmed the ownership boundary: `HelaFaye/mi50-arm` is the common RK3588/MI50 platform core; VexRock is the downstream Orange Pi gaming distribution. Kernel/AMDGPU/KFD/coherency/firmware/ROCm platform work belongs in the core; gaming desktop packages, FEX/Wine/Proton, VKD3D-Proton, controllers, launchers, and per-game configuration belong in VexRock.
+- Added `.gitmodules` and the immutable `platform/mi50-arm` gitlink, pinned to core main commit `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5`. Added `userpatches/config/platform-core.lock` and `scripts/validate-platform-core.sh` / `tests/test-platform-core.sh` to cross-check the gitlink, lock, submodule URL, and checked-out SHA.
+- Updated CI to initialize the pinned submodule and run the pin-validation test on x86-64 and native ARM64 runners.
+- Documented the downstream boundary and image-build limitation in `docs/PLATFORM-CORE.md`. The core currently provides a platform base image; VexRock still needs a reviewed downstream overlay contract before it can produce a complete gaming image.
+- Deliberately did not import VexRock PR #10's separate RK35xx vendor kernel path. It must be reconciled with the shared core before any image-build integration; no duplicate AMDGPU/KFD patch stack is intended.
+- This branch has not yet passed its new exact-head CI. No VexRock gaming image has been built, and no physical Orange Pi/MI50 or GTA VI test has been performed.
+
+### Exact-head CI — VexRock core pin
+
+- The first run of the new branch exposed a ShellCheck warning: the parsed gitlink path was not used. The validator was tightened to compare the path as well as gitlink mode, type and SHA.
+- Final exact-head workflow run [50215915390](https://github.com/HelaFaye/VexRock/actions/runs/50215915390) (run #76) passed all four jobs at commit `480b1bf4b745c1b269972bc2fd91a8feba47cabf`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and live Armbian board metadata.
+- Both native architectures checked out `platform/mi50-arm` at the immutable lock SHA and passed `tests/test-platform-core.sh`.
+- The evidence is limited to repository metadata and script CI. It is not a platform image build, board boot, PCIe/AMDGPU/Vulkan/KFD test, or game execution.
+
+## 2026-12-17 — VexRock downstream Vulkan diagnostic layer
+
+- Added `scripts/vexrock-customize-image.sh`, a target-guarded Armbian downstream hook for Resolute / Orange Pi 5 Plus / ARM64 / desktop images. It adds only `gamemode`, `mesa-vulkan-drivers`, `vulkan-tools`, `vulkan-validationlayers`, and `xwayland`; it does not replace the shared kernel, AMDGPU/KFD, coherency, firmware, or ROCm layer.
+- Added `/usr/local/bin/vexrock-runtime-check` and `/etc/vexrock/runtime-policy.conf`. The utility reports FEX/Wine/Proton tool availability and captures the current Vulkan device summary; this is a diagnostic, not a hardware-qualification test.
+- Added `tests/test-vexrock-customize-image.sh` with fake dpkg/apt-get, temporary rootfs, and negative tests for wrong release, board, desktop mode, and architecture. CI now runs the test and ShellCheck.
+- Ubuntu package catalogue evidence checked on 2026-12-17: Resolute ARM64 packages are available for mesa-vulkan-drivers, vulkan-tools, vulkan-validationlayers, xwayland, and gamemode. No package is pulled from an external PPA.
+- FEX Resolute ARM64 host packages are now version-pinned and the x86-64 guest provisioning command is implemented. The remaining validation is actual package installation on a Resolute image, actual guest download/extraction on the gaming user, and a synthetic FEX x86-64 process test. Windows Wine/Proton and VKD3D-Proton remain separate.
+- Updated the VexRock gitlink and lock to mi50-arm PR #22 head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71`, which provides the downstream hook interface. This is a stacked review dependency, not a production pin until PR #22 passes exact-head CI and merges.
+- No full VexRock image build, Orange Pi boot, MI50 PCIe/Vulkan test, FEX/Wine/Proton runtime test, or GTA VI launch has been performed.
+
+
+### Shared core validation update — 2026-12-17
+
+- mi50-arm PR #22 exact head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` passed standard CI run [50218101093](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101093) and GFX906 compile workflow [50218101095](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101095).
+- The GFX906 workflow successfully compiled a test HSACO kernel and the bitsandbytes HIP backend for gfx906, and passed x86-64/AArch64 libdrm compile experiments. The physical self-hosted MI50 job was skipped. These are compile results, not GPU execution or Orange Pi hardware qualification.
+- Advanced VexRock's submodule and lock candidate to the exact tested core PR head. It remains a draft dependency until core PR #22 merges; the VexRock exact-head CI must pass again on the updated gitlink.
+
+## 2026-12-17 — Add VexRock image build delegation wrapper
+
+- Added `scripts/build-vexrock-image.sh`. It verifies the immutable platform-core gitlink, clean VexRock checkout, expected GitHub origin, tracked customizer, and SHA-256, then exports the downstream source identity and calls the pinned core runner.
+- Supports `all` for the first core+VexRock image build and `image` to reuse a previously built MI50 ROCm prefix. Both support the core's non-writing `--check-only` preflight. It requires an explicit `MI50_BUILDER_ROOT` outside the VexRock checkout and does not expose image publication.
+- Added `tests/test-build-vexrock-image.sh` to check help, missing/external storage, and unsupported modes; added it to CI. ShellCheck is already applied to all scripts/tests.
+- Updated the operator documentation and plan. The first image has not yet been built; CI validates wrapper guardrails only. The next target-side step is local `all --check-only` on the configured x86-64 builder, then a full build and physical Orange Pi/MI50 qualification.
+
+### Exact-head VexRock integration CI — 2026-12-17
+
+- VexRock PR #12 is now stacked directly on PR #11's verified core-pin branch; its diff contains only the downstream gaming-layer changes.
+- Exact-head workflow run [50219113075](https://github.com/HelaFaye/VexRock/actions/runs/50219113075) passed all four jobs at commit `8aa053eec736756fa4bb21b8387411ae316ccbde`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and upstream Armbian board-metadata validation.
+- Both architecture jobs passed the shared `mi50-arm` gitlink check, VexRock customizer fixture, build-wrapper guard test, ShellCheck, Bash syntax, and existing diagnostic tests.
+- This validates repository integration and script guardrails only. It does not build the image, boot the Orange Pi, execute Vulkan on the MI50, install FEX/Wine/Proton/VKD3D, or launch GTA VI.
+
+## 2026-12-17 — Verify FEX host packages on Resolute
+
+- Fetched the official FEX PPA's live Resolute ARM64 package index. It publishes `fex-emu-armv8.0`, `fex-emu-armv8.2`, `fex-emu-armv8.4`, and `fex-emu-wine`, all at version `2612.1-1~r`.
+- Updated the VexRock customizer to request `fex-emu-armv8.0=2612.1-1~r` and `fex-emu-wine=2612.1-1~r` from the official FEX PPA. The companion `fex-emu-wine` package is not the Windows Wine/Proton runtime.
+- Captured the package-index SHA-256 entries: ARMv8.0 host package `a13b7b4bc7911e3a9f0f29c8aaeb5d576930846525529afa6fae30396d91b205`; FEX companion `146bcf48276fd8d57bbf799ff0297113ff62972449cb0651694b48ce62de6532`. The build currently pins package versions and relies on apt's signed repository metadata; CI tests command selection with fake apt tools, not a real network download.
+- FEX's official RootFS catalog provides Ubuntu 24.04 x86-64 SquashFS at `https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.sqsh`, catalog XXH3-64 hash `3517e0e5ea25a473`. No Ubuntu 26.04 guest is listed. Per-user download, archive hash verification, extraction into a writable `RootFS/Ubuntu_24_04/` directory, and default selection are implemented in `vexrock-setup-fex-rootfs`.
+- Corrected the runtime policy so the FEX ARM64 host runtime and the x86-64 guest RootFS are separate states. Windows Wine/Proton, VKD3D-Proton, and game launch remain deferred.
+- Latest VexRock exact-head CI run [50219944706](https://github.com/HelaFaye/VexRock/actions/runs/50219944706) passed all four jobs, including the customizer and build-wrapper fixtures on x86-64 and native ARM64. This validates the scripted install intent only; no FEX package has yet been installed in a built image or run on RK3588.
+
+## 2026-12-17 — Add per-user FEX guest RootFS provisioning
+
+- Added `scripts/vexrock-setup-fex-rootfs.sh` and installed it as `/usr/local/bin/vexrock-setup-fex-rootfs` from the downstream image customizer.
+- The setup command must run as the gaming user, not root or from a Steam compatibility environment. It follows FEX's legacy/XDG data and config directory precedence (including `FEX_APP_CONFIG_LOCATION` priority), downloads the catalogued Ubuntu 24.04 x86-64 SquashFS archive, verifies the official XXH3-64 hash `3517e0e5ea25a473` by invoking `FEXRootFSFetcher <file>`, and selects `RootFS=Ubuntu_24_04.sqsh` in that user's FEX `Config.json` without discarding other settings. `--check` recomputes the archive hash; `--status` checks only file/config presence and is used by the runtime report to avoid rehashing a large guest on every report.
+- Existing valid archives are reused. Existing mismatched archives, malformed FEX configuration, root invocation, and concurrent/stale provisioning lock conditions fail closed. Downloads use a temporary file and are renamed into place only after hash validation.
+- Added `squashfs-tools` to the Resolute ARM64 user-space package set. Ubuntu's Resolute ARM64 package index lists version `1:4.7.5-1`, which provides `unsquashfs` for extracting the FEX guest into a writable directory.
+- Added `tests/test-vexrock-fex-rootfs.sh`: fake curl/fetcher/unsquashfs fixture exercises first install, hash verification, writable guest extraction, XDG placement, preservation of existing config fields, custom config override precedence, Steam-context refusal, idempotent reruns, and corrupt/malformed fail-closed behavior. The image-customizer test also compares the installed helper byte-for-byte with its tracked source.
+- Added the test and ShellCheck coverage to the x86-64 and native ARM64 CI matrix. This is synthetic test evidence; it does not download the real guest or prove FEX execution on RK3588.
+- The next validation gate is an actual guest download/install in a built VexRock image as a non-root gaming user, followed by a minimal FEX x86-64 user-space test. Windows Wine/Proton and VKD3D-Proton remain uninstalled.
+
+### Writable guest refinement
+
+- The downloaded `.sqsh` is a read-only filesystem image. To support installing x86-64 guest packages later, VexRock now installs `squashfs-tools` and extracts the verified image with `unsquashfs` into the gaming user's writable `RootFS/Ubuntu_24_04/` directory.
+- FEX `Config.json` now selects the directory name `Ubuntu_24_04`, not the compressed archive filename. The original `.sqsh` is retained to allow a future full XXH3-64 integrity check.
+- The test fixture supplies a fake `unsquashfs`, verifies the guest has executable `bin/bash` and Ubuntu 24.04 `etc/os-release`, checks config selection and proves repeat setup does not redownload or re-extract.
+- Ubuntu Resolute ARM64 package index reports `squashfs-tools` version `1:4.7.5-1` (includes `unsquashfs`). Source: [Ubuntu Resolute ARM64 package metadata](https://aptpeek.dev/ubuntu/resolute/main/arm64/squashfs-tools/1%3A4.7.5-1).
+
+## 2026-12-17 — Writable x86-64 FEX guest and execution smoke command
+
+- Changed per-user RootFS setup from selecting the read-only `.sqsh` file to extracting the verified image with `unsquashfs` into a writable `RootFS/Ubuntu_24_04/` directory. FEX `Config.json` now selects `RootFS=Ubuntu_24_04`. The compressed archive remains alongside the extracted guest for future XXH3-64 rechecks.
+- Replaced `squashfuse` with `squashfs-tools` in the Resolute ARM64 image package set. The public package index lists ARM64 `squashfs-tools` version `1:4.7.5-1`, which provides `unsquashfs`.
+- Expanded `tests/test-vexrock-fex-rootfs.sh` with a fake `unsquashfs`; it checks the extracted guest has executable `/bin/bash` and an Ubuntu 24.04 `/etc/os-release`, config selects the directory, and repeat runs do not re-download/re-extract. Corrupt archive and malformed config cases remain fail-closed.
+- Added `scripts/vexrock-fex-smoke.sh`, an explicit non-root command. It performs the full RootFS archive check and runs `FEXBash -c` to verify the guest reports `uname -m=x86_64`.
+- Added `tests/test-vexrock-fex-smoke.sh` and installed the smoke command through the VexRock image customizer. CI runs both new FEX tests on x86-64 and native ARM64, with ShellCheck.
+- FEX source `Source/Tools/FEXBash/FEXBash.cpp` confirms that command mode invokes `FEX /bin/sh -c` inside the configured RootFS. This establishes the correct smoke-test mechanism; no actual FEX execution on the board has been demonstrated yet.
+
+## 2026-12-17 — Add x86-64 Wine guest fallback
+
+- Added `scripts/vexrock-fex-guest-chroot.sh` around the FEX RootFS project's supported `chroot.py chroot` workflow. It checks `sudo`, mount tools, `patchelf`, `readelf`, `ldd`, `FEX`, and `FEXServer`; it refuses stale mountpoints and Steam compatibility contexts; it runs an interactive guest shell or a supplied package command.
+- The wrapper records the guest command's exit code in the guest's `/var/tmp` and reads it after `chroot.py` moves `/var/tmp` into its backup area. This compensates for upstream `chroot.py` returning success after a child command exits even when that child command failed.
+- Added `scripts/vexrock-install-guest-wine.sh`. It is a per-user opt-in; it invokes the chroot wrapper to run `apt-get update` and install the exact Ubuntu Noble amd64 packages `wine64=9.0~repack-4build3` and `wine64-preloader=9.0~repack-4build3`, then discovers and checks the actual Wine loader path via `dpkg-query`.
+- Verified the Ubuntu package metadata: `wine64` depends on `libwine` (same version); `wine64-preloader` is available at the same version. This is a minimal x86-64 guest fallback, not Proton or a complete D3D12 stack.
+- Added fake-chroot fixtures for the chroot wrapper and guest Wine installer, including real command exit-status propagation. Exact-head VexRock CI run [50226355669](https://github.com/HelaFaye/VexRock/actions/runs/50226355669) passed both x86-64 and native ARM64 test matrices, including the chroot wrapper, guest RootFS, FEX smoke, customizer, build wrapper, ShellCheck, actionlint and Armbian board metadata.
+- FEX 2612 release notes now describe updated ARM64EC AVX support in Wine and removal of a downstream Wine patch. The PPA's `fex-emu-wine` modules are installed on the ARM64 host, but no ARM64 Wine is bundled. FEX's ARM64EC guide still documents a custom Wine fork as the best-results path; keep ARM64EC as a separate experiment until a current upstream-compatible Wine build is produced and tested.
+- No actual guest package install, FEX process run, Wine launch, Vulkan workload, image build, physical board boot, or GTA VI execution has been performed.
+
+## 2026-12-17 — Add Wine-under-FEX startup smoke command
+
+- Added `scripts/vexrock-wine-smoke.sh`, an unprivileged user-level command that first verifies the per-user FEX guest/archive, executes a package-database lookup for the installed `wine64` loader inside FEXBash, runs `wine64 --version`, and requires a Wine 9.x version string.
+- Added `tests/test-vexrock-wine-smoke.sh` and installed the command in the image customizer. CI tests the successful version marker and rejects wrong guest architecture, wrong Wine major, FEX launch failure, and Steam compatibility context.
+- The command validates FEX guest shell + Wine loader startup only. It does not launch a Windows PE executable, exercise WoW64/ARM64EC, create a Wine prefix, test graphics, or run GTA VI.
+
+## 2026-12-17 — Wine loader startup under FEX
+
+- Added `scripts/vexrock-wine-smoke.sh`, installed as `vexrock-wine-smoke` for the gaming user. It verifies the guest archive/hash, runs the installed `/usr/lib/wine/wine64 --version` through FEXBash, requires the guest to report `x86_64`, and requires Wine 9.x.
+- Added `tests/test-vexrock-wine-smoke.sh` and byte-for-byte customizer integration coverage. The fixture mocks FEXBash and rejects the wrong guest architecture, wrong Wine major, Steam compatibility environments, and FEX launch errors.
+- Latest exact-head CI run [50228282011](https://github.com/HelaFaye/VexRock/actions/runs/50228282011) passed all four jobs at `44be6d562e9c680e9237123a73b43f2763cb9d93`: native x86-64 script/lint tests, native ARM64 script/lint tests, workflow lint, and live Armbian board metadata.
+- CI exercises fake FEX/Wine output; it does not start Wine on the real guest or run a Windows PE executable. The next target-side gates are actual FEX guest extraction, guest Wine package installation, Wine 9.x startup, then a minimal x86-64 Windows PE program before any Direct3D 12/VKD3D-Proton test.
+
+## 2026-12-17 — Add Windows PE smoke under Wine/FEX
+
+- Added `scripts/vexrock-windows-pe-smoke.sh`, installed as `vexrock-windows-pe-smoke`. It runs Wine's built-in x86-64 `cmd.exe /c ver` in a temporary prefix via FEXBash and requires both the x86-64 guest marker and a `Microsoft Windows` version banner.
+- Added `tests/test-vexrock-windows-pe-smoke.sh`; the fixture rejects wrong guest architecture, missing/false version banner, FEX launch failure, and Steam compatibility context. The image customizer verifies its embedded copy matches the tracked script.
+- The first fixture used an overly broad `*Windows*` check, which accepted a negative test string. The implementation and fixture were tightened to require `Microsoft Windows`.
+- Exact-head VexRock CI run [50229187973](https://github.com/HelaFaye/VexRock/actions/runs/50229187973) passed all four jobs at `cb4d81c4a12062d21e7e5878d59999f31f3fce06`: x86-64 scripts/tests, native ARM64 scripts/tests, workflow lint, and live Armbian board metadata.
+- Evidence is still synthetic: CI mocks FEXBash output. The command has not yet been run against the real guest on the Orange Pi. It does not test third-party Windows PE files, Direct3D 12, VKD3D-Proton, or GTA VI.
+
+### Exact-head Windows PE smoke CI — 2026-12-17
+
+- Exact-head run [50229509045](https://github.com/HelaFaye/VexRock/actions/runs/50229509045) passed the full x86-64 and native ARM64 matrices after the Windows PE smoke helper and documentation landed. The run covered the Windows PE smoke wrapper, FEX/Wine startup wrapper, guest Wine installer, guest chroot wrapper, RootFS setup, customizer, image wrapper, ShellCheck, workflow lint, and Armbian metadata.
+- The Windows PE smoke wrapper requires the exact `Microsoft Windows` banner from Wine's built-in `cmd.exe /c ver`. An earlier false-positive that accepted any occurrence of the word `Windows` was corrected before this green run.
+- Evidence boundary: FEXBash output is mocked in CI. No Wine process, cmd.exe PE, user game executable, D3D12 workload, or GTA VI session has been run on the actual Orange Pi/MI50.
+
+
+## 2026-12-17 — Reconcile repository ownership boundaries
+
+- Re-read the branch's root `AGENTS.md`, `README.md`, `docs/PLAN.md`, and `docs/PLATFORM-CORE.md` before continuing the gaming integration.
+- Reconciled the VexRock architecture document with the four-repository ownership model: `mi50-arm` remains the shared platform foundation; VexRock owns gaming distribution and GTA VI-specific compatibility; Carbide remains the separate hardened Proxmox/serving distribution; OmniCortex remains its independently maintained AI workbench. No direct VexRock dependency on Carbide or OmniCortex is implied.
+- Removed stale references assigning title compatibility/runtime ownership to an unlisted `VIctory` repository. GTA VI compatibility remains in VexRock, consistent with its stated game-compatibility ownership.
+- Exact-head CI before this documentation-only reconciliation passed on VexRock PR #12 head `c2b339a6f5a8bb1e2dba5d281e46479ddc10240f` (run [50229697135](https://github.com/HelaFaye/VexRock/actions/runs/50229697135)); VexRock PR #11 head `8ec9ef1efc7a22f69d0a1d9db97274baca90749c` passed run [50218147953](https://github.com/HelaFaye/VexRock/actions/runs/50218147953); mi50-arm PR #22 core contract head `e05c4df0043d14bf651cb1bb0aaa99c37f9d2e71` passed standard CI [50218101093](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101093) and gfx906 compile checks [50218101095](https://github.com/HelaFaye/mi50-arm/actions/runs/50218101095).
+- These CI runs are historical evidence for the prior code heads. The new documentation commits require fresh exact-head PR CI. No image build, Orange Pi boot, physical MI50/Vulkan test, real FEX guest execution, Wine/Windows PE runtime test, or GTA VI launch is claimed.
+- Next: verify the new documentation head and exact-head CI; then resolve the stacked core dependency/review state and move from mocked FEX/Wine tests to a real VexRock image and target-side validation. Keep Proton/VKD3D-Proton and GTA VI execution gated on measured Vulkan/D3D12 capability.
+
+
+## 2026-12-17 — Verify GTA VI target platform and package boundary
+
+- Checked Rockstar's current platform/edition support and launch announcement. As of 2026-12-17, the available GTA VI release is listed for PlayStation 5 and Xbox Series X|S; no Windows PC edition is listed. Sources: [Rockstar platform/edition support](https://support.rockstargames.com/articles/4QfG4FmZCf5W1gS8jy4UVT/grand-theft-auto-vi-platform-editions-and-versions) (last updated 2026-11-18) and [Rockstar launch announcement](https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available) (2026-11-19).
+- Verified Microsoft's GDK package distinction: Xbox console games use XVC; Windows PC games use MSIXVC. Source: [Microsoft game-package guidance](https://learn.microsoft.com/en-us/gaming/game-publishing/tutorial-xbox-managed/how-to-create-a-package).
+- Consequence: the existing FEX x86-64 Linux guest + Wine path is generic Windows-PC groundwork, not an Xbox Series runtime. The Wine `cmd.exe /c ver` smoke exercises a generic Windows PE path only; it does not validate XVC parsing/install/launch, Xbox OS/GDK services, or GTA VI. No PC executable is available to test based on the current official platform listing.
+- Updated `docs/PLATFORM-CORE.md` and `docs/PLAN.md` to make this a hard compatibility gate, keep Xbox package feasibility separate from Wine, and prohibit GTA VI claims based on mocked Windows-PE CI. Any future console-package research must keep proprietary game packages, keys, dumps, and assets out of git/CI.
+- This is a source/documentation audit only. No console package was accessed, no Xbox runtime was implemented, and no GTA VI process was launched. The new documentation head still requires exact-head CI; previous green CI runs do not validate these new commits.
+
+
+## 2026-12-17 — Add OpenEra Windows x64 / ARM64 FEX-Wine CI experiment
+
+- Audited external `PlutonusDev/OpenEra` at immutable commit `4512c123b1c4330e91daa361ebd2cc5c04b63573`. The project is GPL-3.0, Windows x64-only, early GameCore compatibility work, and follows a strict clean-room policy. Its XVC parser is limited to unencrypted metadata; encrypted package/decryption support is explicitly out of scope. The code remains external: nothing from OpenEra was copied or vendored into VexRock.
+- Verified upstream CI for that exact OpenEra commit: [run 47327138219](https://github.com/PlutonusDev/OpenEra/actions/runs/47327138219) passed Compatibility docs, MSVC + C++ Core Check build/tests, Clang-CL build/tests, and clang-format/clang-tidy. This is upstream Windows x64 evidence only.
+- Added two conditional jobs to the existing VexRock PR workflow. The Windows job builds and tests the pinned OpenEra source and uploads only its app/runtime output. The dependent native ARM64 job installs FEX 2612.1 Noble ARM64 packages, provisions the real FEX Ubuntu 24.04 x86-64 guest, installs the existing pinned Wine guest packages, executes the FEX/Wine/Windows-PE smokes, and attempts only `openera.exe --help` through FEXBash/Wine. No title folder, game executable, XVC/MSIXVC package, key, dump, or proprietary game payload is involved.
+- Verified that the official FEX PPA publishes ARM64 `fex-emu-armv8.0` and `fex-emu-wine` packages at version `2612.1-1~n` (2026-12-11 package uploads). This is the Noble package revision; the Resolute image's `~r` pin remains unchanged.
+- Hardened the CI step after review: OpenEra output existence is checked after the build; helper scripts created through the contents API are chmod'd executable in the ephemeral runner; the test executable is staged into the guest's writable `/tmp` rather than root's private home; and the failure log quoting was corrected.
+- The new workflow jobs are implemented but **have not yet returned an exact-head result**. No OpenEra process-start success is claimed, and no FEX/Wine runtime, GameCore API, title loading, Vulkan/D3D12, XVC, or GTA VI functionality is qualified by the upstream Windows CI.
+- Still unverified: whether Wine in the FEX guest can load OpenEra's Windows runtime dependencies, whether OpenEra's Windows desktop-D3D12 architecture can be adapted to Linux/VKD3D-Proton, whether gfx906 meets the required graphics feature set, and whether any lawful supported unpacked GameCore title input path exists. Keep encrypted retail XVC handling out of scope.
+- No VexRock image build or physical Orange Pi 5 Plus + MI50 test was run. Hardware-specific diagnostics and Vulkan workload testing require the actual target and will be requested locally only when automated CI cannot provide meaningful evidence.
+
+
+## 2026-12-18 — Correct FEX smoke command in image customizer
+
+- The first real ARM64 FEX run (CI #172, [50234508595](https://github.com/HelaFaye/VexRock/actions/runs/50234508595)) installed FEX 2612.1 and Wine prerequisites, downloaded the official 501 MB Ubuntu 24.04 x86-64 RootFS, verified its catalog hash, and extracted the writable guest. It then exposed a stray closing parenthesis in the tracked `vexrock-fex-smoke.sh` command before guest shell execution. Corrected that command at `224b76a` and added a regression assertion that the guest command parses as POSIX shell.
+- The following CI run #174 used head `69264fa17b0724d9596e37728c437fedcda7d23e`. Workflow lint passed, Armbian board metadata validation passed, and the Windows OpenEra build started. Both x64 and ARM64 shell matrices stopped in the shared image-customizer test because its embedded copy of the FEX smoke command did not match the tracked script after the syntax fix. Corrected the embedded command at `ee1abe2`.
+- Exact-head CI for `ee1abe22c80847a679bbbc65e052e5e5fc3b8eb6` is pending. No OpenEra CLI-under-Wine result, GameCore title run, Vulkan/D3D12 qualification, or physical-board test is claimed yet.
+
+
+## 2026-12-18 — Use owned OpenEra fork and correct Wine prefix initialization
+
+- User clarified that the active OpenEra repository is `HelaFaye/OpenEra`. Its `main` is identical to parent `PlutonusDev/OpenEra` at baseline `4512c123b1c4330e91daa361ebd2cc5c04b63573`. The VexRock CI workflow now checks out the owned fork, pinned to candidate commit `ffc3f41df928c45e1605ac642acf305b11805229` from [OpenEra PR #1](https://github.com/HelaFaye/OpenEra/pull/1), which contains the RDNA2 VOP1 and texture-layout validation fixes.
+- VexRock CI run [#176 / 50237241951](https://github.com/HelaFaye/VexRock/actions/runs/50237241951) completed with these results: Armbian board metadata validation passed; x86-64 and ARM64 ShellCheck/script-test matrices passed; workflow lint passed; the pinned OpenEra baseline Windows MSVC + C++ Core Check build/tests passed; the native ARM64 job installed FEX 2612.1, hash-verified and provisioned the writable Ubuntu 24.04 x86-64 guest, and passed the real guest-shell FEX smoke.
+- The same ARM64 job installed Wine 9.0 and passed `wine64 --version` through FEX. Its first real Windows-PE `cmd.exe /c ver` test failed with `wine: could not load kernel32.dll, status c0000135`. The failure is before OpenEra launch and does not indicate an OpenEra defect.
+- Diagnosis: the guest installer had installed only `wine64` and `wine64-preloader`; it did not install Ubuntu's `wine` standard-suite package, which supplies the `wineboot-stable` prefix bootstrap utility. The PE smoke attempted to launch `cmd.exe` using a new temporary prefix without explicitly initializing it.
+- Corrected the guest installer to install the exact same pinned `wine` metapackage plus `wine64` and `wine64-preloader`, verify `wineboot-stable`, and corrected the PE smoke to run `wineboot-stable --init` against its temporary prefix before launching `cmd.exe`. Regression tests now assert the package and prefix-initialization commands.
+- Updated `.github/workflows/ci.yml` to fetch the user's owned OpenEra fork at the immutable PR #1 candidate SHA, not from the upstream parent. Updated `AGENTS.md`, `docs/GTA-VI-FEASIBILITY.md`, and `docs/PLAN.md` to reflect the owned-fork boundary, current candidate, and actual CI evidence.
+- Exact-head CI after the Wine bootstrap and fork-pin changes is pending. No Windows-PE execution success, OpenEra-under-Wine launch success, GameCore title loading, D3D12/VKD3D-Proton/Vulkan qualification, physical MI50 test, or GTA VI execution is claimed.
+
+
+## 2026-12-18 — Synchronize embedded Wine and Windows-PE guest tools
+
+- VexRock CI run [#185 / 50238860296](https://github.com/HelaFaye/VexRock/actions/runs/50238860296) began testing the owned OpenEra fork candidate, but both shell matrices stopped at the image-customizer's byte-for-byte embedded Wine-installer comparison. The embedded copy had the new Wine package code but its heading comment differed from the tracked script. The Windows build was cancelled by the subsequent branch update before a result.
+- Updated the tracked Wine installer header to exactly match the embedded script. Run [#186 / 50239034010](https://github.com/HelaFaye/VexRock/actions/runs/50239034010) then identified the next expected source-of-truth mismatch: the image customizer's embedded Windows-PE smoke script did not include the newly added Wine prefix bootstrap. The shell matrices stopped at that comparison; the Windows job was superseded by the next synchronized commit.
+- Replaced the customizer's embedded Windows-PE smoke body with the exact tracked `scripts/vexrock-windows-pe-smoke.sh` source, preserving the test's `cmp` equality assertion. Current commit: `fbdce324b42b7c6cdda9b701aa74b5714d250f20`. PR #12 remains mergeable and draft.
+- Exact-head CI for the synchronized head is pending. The next real ARM64 run must first pass both customizer consistency checks, install the Ubuntu Wine standard suite, initialize its temporary prefix with `wineboot-stable --init`, and retry `cmd.exe /c ver`. OpenEra CLI launch is gated on that passing.
+
+
+## 2026-12-18 — Add XMem safety transfer candidate to OpenEra and CI
+
+- Audited OpenEra's `XMemFreeDefaultShim`: it dereferenced a presumed heap header immediately before the caller-provided address. Belobug-HUD-Audit-Handoff PR #7 identified the same invalid-marker free hazard in VIctory.
+- Added an OpenEra-native ownership registry in `HelaFaye/OpenEra` PR #2, branch `fix/xmem-safe-default-free`, head `7f3af31953e44b68a02341864f9724e7c81faf22`. `XMemAllocDefault` records the exact returned address and its underlying HeapAlloc block; `XMemFreeDefault` releases only registered addresses, ignores unowned/stale/duplicate frees, and keeps the separate 32-bit VirtualAlloc path unchanged. Registry allocation failure frees the just-created heap block and returns null.
+- Added Catch2 coverage through the registered `xmem.dll` exports for a sentinel address, a misaligned address, null, an ordinary allocation/free, repeated free, and an aligned allocation/free. The pull request records Belobug PR #7 as the GPL-3.0-or-later discovery lead; OpenEra implementation is native C++ and does not copy or translate the Rust code.
+- Added a separate VexRock PR CI job to build/test the immutable OpenEra PR #2 candidate on Windows x64 with MSVC + C++ Core Check; it is separate from the existing OpenEra graphics PR #1 candidate job. Current workflow candidate ref is `7f3af31953e44b68a02341864f9724e7c81faf22`.
+- Current OpenEra PRs: [#1 RDNA2 VOP1 and texture-mode validation](https://github.com/HelaFaye/OpenEra/pull/1), [#2 XMem default free ownership validation](https://github.com/HelaFaye/OpenEra/pull/2). Both are drafts pending review and CI.
+- VexRock CI run #189 [50239422690](https://github.com/HelaFaye/VexRock/actions/runs/50239422690) passed board metadata validation, workflow lint, and both x86-64 and ARM64 shell/script matrices, including the Wine/PE embedded-source equality tests. Its OpenEra #1 Windows build was cancelled when this subsequent workflow branch update superseded the run; no pass is claimed for that step.
+- Exact-head VexRock CI run #190 [50240084679](https://github.com/HelaFaye/VexRock/actions/runs/50240084679) is queued at head `e101715ec30f59458aad5d2213b0b761f424fa79`; it will build/test the OpenEra #1 and #2 candidates independently.
+- Still pending: exact-head Windows build/tests for both fork candidates; real Wine prefix initialization plus Windows-PE `cmd.exe /c ver` smoke under native ARM64 FEX; OpenEra CLI launch under Wine/FEX; OpenEra GameCore API implementation; MI50 hardware Vulkan/D3D12 qualification; and actual game/title execution. No GTA VI launch is claimed.
+
+## 2026-12-18 — Fix C++ Core Check diagnostics in OpenEra XMem candidate
+
+- VexRock run [#191 / 50240156906](https://github.com/HelaFaye/VexRock/actions/runs/50240156906) passed workflow lint, Armbian board metadata validation, and both x86-64 and ARM64 shell/script matrices. The OpenEra #2 Windows build then exposed C++ Core Check warning C26447: the new Core::LogWarn literal call sites in the noexcept free shim require construction of std::format_string, which analysis treats as potentially throwing before entering the logger.
+- Replaced the two diagnostic calls with Core::DefaultLogger().Log(Core::LogLevel::Warn, literal), which takes a std::string_view and is explicitly noexcept. This retains one-time logging of unowned frees without introducing a throwing format-string conversion into XMemFreeDefaultShim.
+- OpenEra PR #2 now points to immutable head fe9959b410527f25875086cf5087044db396edfc; compare against main reports three commits ahead, zero behind, and only the intended two files changed. Updated the VexRock CI's pinned XMem candidate to that head.
+- Exact-head CI for this revised candidate is pending. The previous XMem build result was a C++ Core Check failure, not a test failure; no build/test pass is claimed yet.
+
+## 2026-12-17 — FEX/Wine Windows-PE smoke diagnosis
+
+- The prior exact-head ARM64 CI run passed FEX guest provisioning, the x86-64 guest smoke, and Wine 9 version startup. The Windows-PE step still failed when Wine reported `could not load kernel32.dll, status c0000135`; no OpenEra executable was launched in that failed job.
+- Review found that the PE smoke invoked `/usr/lib/wine/wine64` directly after prefix initialization. Ubuntu Noble's `wine` package provides the `wine-stable`, `wineboot-stable`, and `wineserver-stable` command wrappers. The updated smoke uses those wrappers for version/init/PE launch and forces `WINEARCH=win64`.
+- The smoke enables Wine loader/module/exception diagnostics and preserves the temporary prefix on failure, printing the retained prefix path and relevant system DLL presence checks. Successful runs still remove the temporary prefix.
+- Updated installer and smoke tests verify wrapper availability and invocation. These fixture tests are mocked; the new exact-head native ARM64 run is required to determine whether the wrapper correction resolves the failure.
+- No claim is made for Windows application execution until the actual FEX/Wine PE smoke passes. No D3D12, VKD3D-Proton, GameCore, or GTA VI qualification is implied.
+
+
+## 2026-12-18 — Wine version output and OpenEra save-store validation
+
+- VexRock CI run [#202 / 50245667318](https://github.com/HelaFaye/VexRock/actions/runs/50245667318) passed workflow lint, board metadata, both x86-64 and ARM64 shell/script matrices, and both Windows builds/tests for OpenEra PR #1 and the XMem PR #2 candidate.
+- The ARM64 FEX job installed the pinned Ubuntu Noble Wine 9.0 packages successfully. It then failed in the Wine version smoke because `wine-stable --version` emitted the informational `wine32 is missing` warning before its valid `wine-9.0` version line. The smoke had compared the complete output to the version pattern. It failed before the Windows PE launch and before OpenEra CLI launch.
+- Updated the guest installer, Wine startup smoke, and Windows-PE smoke to extract the `wine-9.x` token while preserving command failure checks. This does not suppress or mislabel the 32-bit warning; it distinguishes it from the version token. Re-synchronized all three embedded helpers with their tracked source files byte-for-byte.
+- Added an exact-commit Windows MSVC + C++ Core Check build/test job for OpenEra local-save-store PR #4. The pinned candidate is `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+- Exact-head CI after these changes is pending. No successful Wine PE or OpenEra CLI-under-FEX result is claimed yet.
+
+
+## 2026-12-18 — OpenEra CLI Wine-prefix integration
+
+- The earlier ARM64 CLI workflow step bypassed `wine-stable` and invoked `/usr/lib/wine/wine64` directly after the Windows-PE smoke had already cleaned up its temporary prefix. That left the actual OpenEra CLI step without an initialized prefix.
+- Added `scripts/vexrock-openera-cli-smoke.sh`: it checks the x86-64 guest and packaged `wine-stable`, `wineboot-stable`, and `wineserver-stable` wrappers; creates a fresh `WINEARCH=win64` prefix; initializes it; and launches only `openera.exe --help`. Failed prefixes are retained for diagnosis.
+- Added a mocked fixture test and wired it into both Linux shell matrices. The native ARM64 workflow now uses this helper rather than invoking the internal Wine loader directly, and its staging preflight verifies the wrappers.
+- The OpenEra local save-store candidate in the Windows CI job is pinned to `779a3589cece7f7d5df249ff6e1fda83609d6eea`, including the remaining-quota API. The previous candidate still had Core Check findings; the new exact-head Windows build/test remains pending.
+
+
+## 2026-12-18 — Additional OpenEra LDS shader instruction port
+
+- OpenEra PR #5 adds native C++ HLSL lowering for RDNA2 `ds_wrap_rtn_b32`, implementing its documented ring-buffer operation with a compare-exchange retry loop and old-value return.
+- Added a compute-shader translation test; existing helper compiles emitted HLSL with DXC where available.
+- Semantics checked against AMD's public ISA reference; Belobug PR #7 is recorded as the discovery lead only.
+- VexRock CI now has an independent Windows MSVC + C++ Core Check + Catch2 job pinned to `50fa0b43297afb5fb52a1c052905154f3e79c219`.
+- The local save-store candidate remains independently pinned at `779a3589cece7f7d5df249ff6e1fda83609d6eea`; the two candidate builds do not share mutable refs.
+
+
+## 2026-12-18 — Save-store file I/O Core Check refinement
+
+- VexRock run [#50251825834](https://github.com/HelaFaye/VexRock/actions/runs/50251825834) passed board metadata, workflow lint, and both Linux shell matrices. Its Windows save-store job compiled through earlier diagnostics but then failed on bounded file-size casts and raw pointer arithmetic in chunked reads/writes.
+- Updated the local backend to use a checked non-negative file length represented with a same-width bit cast and bounded spans for chunked ReadFile/WriteFile calls. The next exact candidate is `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+- VexRock's independent DS_WRAP_RTN_B32 candidate job remains pinned at `50fa0b43297afb5fb52a1c052905154f3e79c219`.
+
+
+## 2026-12-18 — Parallel LDS shader ports and FEX guest-shell correction
+
+- OpenEra PR #5 now pins the corrected `ds_wrap_rtn_b32` test: DS operand and destination fields are 8-bit VGPR indices, so its fixture now uses raw indices instead of VOP source-code encodings. The returned VGPR assertion also matches OpenEra's active-lane guard.
+- OpenEra PR #6 adds `ds_add_rtn_f32` translation using an LDS compare-exchange retry loop and pre-operation return value. Its independent Windows validation candidate is `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`.
+- The DS_WRAP_RTN_B32 CI candidate is independently pinned at `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; the local save-store CI candidate is `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+- The FEX guest executes command strings through `/bin/sh`, not Bash. Wine version parsing and OpenEra CLI output checks now use POSIX `printf | grep` pipelines. The Wine, PE, and CLI fixture tests capture each guest command, reject here-string syntax, and run `sh -n` over it.
+- The image customizer's embedded Wine and PE helpers are synchronized byte-for-byte with their tracked scripts.
+- The previous CI workflow had a duplicate `openera-ds-wrap-windows-build` YAML job key, which prevented GitHub from creating usable job runs. Removed the duplicate and added a separate DS_ADD job. New pull-request validation is required before treating these changes as tested.
+
+
+## 2026-12-18 — SCID marker serialization Core Check refinement
+
+- The first complete Windows pass for the bounded-span save-store candidate reached provider-marker serialization and found one remaining C++ Core Check narrowing warning: a validated SCID byte length (capped at 128 by construction) was converted to the fixed-width manifest field.
+- Added a narrowly scoped `type.1` suppression to the provider-marker writer with the constructor bound documented at the function. The next immutable save-store candidate is `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+
+
+## 2026-12-18 — DS_PERMUTE_B32 and wave64 half-wave correction
+
+- OpenEra PR #7 adds forward `ds_permute_b32` scatter translation. It scans the current 32-lane half-wave, honors source EXEC, applies the byte offset, and writes the selected source value to active destination lanes.
+- The same change corrects the existing `ds_bpermute_b32` gather path: RDNA2 wave64 permutes are two independent 32-lane halves, not one 64-lane permute. Both paths now preserve the half-wave base and wrap indexes within 0–31.
+- Duplicate scatter targets are unspecified by the ISA; this HLSL translation chooses the highest-numbered active source lane deterministically and documents that limit.
+- Added wave32 and wave64 tests and an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `b1d03abadfc4267b4b2b3d01edeeb4e416844680`.
+
+
+## 2026-12-18 — Best-effort blob cleanup Core Check refinement
+
+- The current save-store Windows build progressed beyond SCID marker serialization and reported that `CleanupUnreferencedBlobs` was declared `noexcept` while calling `std::set::contains`, which the analyzer considers potentially throwing.
+- Removed the unnecessary `noexcept` promise. The cleanup remains best-effort with an internal catch-all; the committed manifest remains authoritative if cleanup cannot complete.
+- New exact candidate: `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+
+
+## 2026-12-18 — LocalProfileStore implementation and validation gate
+
+- OpenEra PR #8 adds the persistent OpenEra-local profile catalog: cryptographically random RFC 4122 v4 IDs, validated UTF-8 local labels, versioned binary records, atomic profile/selection writes, explicit profile selection, per-profile directory resolution, and process/file locking.
+- Added tests for multiple profiles, enumeration, retrieval, explicit selection, persistence across store instances, invalid labels/IDs, and corrupted profile/selection records.
+- Strict identity boundary is preserved: the profile ID is not an Xbox XUID or XUserLocalId; the display label is not a gamertag; the profile catalog does not authenticate or create an Xbox user.
+- VexRock now has a separate Windows MSVC + C++ Core Check + Catch2 job pinned at `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
+- Updated immutable candidate pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`; DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`; DS_PERMUTE `4b3c63b5177b630f09d7da184e482c32483d884e`.
+- Exact-head VexRock CI is required before claiming the local profile implementation compiles or passes its tests.
+
+
+## 2026-12-18 — LDS subword access port
+
+- OpenEra PR #9 adds RDNA2 LDS `ds_read_u8`, `ds_read_i8`, `ds_read_i16`, and `ds_write_b8` lowering.
+- Signed loads extend the addressed byte/halfword to a full VGPR. Byte stores update the selected byte through a compare-exchange loop over its containing dword, preserving writes by concurrent lanes to neighboring bytes.
+- Public contract checked against AMD's RDNA2 LDS field and operation tables.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `b658f666fa6927e699de89db8d244639a52271cc`.
+- Current independent OpenEra pins: LocalSaveStore `1e96f5e11ca67b4e6504fe74de383ebcdde85016`, LocalProfileStore `9c88d52a11056ac27f95bb262d3d5a87432d23ef`, DS_WRAP `f034b6851ad18df681b10fc58393eccd0b0aa6e7`, DS_ADD `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`, DS_PERMUTE `4b3c63b5177b630f09d7da184e482c32483d884e`.
+
+
+## 2026-12-18 — LocalProfileStore Core Check refinement
+
+- The first Windows compile reached the profile catalog and reported C26497 on the pure `IsHex` predicate. Marked it `constexpr`; no runtime semantics changed.
+- The next immutable profile candidate is `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
+
+
+## 2026-12-18 — LDS D16 masked subword variants
+
+- Expanded OpenEra PR #9 to include `ds_read_u8_d16`, `ds_read_u8_d16_hi`, `ds_read_i8_d16`, `ds_read_i8_d16_hi`, `ds_read_u16_d16`, `ds_read_u16_d16_hi`, and `ds_write_b8_d16_hi`.
+- D16 loads update only the selected low/high 16-bit half of the destination VGPR. The high-half byte store sources DATA[23:16] and uses the same atomic byte-merge loop.
+- Added tests that assert untouched destination halves are preserved. Semantics referenced from the RDNA2 and AMD MI200 public LDS tables.
+- Current LDS subword candidate pin: `0d10d71d7213c5ff818359a3c0c10ed40dbab0dd`.
+
+
+## 2026-12-18 — DS_PERMUTE Core Check refinement
+
+- The corrected DS_PERMUTE/BPERMUTE candidate compiled through its prior missing-lane-width issue but then Core Check reported C4189 for the now-obsolete `width` local in `EmitDs`.
+- Removed only the stale declaration; the separate lane-width calculation used by `EmitValuSpecial` remains intact for `v_writelane_b32`.
+- New immutable candidate: `4b3c63b5177b630f09d7da184e482c32483d884e`.
+
+
+## 2026-12-18 — Unsigned LDS 32-bit arithmetic atomics
+
+- OpenEra PR #10 adds `ds_sub_u32`, `ds_sub_rtn_u32`, `ds_rsub_u32`, `ds_rsub_rtn_u32`, `ds_inc_u32`, `ds_inc_rtn_u32`, `ds_dec_u32`, and `ds_dec_rtn_u32`.
+- All variants use an LDS compare-exchange retry loop; RTN forms return the pre-operation word, and non-RTN forms do not write a destination VGPR.
+- INC and DEC use the exact unsigned threshold/underflow rules from AMD's public ISA table.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `1fc70eac285a60e64463a3753f9f61d2b55ddfb4`.
+
+
+## 2026-12-18 — DS_NOP addition to unsigned LDS atomics
+
+- Added explicit `ds_nop` handling to the unsigned LDS atomic candidate. It emits no shader operation rather than being reported unsupported.
+- Added `ds_nop` to the unsigned atomic translator test program.
+- Updated immutable candidate to `1fc70eac285a60e64463a3753f9f61d2b55ddfb4`.
+
+
+## 2026-12-19 — FEX + Wine Windows-PE validation
+
+- The VexRock native ARM64 hosted-runner job successfully provisioned the official Ubuntu 24.04 x86-64 FEX guest, ran an x86-64 Linux guest command, installed the pinned Ubuntu Noble Wine 9.0 packages, and passed the Wine version smoke.
+- The first Windows-PE smoke failed during 64-bit prefix initialisation. Wine explicitly reported that `wine32` was missing; `kernel32.dll`, `kernelbase.dll`, and `ntdll.dll` were consequently absent from the incomplete prefix. OpenEra CLI staging and launch were correctly skipped after this failure.
+- Root cause: Noble's `wine64` package recommends the matching `wine32` loader, while the guest installer uses `--no-install-recommends` and had requested only the amd64 packages. Ubuntu Noble publishes `wine32` at the same pinned `9.0~repack-4build3` version.
+- Corrected the guest installer to enable i386 multiarch, explicitly install the matching `wine32:i386` package, and verify its installed version. The Windows-PE smoke now fails early with a precise missing/mismatched-package diagnostic. Added regression assertions and updated the setup documentation.
+- The exact-head rerun is required before marking the Windows-PE and OpenEra-under-Wine/FEX gates green. This test does not qualify Direct3D 12, VKD3D-Proton, a game, or GTA VI.
+
+## 2026-12-19 — OpenEra VIctory audit ports and VexRock rename
+
+- VexRock's canonical GitHub repository is [HelaFaye/VexRock](https://github.com/HelaFaye/VexRock). Historical CI links in this log now use the canonical repository URL.
+- The image-build wrapper now validates canonical VexRock HTTPS/SSH origin forms through a reusable helper; its fixture explicitly rejects the pre-rename origin.
+- OpenEra PR #11 ports shader-cache single-flight/torn-entry handling; PR #12 adds VOP3 `v_cmpx` EXEC regressions; PR #13 defers XAsync completion callbacks until in-flight work drains; PR #14 covers wave32 logical subwaves; PR #15 covers null analytics output at the mapped runtime-interface boundary.
+- VexRock exact-head run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835), at `d60fd75ec2d129387d1cf81563ec77194cb96039`, passed workflow lint, both shell matrices, Armbian board metadata, and all 12 Windows OpenEra candidate jobs then wired into CI for PRs #1–13. This includes XMem, local save/profile stores, LDS subword/atomic ports, shader cache, VOP3 `v_cmpx`, and XAsync lifetime tests.
+- That same ARM64 hosted job provisioned and hash-verified the real Ubuntu 24.04 x86-64 FEX guest, passed the guest-shell smoke, installed pinned Wine 9.0 amd64 and i386 loaders, and passed the Wine version smoke. The real Windows-PE prefix initialization still failed: the trace reported the Wine builtin DLL search path as null and could not load `kernel32.dll`. OpenEra CLI staging/launch was skipped. No PE or CLI success is claimed.
+- The next PE/CLI candidate discovers the amd64/i386 Wine builtin roots from the installed `libwine` package manifests, verifies `kernel32.dll`, `kernelbase.dll`, and `ntdll.dll` for both architectures, and exports those roots via Wine's documented `WINEDLLPATH`. A fresh real ARM64 FEX run is required to validate this hypothesis.
+- OpenEra PRs #14 and #15 now have independent immutable Windows CI jobs. Their results are pending the next exact-head VexRock run.
+- OpenEra remains in its own GPL-3.0 repository. Windows CI validates compilation/static analysis/unit tests only; it does not qualify MI50 hardware, D3D12/VKD3D-Proton, GameCore title loading, or GTA VI.
+
+
+## 2026-12-17 — RK3588 DDR baseline audit CI
+
+- Added `.github/workflows/rk3588-ddr-audit.yml` and `scripts/audit-rk3588-ddrbin.sh` on branch `feat/rk3588-ddrbin-readonly-audit`.
+- The job pins the exact Armbian RK3588 DDR binary from `armbian/rkbin` commit `98f106532c684c1741c10d027566bfd3662a4698` (Git blob `c6288879fb6e1af8d4354d5a82854bc26fc5452a`) and the Rockchip extractor from `rockchip-linux/rkbin` commit `3e288fe814e059dd06833495f845cab04ac20a5c` (Git blob `745a50063c6761ff6a4e4f153b0079db85465d62`).
+- CI verifies both downloaded inputs against their Git blob object IDs, extracts the encoded RK3588 parameters using the tool's documented `-g` mode, records SHA-256 checksums, and uploads the extracted report and log.
+- The extraction job is read-only. It does not rebuild/modify the DDR blob, generate an A/B image, flash media, or test physical RowHammer behavior.
+- The tool guide identifies `per_bank_ref_en` and `derate_en` as RK3588 options from DDR binary V1.09; `ext_temp_ref` is not listed for RK3588. This rules out treating `ext_temp_ref` as an established RK3588 2× refresh control.
+- The next gate is to review the actual extracted parameter report, establish a supported refresh-policy change and round-trip semantics, and verify the exact board DRAM topology and recovery path before proposing a hardened image.
+- CI run #50008165559 passed, then the tightened baseline assertions passed in run #50008467774; the repository's general CI also passed in run #50008467909. The latter extraction artifact is [artifact 17095036104](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50008467774/artifacts/17095036104), ZIP digest `e39504ae44dfa1a6b199503e208d8f5affa2ddfc3b97b85e13e770c582749bda`. The extracted binary identifies firmware v1.20, `first_init_dram_type=8` (LPDDR4X per the guide), `per_bank_ref_en=1`, `derate_en=1`, `ext_temp_ref=0`, and `trfc_mode=0`. The extractor report has no direct `tREFI` parameter. The binary requests LPDDR4X initial training; physical DRAM identity still requires hardware/board evidence.
+- Baseline SHA-256: DDR binary `4986b4711fee4a32f716fcf6e3491291f43193ded98caff7cff3e2f081b506e6`; extractor `1edfd0cbfed0f7650523d03881822015ba1301bb412629d54b2fca892eea86a7`. Artifact ZIP digest `bdc85b670f330f6ac48b257ae7b73b4867813dc9be4b0c1d1345e6318daa14d2`.
+- Updated the workflow script to assert the known pinned baseline values, so unexpected upstream artifact substitution or extractor drift fails CI.
+- No hardware mitigation claim is made. This successful Actions run proves input identity and parameter extraction only.
+
+
+## 2026-12-17 — ARM64 QEMU validation added
+
+- Added a second job to the VexRock-owned `.github/workflows/rk3588-ddr-audit.yml`: it runs the exact pinned extractor in an ARM64 Ubuntu 24.04 container under QEMU user-mode emulation, then uploads a separate ARM64 report.
+- The existing x86_64 job now installs ShellCheck explicitly (the previous workflow invoked it without installing it) and uses the repository's established checkout action major version.
+- Both jobs assert the same extracted baseline fields, including `first_init_dram_type=8`, `lp4x_freq=2112`, `ext_temp_ref=0`, `per_bank_ref_en=1`, and `derate_en=1`.
+- QEMU coverage is limited to ARM64 userspace execution of the Python extractor. It cannot execute or validate Rockchip SPL/DDR firmware or model RK3588 DDR/LPDDR4X electrical behavior. No firmware is modified or booted.
+- Ownership boundary recorded in VexRock `AGENTS.md`: `mi50-arm` is the shared hardware/platform core; Carbide and VexRock own separate distribution integration and boot/image policies. The VexRock-specific DDR blob selection and audit remain here.
+- Previous baseline extraction CI passed on exact commit `16f3924d5c188c88270c86e7377fd87377412709` (run [50008638021](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50008638021)); the general distro CI also passed on that commit (run [50008638022](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50008638022)). The newly added QEMU job has not yet been run at this progress entry.
+- No shared-core implementation was added to VexRock, and no changes were made to Carbide or OmniCortex.
+
+
+### QEMU execution result — 2026-12-17
+
+- Exact PR head `1737f0525592509dae6012bf8c0f0bdd73389162` passed both jobs in [workflow run 50009158084](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50009158084): x86_64 extraction and ARM64 Ubuntu userspace under QEMU.
+- QEMU job successfully ran the same pinned Python extractor against the same verified DDR blob; it produced the same expected parameter values and the same tool/binary SHA-256 values as x86_64.
+- Artifacts: [x86_64 report](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50009158084/artifacts/17095640034) and [ARM64/QEMU report](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50009158084/artifacts/17093724891).
+- Follow-up improvement adds the actual userspace architecture to the report and hashes the extracted parameter file itself, enabling exact cross-architecture output comparison. That improved version is queued for a fresh exact-head run.
+
+
+## 2026-12-17 — VexRock licensing and source inventory
+
+The project name is VexRock; repository slug remains `OrangePi5P-Gaming-Armbian`. Added a scoped licensing policy and third-party source inventory on a documentation-only branch. Apache-2.0 is proposed only for original VexRock tooling/docs/tests after rights clearance. Open PR #1's AMDGPU scheduler patch is kernel-derived GPL-2.0-only; PR #2's hook/overlay is an Apache candidate; PR #3's DDR blob and extractor have separate Rockchip terms. The Armbian build, kernel and Radxa U-Boot pins are recorded in the inventory.
+
+No root license, SPDX tags, `.reuse/dep5`, firmware binary or DDR binary was added. PRs #1-#3 remain unmerged in the reviewed main baseline. No image build, firmware modification, board boot or hardware qualification is claimed. Remaining work: review contributor rights, verify exact Rockchip agreement coverage, inventory AMD firmware/package notices, and generate an SBOM/notice bundle from an actual image.
+
+## 2026-12-17 — pinned RK3588 DDR audit CI passed
+
+Exact-head workflow [50009634035](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50009634035) completed successfully on PR #3:
+- the x86-64 job linted and ran the read-only DDR extractor against the pinned Armbian Rockchip binary;
+- the ARM64 job repeated the extraction in an Ubuntu ARM64 userspace under QEMU;
+- both jobs uploaded separate baseline extraction evidence artifacts with checksums recorded by GitHub.
+
+The two extracted artifacts are validation evidence only. This does not authorize redistributing the proprietary DDR binary, prove Rockchip agreement coverage for another platform, establish RowHammer mitigation, or qualify physical RK3588 memory safety. Do not modify or package the firmware as part of this PR.
+
+## 2026-12-19 — licensing closeout candidate integration
+
+- Integrated VexRock licensing closeout PR #7, head `6121fdc7e5089d4018171db696207195c745c7ca`, into `integration/all-open-prs-20261219` using a two-parent candidate-branch commit. This is candidate-only and does not merge into `main`.
+- Expanded `docs/LICENSING.md` to distinguish proposed Apache-2.0 coverage for rights-cleared VexRock-owned work from Armbian GPL-2.0, Linux-derived GPL-2.0-only code, U-Boot file-level conditions, the Rockchip DDR binary agreement, the separate extractor source license, per-file firmware terms, distribution package licenses, and the independent `mi50-arm` project scope.
+- The policy remains an inventory/recommendation: no operative root license, bulk SPDX declaration, Rockchip binary, AMD firmware, image SBOM, or release notice bundle was added.
+- Updated the repository identifier in the licensing document to the canonical `HelaFaye/VexRock` repository name.
+- PR #8's read-only DDR audit source is present in this candidate branch from the earlier integration commit. The original PR remains open because GitHub rejected retargeting it after finding no new commits between its head and the candidate base; do not report that PR as merged.
+- No DDR firmware was changed or packaged. The x86-64 and ARM64/QEMU extraction checks validate the read-only userspace extractor and pinned inputs only, not RK3588 DRAM behavior or physical RowHammer mitigation.
+
+
+## 2026-12-19 — refresh the aggregate OpenEra pin after exact-head CI failure
+
+- VexRock integration head `84b936f8192d03cb1c024d4de9f407be438252ab` passed shell checks on both x86-64 and ARM64, workflow lint, board-metadata validation, and the pinned AMDGPU kernel build.
+- Windows job [#50512248348](https://github.com/HelaFaye/VexRock/actions/runs/50512248348) built the then-pinned OpenEra revision `6abea58cad59ce64a04309f718d2e5accf48e5c8`, but 2 of 360 CTest cases failed. The failing LDS byte/short and reverse-subtract/increment/decrement checks assert generated-HLSL text that has changed in the newer consolidated candidate; the other 358 tests passed.
+- The current aggregate OpenEra candidate `e8bfac353779d4bb6e95e1916d9599f379332912` passed its own exact-head Windows MSVC/Core Check + CTest and Clang-CL test run [#50519210500](https://github.com/HelaFaye/OpenEra/actions/runs/50519210500). The downstream VexRock CI checkout was therefore stale, not a valid reason to weaken the LDS assertions.
+- Updated only the combined OpenEra fork job's immutable checkout pin in `.github/workflows/ci.yml` from `6abea58...` to `e8bfac...`. The per-feature Windows jobs remain pinned to their respective individual PR heads so they continue to test those isolated changes.
+- Fresh VexRock integration CI on the updated branch head is required before the aggregate candidate can be marked green. No source-test assertions were relaxed.
+- Separately, VexRock PR #20 remains a draft validation branch. Its first ARM64 FEX/Wine run passed x86-64 guest startup and Wine 9.0 version checks but failed Windows PE prefix initialization because builtin `kernel32.dll` was not found; the OpenEra CLI stage was skipped. The follow-up adds Wine 9 PE search-root configuration and is awaiting native validation. This is not yet integrated into this platform candidate.

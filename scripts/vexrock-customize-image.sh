@@ -1,0 +1,900 @@
+#!/usr/bin/env bash
+# VexRock downstream user-space layer. mi50-arm owns the kernel/driver/ROCm base.
+set -euo pipefail
+
+RELEASE=${1:-}
+LINUXFAMILY=${2:-}
+BOARD=${3:-}
+BUILD_DESKTOP=${4:-}
+ROOTFS=${VEXROCK_ROOTFS:-/}
+APT_GET=${VEXROCK_APT_GET:-apt-get}
+DPKG=${VEXROCK_DPKG:-dpkg}
+
+fail() {
+  printf '[vexrock] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+log() {
+  printf '[vexrock] %s\n' "$*"
+}
+
+if [[ -z ${VEXROCK_ROOTFS:-} && "$EUID" -ne 0 ]]; then
+  fail "must run as root inside the Armbian target-rootfs chroot"
+fi
+[[ -d "$ROOTFS" ]] || fail "target rootfs does not exist: $ROOTFS"
+[[ "$RELEASE" == "resolute" ]] || fail "this VexRock profile targets Ubuntu Resolute (got: $RELEASE)"
+[[ "$BOARD" == "orangepi5-plus" ]] || fail "unexpected board argument: $BOARD"
+[[ "$BUILD_DESKTOP" == "yes" ]] || fail "VexRock gaming profile requires BUILD_DESKTOP=yes"
+
+target_arch=$("$DPKG" --print-architecture) || fail "could not query target dpkg architecture"
+[[ "$target_arch" == "arm64" ]] || fail "target rootfs must be arm64 (got: $target_arch)"
+
+# Install only Ubuntu packages with published Resolute ARM64 builds.
+# The shared mi50-arm customizer has already installed the kernel/AMDGPU/KFD
+# and ROCm foundation before this downstream hook runs.
+packages=(
+  binutils
+  gamemode
+  mesa-vulkan-drivers
+  patchelf
+  squashfs-tools
+  sudo
+  util-linux
+  vulkan-tools
+  vulkan-validationlayers
+  xwayland
+)
+log "Installing Resolute ARM64 gaming diagnostics and user-space prerequisites."
+DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends "${packages[@]}"
+
+# The live FEX PPA Resolute/binary-arm64 index was inspected on 2026-12-17.
+# Pin the conservative ARMv8.0 host build: it is compatible with the RK3588
+# Cortex-A76 baseline and avoids assuming optional ARMv8.2 feature flags.
+# Deliberately omit binfmt packages here because they conflict with
+# qemu-user-static on some systems; VIctory can be launched explicitly via FEX.
+FEX_VERSION="2612.1-1~r"
+log "Adding the official FEX PPA and installing the exact indexed ARM64 build $FEX_VERSION."
+DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends software-properties-common
+add-apt-repository -y ppa:fex-emu/fex
+DEBIAN_FRONTEND=noninteractive "$APT_GET" update
+DEBIAN_FRONTEND=noninteractive "$APT_GET" install -y --no-install-recommends \
+  "fex-emu-armv8.0=$FEX_VERSION" \
+  "fex-emu-wine=$FEX_VERSION"
+
+install -d -m 0755 "$ROOTFS/etc/vexrock" "$ROOTFS/usr/local/bin"
+cat > "$ROOTFS/etc/vexrock/runtime-policy.conf" <<'POLICY'
+# VexRock downstream gaming-runtime policy.
+VEXROCK_PROFILE=gaming-desktop
+VEXROCK_HOST_ARCH=arm64
+VEXROCK_HOST_RELEASE=resolute
+VEXROCK_VULKAN_DIAGNOSTICS=installed
+VEXROCK_GAMEMODE=installed
+VEXROCK_FEX=installed-pinned-armv8.0-2612.1-1~r
+VEXROCK_FEX_WINE_MODULES=installed-2612.1-1~r
+VEXROCK_FEX_ROOTFS=per-user-setup-required-writable-ubuntu-24.04-x86-64
+VEXROCK_ARM64EC_WINE=not-installed-experimental
+VEXROCK_GUEST_WINE=not-installed-user-runs-vexrock-install-guest-wine
+VEXROCK_WINE_PROTON=not-installed
+
+VEXROCK_VKD3D_PROTON=not-installed
+VEXROCK_GAME_PAYLOAD=local-user-provisioning-only
+POLICY
+
+cat > "$ROOTFS/usr/local/bin/vexrock-setup-fex-rootfs" <<'SETUP'
+#!/usr/bin/env bash
+# Provision a pinned, writable x86-64 FEX guest for the invoking user.
+set -euo pipefail
+umask 077
+
+fail() {
+  printf '[vexrock-fex] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+log() {
+  printf '[vexrock-fex] %s\n' "$*"
+}
+
+MODE=setup
+case "${1:-}" in
+  "") ;;
+  --check) MODE=check ;;
+  --status) MODE=status ;;
+  --path) MODE=path ;;
+  -h|--help)
+    cat <<'USAGE'
+Usage: vexrock-setup-fex-rootfs [--check|--status|--path]
+
+Run as the gaming user, not root. This downloads the catalogued Ubuntu 24.04
+x86-64 SquashFS guest, verifies the official FEX XXH3-64 hash, extracts it
+into a writable per-user RootFS directory, and selects that directory in
+this user's FEX Config.json without discarding other settings.
+
+--check  Recompute the archive hash and verify the extracted guest/config.
+--status Check only that the extracted guest exists and is selected (fast).
+--path   Print this user\047s expected guest directory path (no download).
+USAGE
+    exit 0
+    ;;
+  *) fail "unknown argument: $1" ;;
+esac
+
+[[ "$(id -u)" -ne 0 ]] || fail "run this command as the gaming user; do not use sudo."
+[[ -n "${HOME:-}" && -d "$HOME" ]] || fail "HOME is unset or does not exist."
+[[ -w "$HOME" ]] || fail "the invoking user cannot write to HOME=$HOME."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run this setup command from the normal desktop session, outside a Steam compatibility environment."
+
+FETCHER=${VEXROCK_FEX_HASHER:-FEXRootFSFetcher}
+CURL=${VEXROCK_CURL:-curl}
+PYTHON=${VEXROCK_PYTHON:-python3}
+UNSQUASHFS=${VEXROCK_UNSQUASHFS:-unsquashfs}
+command -v "$FETCHER" >/dev/null 2>&1 || fail "FEXRootFSFetcher is missing; install the VexRock FEX host package first."
+command -v "$PYTHON" >/dev/null 2>&1 || fail "python3 is required to update the per-user FEX configuration."
+
+# Match FEX's ordinary non-Steam data/config directory precedence.
+if [[ -d "$HOME/.fex-emu" ]]; then
+  FEX_DATA_DIR="$HOME/.fex-emu"
+elif [[ -n "${FEX_APP_DATA_LOCATION:-}" ]]; then
+  FEX_DATA_DIR=$FEX_APP_DATA_LOCATION
+else
+  XDG_DATA_HOME=${XDG_DATA_HOME:-"$HOME/.local/share"}
+  [[ "$XDG_DATA_HOME" == /* ]] || fail "XDG_DATA_HOME must be an absolute path."
+  FEX_DATA_DIR="$XDG_DATA_HOME/fex-emu"
+fi
+
+if [[ -n "${FEX_APP_CONFIG_LOCATION:-}" ]]; then
+  [[ "$FEX_APP_CONFIG_LOCATION" == /* ]] || fail "relative FEX_APP_CONFIG_LOCATION is unsupported by this setup command."
+  FEX_CONFIG_DIR=$FEX_APP_CONFIG_LOCATION
+elif [[ -d "$HOME/.fex-emu" ]]; then
+  FEX_CONFIG_DIR="$HOME/.fex-emu"
+else
+  XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-"$HOME/.config"}
+  [[ "$XDG_CONFIG_HOME" == /* ]] || fail "XDG_CONFIG_HOME must be an absolute path."
+  FEX_CONFIG_DIR="$XDG_CONFIG_HOME/fex-emu"
+fi
+
+ROOTFS_DIR="$FEX_DATA_DIR/RootFS"
+ROOTFS_NAME="Ubuntu_24_04"
+ROOTFS_GUEST_DIR="$ROOTFS_DIR/$ROOTFS_NAME"
+ROOTFS_ARCHIVE_NAME="Ubuntu_24_04.sqsh"
+ROOTFS_ARCHIVE="$ROOTFS_DIR/$ROOTFS_ARCHIVE_NAME"
+ROOTFS_URL="https://rootfs.fex-emu.gg/Ubuntu_24_04/2026-08-11/Ubuntu_24_04.sqsh"
+# Official FEX RootFS_links.json XXH3-64 hash for Ubuntu_24_04.sqsh.
+EXPECTED_HASH="3517e0e5ea25a473"
+CONFIG_FILE="$FEX_CONFIG_DIR/Config.json"
+
+if [[ "$MODE" == path ]]; then
+  printf '%s\n' "$ROOTFS_GUEST_DIR"
+  exit 0
+fi
+
+actual_hash() {
+  local file=$1 output actual
+  output=$("$FETCHER" "$file" 2>&1) || fail "FEXRootFSFetcher could not hash $file: $output"
+  actual=$(printf '%s\n' "$output" | sed -nE 's/^.* has hash: ([[:xdigit:]]+)$/\1/p' | tail -n 1)
+  [[ "$actual" =~ ^[[:xdigit:]]+$ ]] || fail "could not parse FEXRootFSFetcher hash output: $output"
+  "$PYTHON" - "$actual" "$EXPECTED_HASH" <<'PY'
+import sys
+actual, expected = (int(value, 16) for value in sys.argv[1:3])
+raise SystemExit(0 if actual == expected else 1)
+PY
+}
+
+guest_valid() {
+  local guest=$1
+  [[ -d "$guest" && ! -L "$guest" ]] || return 1
+  [[ -x "$guest/bin/bash" && -s "$guest/etc/os-release" ]] || return 1
+  [[ -s "$guest/chroot.py" && -x "$guest/usr/bin/python3" ]] || return 1
+  grep -Eq '^ID="?ubuntu"?$' "$guest/etc/os-release" || return 1
+  grep -Eq '^VERSION_ID="?24\.04"?$' "$guest/etc/os-release" || return 1
+}
+
+config_matches() {
+  "$PYTHON" - "$CONFIG_FILE" "$ROOTFS_NAME" <<'PY'
+import json
+import sys
+path, expected = sys.argv[1:3]
+try:
+    with open(path, "r", encoding="utf-8") as handle:
+        data = json.load(handle)
+except (OSError, json.JSONDecodeError):
+    raise SystemExit(1)
+raise SystemExit(0 if isinstance(data, dict)
+                 and isinstance(data.get("Config"), dict)
+                 and data["Config"].get("RootFS") == expected else 1)
+PY
+}
+
+write_config() {
+  "$PYTHON" - "$CONFIG_FILE" "$ROOTFS_NAME" <<'PY'
+import json
+import os
+import stat
+import sys
+import tempfile
+
+path, rootfs_name = sys.argv[1:3]
+directory = os.path.dirname(path)
+os.makedirs(directory, mode=0o700, exist_ok=True)
+document = {}
+old_mode = 0o600
+if os.path.exists(path):
+    old_mode = stat.S_IMODE(os.stat(path).st_mode)
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            document = json.load(handle)
+    except json.JSONDecodeError as error:
+        raise SystemExit(f"refusing to overwrite malformed FEX config {path}: {error}")
+    if not isinstance(document, dict):
+        raise SystemExit(f"refusing to overwrite non-object FEX config {path}")
+config = document.setdefault("Config", {})
+if not isinstance(config, dict):
+    raise SystemExit(f"refusing to overwrite malformed Config object in {path}")
+config["RootFS"] = rootfs_name
+fd, temporary = tempfile.mkstemp(prefix=".Config.json.", dir=directory)
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        json.dump(document, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    os.chmod(temporary, old_mode)
+    os.replace(temporary, path)
+except Exception:
+    try:
+        os.unlink(temporary)
+    except FileNotFoundError:
+        pass
+    raise
+PY
+}
+
+mkdir -p -- "$ROOTFS_DIR"
+[[ -d "$ROOTFS_DIR" && ! -L "$ROOTFS_DIR" && -O "$ROOTFS_DIR" ]] \
+  || fail "FEX RootFS directory must be a real directory owned by this user: $ROOTFS_DIR"
+
+# Keep the compressed archive so future --check runs can revalidate its hash.
+if [[ -e "$ROOTFS_ARCHIVE" || -L "$ROOTFS_ARCHIVE" ]]; then
+  [[ -f "$ROOTFS_ARCHIVE" && ! -L "$ROOTFS_ARCHIVE" ]] || fail "existing RootFS archive path is not a regular file: $ROOTFS_ARCHIVE"
+  if [[ "$MODE" != status ]]; then
+    actual_hash "$ROOTFS_ARCHIVE" || fail "existing RootFS archive does not match the pinned FEX catalog hash. It was left untouched: $ROOTFS_ARCHIVE"
+  fi
+else
+  [[ "$MODE" != check && "$MODE" != status ]] || fail "RootFS archive is not installed for this user: $ROOTFS_ARCHIVE"
+  command -v "$CURL" >/dev/null 2>&1 || fail "curl is required to download the guest RootFS."
+  download_tmp=$(mktemp "$ROOTFS_DIR/.Ubuntu_24_04.sqsh.part.XXXXXX")
+  cleanup_download() { rm -f -- "$download_tmp"; }
+  trap cleanup_download EXIT
+  log "Downloading the official Ubuntu 24.04 x86-64 FEX RootFS."
+  "$CURL" --fail --location --show-error --retry 3 --retry-delay 2 \
+    --connect-timeout 30 --output "$download_tmp" "$ROOTFS_URL"
+  actual_hash "$download_tmp" || fail "downloaded RootFS failed the pinned FEX XXH3-64 hash check; it was not installed."
+  chmod 0644 "$download_tmp"
+  mv -- "$download_tmp" "$ROOTFS_ARCHIVE"
+  trap - EXIT
+  log "Downloaded and hash-verified $ROOTFS_ARCHIVE."
+fi
+
+# A compressed .sqsh is read-only. Extract it so the guest can later receive
+# x86-64 Wine/Proton packages using apt inside the guest.
+if [[ -e "$ROOTFS_GUEST_DIR" || -L "$ROOTFS_GUEST_DIR" ]]; then
+  guest_valid "$ROOTFS_GUEST_DIR" || fail "existing guest directory is not a valid Ubuntu 24.04 rootfs; it was left untouched: $ROOTFS_GUEST_DIR"
+else
+  [[ "$MODE" == setup ]] || fail "extracted guest directory is missing: $ROOTFS_GUEST_DIR"
+  command -v "$UNSQUASHFS" >/dev/null 2>&1 || fail "unsquashfs is required; install squashfs-tools first."
+  extract_tmp=$(mktemp -d "$ROOTFS_DIR/.Ubuntu_24_04.extract.XXXXXX")
+  cleanup_extract() { rm -rf -- "$extract_tmp"; }
+  trap cleanup_extract EXIT
+  log "Extracting the verified SquashFS into a writable per-user guest directory."
+  "$UNSQUASHFS" -f -d "$extract_tmp" "$ROOTFS_ARCHIVE"
+  guest_valid "$extract_tmp" || fail "extracted filesystem does not look like Ubuntu 24.04; staging directory will be removed."
+  mv -- "$extract_tmp" "$ROOTFS_GUEST_DIR"
+  trap - EXIT
+  log "Installed writable guest RootFS at $ROOTFS_GUEST_DIR."
+fi
+
+if [[ "$MODE" == status ]]; then
+  config_matches || fail "FEX Config.json does not select $ROOTFS_NAME for this user."
+  log "PASS: writable $ROOTFS_NAME guest is present and selected; run --check for full archive hash verification."
+  exit 0
+fi
+
+if [[ "$MODE" == check ]]; then
+  config_matches || fail "FEX Config.json does not select $ROOTFS_NAME for this user."
+  log "PASS: archive hash-verified and writable $ROOTFS_NAME guest/config are present."
+  exit 0
+fi
+
+write_config
+config_matches || fail "failed to select writable guest $ROOTFS_NAME in $CONFIG_FILE"
+log "PASS: archive hash-verified and writable $ROOTFS_NAME guest is selected in $CONFIG_FILE."
+log "FEX guest data: $FEX_DATA_DIR"
+log "Use this directory for installing x86-64 guest packages; host packages remain on ARM64."
+SETUP
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-setup-fex-rootfs"
+
+cat > "$ROOTFS/usr/local/bin/vexrock-fex-smoke" <<'SMOKE'
+#!/usr/bin/env bash
+# Run a tiny x86-64 guest command through FEXBash. Run as the gaming user.
+set -euo pipefail
+
+fail() {
+  printf '[vexrock-fex-smoke] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+[[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run outside a Steam compatibility environment."
+
+SETUP=${VEXROCK_FEX_SETUP:-vexrock-setup-fex-rootfs}
+FEXBASH=${VEXROCK_FEXBASH:-FEXBash}
+command -v "$SETUP" >/dev/null 2>&1 || fail "VexRock FEX RootFS setup command is missing."
+command -v "$FEXBASH" >/dev/null 2>&1 || fail "FEXBash is missing; install the pinned FEX host package."
+"$SETUP" --check || fail "the per-user writable FEX guest is not ready or failed integrity verification."
+
+output=$("$FEXBASH" -c 'test -x /bin/bash && test "$(uname -m)" = x86_64 && printf "FEX_GUEST_ARCH=%s\n" "$(uname -m)"' 2>&1) \
+  || fail "FEXBash could not execute the x86-64 guest shell: $output"
+printf '%s\n' "$output"
+grep -Fqx 'FEX_GUEST_ARCH=x86_64' <<< "$output" \
+  || fail "the guest did not report x86_64; this is not a successful translation test."
+printf '[vexrock-fex-smoke] PASS: FEX executed a command in the x86-64 guest.\n'
+SMOKE
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-fex-smoke"
+
+cat > "$ROOTFS/usr/local/bin/vexrock-fex-guest-chroot" <<'CHROOT'
+#!/usr/bin/env bash
+# Enter the writable x86-64 guest using FEX's supported chroot.py workflow.
+set -euo pipefail
+
+fail() {
+  printf '[vexrock-fex-chroot] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+log() {
+  printf '[vexrock-fex-chroot] %s\n' "$*"
+}
+usage() {
+  cat <<'USAGE'
+Usage:
+  vexrock-fex-guest-chroot [--check|--status]
+  vexrock-fex-guest-chroot --command 'apt-get update && apt-get install -y wine64'
+
+Run as the gaming user, not root. The command validates the writable FEX
+guest and invokes its official chroot.py workflow. It requests sudo to mount
+proc/sys/dev and enters the guest as root. A bare invocation opens an
+interactive guest shell; --command runs a guest Bash command and returns its
+exit status.
+
+--check  Recompute the RootFS archive hash and validate guest/host tools.
+--status Perform a fast guest/config/tool check without rehashing the archive.
+
+FEXBash is not used for package installation. The official chroot.py workflow
+injects FEX/FEXServer into the guest, mounts required host paths, enters the
+x86-64 userspace, and restores mounts after the command exits.
+USAGE
+}
+
+MODE=interactive
+COMMAND_TEXT=
+while (($#)); do
+  case "$1" in
+    --check)
+      [[ "$MODE" == interactive ]] || fail "choose only one mode."
+      MODE=check
+      shift
+      ;;
+    --status)
+      [[ "$MODE" == interactive ]] || fail "choose only one mode."
+      MODE=status
+      shift
+      ;;
+    --command)
+      [[ "$MODE" == interactive && $# -ge 2 ]] || fail "--command requires one quoted command string and cannot be combined with --check/--status."
+      MODE='command'
+      COMMAND_TEXT=$2
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage
+      fail "unknown argument: $1"
+      ;;
+  esac
+done
+
+[[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run from the normal desktop session, outside a Steam compatibility environment."
+
+SETUP=${VEXROCK_FEX_SETUP:-vexrock-setup-fex-rootfs}
+PYTHON=${VEXROCK_PYTHON:-python3}
+command -v "$SETUP" >/dev/null 2>&1 || fail "vexrock-setup-fex-rootfs is missing."
+command -v "$PYTHON" >/dev/null 2>&1 || fail "python3 is missing on the ARM64 host."
+
+GUEST_ROOT=$("$SETUP" --path) || fail "could not determine this user's FEX guest directory."
+[[ -n "$GUEST_ROOT" && -d "$GUEST_ROOT" ]] || fail "writable FEX guest directory is missing: $GUEST_ROOT"
+[[ -s "$GUEST_ROOT/chroot.py" && -x "$GUEST_ROOT/usr/bin/python3" ]] \
+  || fail "guest is missing the official chroot.py or x86-64 Python 3."
+
+# Use the quick file/config check for runtime status; otherwise perform a full
+# archive hash verification before entering a privileged guest chroot.
+if [[ "$MODE" == status ]]; then
+  "$SETUP" --status || fail "FEX guest directory/config is not ready."
+else
+  "$SETUP" --check || fail "FEX RootFS integrity or guest validation failed."
+fi
+
+REQUIRED_HOST_TOOLS=(
+  sudo
+  mount
+  umount
+  mountpoint
+  chroot
+  patchelf
+  readelf
+  ldd
+  FEX
+  FEXServer
+)
+for tool in "${REQUIRED_HOST_TOOLS[@]}"; do
+  command -v "$tool" >/dev/null 2>&1 || fail "required ARM64 host tool is missing: $tool"
+done
+
+# Refuse to inherit stale mounts from an interrupted previous chroot session.
+for relative in proc sys dev dev/pts tmp; do
+  if mountpoint -q "$GUEST_ROOT/$relative"; then
+    fail "guest path is already a mount point: $GUEST_ROOT/$relative. Inspect and clean the previous chroot before retrying."
+  fi
+done
+
+if [[ "$MODE" == check || "$MODE" == status ]]; then
+  log "PASS: writable x86-64 guest and all official chroot.py host dependencies are present."
+  exit 0
+fi
+
+# Cache sudo authorization before the official script begins mounting. This
+# avoids a partially prepared guest because an authentication prompt failed.
+sudo -v || fail "sudo authorization failed; no guest mounts were started."
+
+if [[ "$MODE" == interactive ]]; then
+  log "Entering the x86-64 guest as root. Type 'exit' to restore the guest mounts."
+  "$PYTHON" "$GUEST_ROOT/chroot.py" chroot /bin/bash -i
+  log "Returned from the guest chroot."
+  exit 0
+fi
+
+[[ -n "$COMMAND_TEXT" ]] || fail "the guest command string is empty."
+status_id="${BASHPID}-${RANDOM}-${RANDOM}"
+status_relative="/var/tmp/.vexrock-chroot-${status_id}.status"
+
+# chroot.py moves /var/tmp into its chroot backup during cleanup. Store the
+# actual guest command status there because upstream chroot.py currently
+# returns success after a child command exits, even when that command failed.
+payload="$COMMAND_TEXT
+guest_rc=\$?
+printf '%s\\n' \"\$guest_rc\" > '$status_relative'
+exit 0"
+
+log "Running guest command as root inside the x86-64 userspace."
+if ! "$PYTHON" "$GUEST_ROOT/chroot.py" chroot /bin/bash -lc "$payload"; then
+  fail "the host chroot.py workflow failed. Check mount state before retrying; do not start another chroot blindly."
+fi
+
+status_file="$GUEST_ROOT/chroot/var/tmp/${status_relative##*/}"
+if [[ ! -f "$status_file" ]]; then
+  # Some chroot.py failure paths can exit before its backup cleanup completes.
+  status_file="$GUEST_ROOT/var/tmp/${status_relative##*/}"
+fi
+[[ -f "$status_file" ]] || fail "chroot.py did not leave a guest command status file. Inspect mount state before retrying."
+guest_status=$(cat "$status_file")
+rm -f -- "$status_file"
+[[ "$guest_status" =~ ^[0-9]{1,3}$ ]] || fail "guest command returned an invalid status value: $guest_status"
+if (( guest_status != 0 )); then
+  log "Guest command failed with exit status $guest_status."
+  exit "$guest_status"
+fi
+log "PASS: guest command completed successfully and chroot.py returned control."
+CHROOT
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-fex-guest-chroot"
+
+cat > "$ROOTFS/usr/local/bin/vexrock-install-guest-wine" <<'WINE'
+#!/usr/bin/env bash
+# Install pinned x86-64 Wine into this user's writable FEX Ubuntu guest.
+set -euo pipefail
+
+fail() {
+  printf '[vexrock-wine] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+log() {
+  printf '[vexrock-wine] %s\n' "$*"
+}
+
+[[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run from the normal desktop session, outside a Steam compatibility environment."
+
+CHROOT=${VEXROCK_FEX_CHROOT:-vexrock-fex-guest-chroot}
+command -v "$CHROOT" >/dev/null 2>&1 || fail "vexrock-fex-guest-chroot is missing."
+"$CHROOT" --check || fail "the writable x86-64 FEX guest is not ready."
+
+# Ubuntu Noble's official amd64 Wine standard-suite and matching i386 loader.
+# Wine's wine64 package recommends wine32; --no-install-recommends intentionally
+# omits recommendations, so request the i386 loader explicitly. This is the
+# x86-64 FEX guest runtime, not Proton or the ARM64EC/WoW64 host DLL package.
+GUEST_COMMAND=$(cat <<'GUEST'
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+WINE_VERSION='9.0~repack-4build3'
+dpkg --add-architecture i386
+apt-get update
+apt-get install -y --no-install-recommends \
+  "wine=$WINE_VERSION" \
+  "wine64=$WINE_VERSION" \
+  "wine64-preloader=$WINE_VERSION" \
+  "wine32:i386=$WINE_VERSION"
+
+wine32_version=$(dpkg-query -W -f='${Version}' 'wine32:i386')
+[[ "$wine32_version" == "$WINE_VERSION" ]] || {
+  echo "Wine i386 loader version mismatch: $wine32_version" >&2
+  exit 1
+}
+
+wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
+[[ -n "$wine_binary" && -x "$wine_binary" ]] || {
+  echo "wine64 package installed but /usr/lib/wine/wine64 is missing" >&2
+  exit 1
+}
+wine_command=$(command -v wine-stable || true)
+[[ -n "$wine_command" && -x "$wine_command" ]] || {
+  echo "Wine standard suite is missing wine-stable" >&2
+  exit 1
+}
+wineboot_binary=$(command -v wineboot-stable || true)
+[[ -n "$wineboot_binary" && -x "$wineboot_binary" ]] || {
+  echo "Wine standard suite is missing wineboot-stable" >&2
+  exit 1
+}
+wine_output=$("$wine_command" --version 2>&1) || {
+  echo "the packaged Wine command wrapper failed to start" >&2
+  exit 1
+}
+wine_version=$(grep -Eo 'wine-9\.[0-9]+' <<< "$wine_output" | tail -n 1)
+[[ -n "$wine_version" ]] || {
+  echo "unexpected Wine version output: $wine_output" >&2
+  exit 1
+}
+printf 'WINE_COMMAND=%s\n' "$wine_command"
+printf 'WINEBOOT_BINARY=%s\n' "$wineboot_binary"
+printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
+GUEST
+)
+
+log "Installing pinned Wine 9.0 amd64 + i386 loaders inside the writable x86-64 guest."
+"$CHROOT" --command "$GUEST_COMMAND"
+log "PASS: the guest package command completed and its wine64 loader reported a version."
+log "This does not install Proton, VKD3D-Proton, Steam, or qualify any Windows application."
+WINE
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-install-guest-wine"
+
+cat > "$ROOTFS/usr/local/bin/vexrock-wine-smoke" <<'WINESMOKE'
+#!/usr/bin/env bash
+# Verify that Wine itself starts inside the x86-64 FEX guest.
+set -euo pipefail
+
+fail() {
+  printf '[vexrock-wine-smoke] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+log() {
+  printf '[vexrock-wine-smoke] %s\n' "$*"
+}
+
+[[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run from the normal desktop session, outside a Steam compatibility environment."
+
+SETUP=${VEXROCK_FEX_SETUP:-vexrock-setup-fex-rootfs}
+FEXBASH=${VEXROCK_FEXBASH:-FEXBash}
+command -v "$SETUP" >/dev/null 2>&1 || fail "the per-user FEX RootFS setup command is missing."
+command -v "$FEXBASH" >/dev/null 2>&1 || fail "FEXBash is missing."
+"$SETUP" --check || fail "the user's FEX archive/guest failed its integrity check."
+
+GUEST_COMMAND=$(cat <<'GUEST'
+set -eu
+guest_arch=$(uname -m)
+[ "$guest_arch" = x86_64 ] || {
+  echo "unexpected guest architecture: $guest_arch" >&2
+  exit 41
+}
+wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
+[ -n "$wine_binary" ] && [ -x "$wine_binary" ] || {
+  echo "the pinned wine64 loader is not installed in the guest" >&2
+  exit 42
+}
+wine_command=$(command -v wine-stable || true)
+[ -n "$wine_command" ] && [ -x "$wine_command" ] || {
+  echo "the Ubuntu Wine command wrapper (wine-stable) is not installed" >&2
+  exit 44
+}
+wine_output=$("$wine_command" --version 2>&1) || {
+  echo "the packaged Wine command wrapper failed to start" >&2
+  exit 43
+}
+wine_version=$(printf '%s\n' "$wine_output" | grep -Eo 'wine-9\.[0-9]+' | tail -n 1)
+[ -n "$wine_version" ] || {
+  echo "unexpected Wine version output: $wine_output" >&2
+  exit 43
+}
+printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
+printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE_COMMAND=%s\n' "$wine_command"
+GUEST
+)
+
+log "Starting the installed x86-64 Wine loader through FEXBash."
+output=$("$FEXBASH" -c "$GUEST_COMMAND" 2>&1) || fail "Wine did not start successfully inside the FEX guest: $output"
+printf '%s\n' "$output"
+grep -Fqx 'FEX_GUEST_ARCH=x86_64' <<< "$output" || fail "FEX guest did not report x86_64."
+grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version marker is missing."
+log "PASS: x86-64 Wine starts and reports its version under FEX."
+log "This does not test Windows PE execution, Direct3D 12, VKD3D-Proton, or GTA VI."
+WINESMOKE
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-wine-smoke"
+
+cat > "$ROOTFS/usr/local/bin/vexrock-windows-pe-smoke" <<'PESMOKE'
+#!/usr/bin/env bash
+# Verify Wine loads and executes its built-in x86-64 Windows cmd.exe PE.
+set -euo pipefail
+
+fail() {
+  printf '[vexrock-pe-smoke] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+log() {
+  printf '[vexrock-pe-smoke] %s\n' "$*"
+}
+
+[[ "$(id -u)" -ne 0 ]] || fail "run as the gaming user, not root."
+[[ -z "${STEAM_COMPAT_DATA_PATH:-}" && -z "${STEAM_COMPAT_SHADER_PATH:-}" ]] \
+  || fail "run from the normal desktop session, outside a Steam compatibility environment."
+
+SETUP=${VEXROCK_FEX_SETUP:-vexrock-setup-fex-rootfs}
+FEXBASH=${VEXROCK_FEXBASH:-FEXBash}
+command -v "$SETUP" >/dev/null 2>&1 || fail "the per-user FEX RootFS setup command is missing."
+command -v "$FEXBASH" >/dev/null 2>&1 || fail "FEXBash is missing."
+"$SETUP" --check || fail "the user's FEX archive/guest failed its integrity check."
+
+GUEST_COMMAND=$(cat <<'GUEST'
+set -eu
+guest_arch=$(uname -m)
+[ "$guest_arch" = x86_64 ] || {
+  echo "unexpected guest architecture: $guest_arch" >&2
+  exit 51
+}
+
+wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
+[ -n "$wine_binary" ] && [ -x "$wine_binary" ] || {
+  echo "the pinned wine64 loader is not installed in the guest" >&2
+  exit 52
+}
+wine32_version=$(dpkg-query -W -f='${Version}' 'wine32:i386' 2>/dev/null || true)
+[ "$wine32_version" = "9.0~repack-4build3" ] || {
+  echo "the matching pinned wine32:i386 loader is missing; Wine prefix initialisation requires it" >&2
+  exit 60
+}
+wine_command=$(command -v wine-stable || true)
+[ -n "$wine_command" ] && [ -x "$wine_command" ] || {
+  echo "the Ubuntu Wine command wrapper (wine-stable) is not installed" >&2
+  exit 53
+}
+wineboot_binary=$(command -v wineboot-stable || true)
+[ -n "$wineboot_binary" ] && [ -x "$wineboot_binary" ] || {
+  echo "the pinned Wine standard suite did not install wineboot-stable" >&2
+  exit 56
+}
+wine_server=$(command -v wineserver-stable || true)
+[ -n "$wine_server" ] && [ -x "$wine_server" ] || {
+  echo "the pinned Wine standard suite did not install wineserver-stable" >&2
+  exit 57
+}
+
+wine_output=$("$wine_command" --version 2>&1) || {
+  echo "the packaged Wine command wrapper failed to start" >&2
+  exit 58
+}
+wine_version=$(printf '%s\n' "$wine_output" | grep -Eo 'wine-9\.[0-9]+' | tail -n 1)
+[ -n "$wine_version" ] || {
+  echo "unexpected Wine version output: $wine_output" >&2
+  exit 58
+}
+
+wine64_kernel32=$(dpkg-query -L libwine:amd64 | awk '$0 ~ /\/x86_64-windows\/kernel32\.dll$/ { print; exit }')
+wine32_kernel32=$(dpkg-query -L libwine:i386 | awk '$0 ~ /\/i386-windows\/kernel32\.dll$/ { print; exit }')
+[ -n "$wine64_kernel32" ] || {
+  echo "libwine:amd64 does not expose its x86_64 builtin kernel32.dll" >&2
+  exit 72
+}
+[ -n "$wine32_kernel32" ] || {
+  echo "libwine:i386 does not expose its i386 builtin kernel32.dll" >&2
+  exit 73
+}
+wine64_suffix='/x86_64-windows/kernel32.dll'
+wine32_suffix='/i386-windows/kernel32.dll'
+case "$wine64_kernel32" in
+  *"$wine64_suffix") wine64_dll_root=${wine64_kernel32%"$wine64_suffix"} ;;
+  *) echo "unexpected x86_64 Wine builtin DLL path: $wine64_kernel32" >&2; exit 74 ;;
+esac
+case "$wine32_kernel32" in
+  *"$wine32_suffix") wine32_dll_root=${wine32_kernel32%"$wine32_suffix"} ;;
+  *) echo "unexpected i386 Wine builtin DLL path: $wine32_kernel32" >&2; exit 75 ;;
+esac
+[ -d "$wine64_dll_root/x86_64-unix" ] || {
+  echo "Wine x86_64 Unix builtin directory is missing: $wine64_dll_root/x86_64-unix" >&2
+  exit 76
+}
+[ -d "$wine32_dll_root/i386-unix" ] || {
+  echo "Wine i386 Unix builtin directory is missing: $wine32_dll_root/i386-unix" >&2
+  exit 77
+}
+for dll in kernel32.dll kernelbase.dll ntdll.dll; do
+  [ -f "$wine64_dll_root/x86_64-windows/$dll" ] || {
+    echo "Wine x86_64 builtin is missing: $wine64_dll_root/x86_64-windows/$dll" >&2
+    exit 78
+  }
+  [ -f "$wine32_dll_root/i386-windows/$dll" ] || {
+    echo "Wine i386 builtin is missing: $wine32_dll_root/i386-windows/$dll" >&2
+    exit 79
+  }
+done
+# WINEDLLPATH entries are installation/package roots. Wine's loader
+# appends the target architecture's PE and Unix subdirectories itself.
+# The package roots are discovered from libwine:amd64 and libwine:i386 above.
+export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
+printf 'WINE_BUILTIN_DLL_ROOTS=%s\n' "$WINEDLLPATH"
+
+wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
+preserve_prefix=0
+cleanup() {
+  status=$?
+  WINEPREFIX="$wine_prefix" "$wine_server" -k >/dev/null 2>&1 || true
+  if [ "$preserve_prefix" -eq 1 ] || [ "$status" -ne 0 ]; then
+    printf 'WINE_PREFIX_PRESERVED=%s\n' "$wine_prefix" >&2
+    for dll in kernel32.dll kernelbase.dll ntdll.dll; do
+      path="$wine_prefix/drive_c/windows/system32/$dll"
+      if [ -e "$path" ]; then
+        printf 'WINE_PREFIX_FILE_PRESENT=%s\n' "$path" >&2
+      else
+        printf 'WINE_PREFIX_FILE_MISSING=%s\n' "$path" >&2
+      fi
+    done
+    find "$wine_prefix/drive_c/windows" -maxdepth 2 -type f \
+      \( -iname 'kernel32.dll' -o -iname 'kernelbase.dll' -o -iname 'ntdll.dll' \) \
+      -print 2>/dev/null | head -n 30 >&2 || true
+  else
+    rm -rf -- "$wine_prefix"
+  fi
+  return "$status"
+}
+trap cleanup EXIT
+
+# Use Ubuntu's stable wrappers for both prefix initialisation and PE launch.
+# Calling /usr/lib/wine/wine64 directly bypasses the wrapper's loader setup.
+# Force a clean 64-bit prefix and retain loader diagnostics when startup fails.
+export WINEPREFIX="$wine_prefix"
+export WINEARCH=win64
+export WINEDEBUG=+loaddll,+module,+seh
+
+if "$wineboot_binary" --init > "$wine_prefix/wineboot.log" 2>&1; then
+  :
+else
+  preserve_prefix=1
+  echo "wineboot-stable failed while initialising the 64-bit prefix" >&2
+  tail -n 100 "$wine_prefix/wineboot.log" >&2 || true
+  exit 54
+fi
+
+# Wine's built-in cmd.exe is a Windows PE shipped by Wine; invoking "ver"
+# exercises the x86-64 Windows loader without a user-supplied executable.
+if "$wine_command" cmd /c ver > "$wine_prefix/cmd.log" 2>&1; then
+  :
+else
+  preserve_prefix=1
+  echo "wine-stable could not execute its built-in Windows cmd.exe" >&2
+  tail -n 120 "$wine_prefix/cmd.log" >&2 || true
+  exit 55
+fi
+if ! grep -Fq 'Microsoft Windows' "$wine_prefix/cmd.log"; then
+  preserve_prefix=1
+  echo "Wine cmd.exe did not return a Microsoft Windows version banner" >&2
+  tail -n 120 "$wine_prefix/cmd.log" >&2 || true
+  exit 59
+fi
+
+cmd_banner=$(grep -m 1 -F 'Microsoft Windows' "$wine_prefix/cmd.log" | tr -d '\r')
+printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
+printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
+printf 'WINE_COMMAND=%s\n' "$wine_command"
+printf 'WINEDLLPATH=%s\n' "$WINEDLLPATH"
+printf 'WINDOWS_PE_BANNER=%s\n' "$cmd_banner"
+GUEST
+)
+
+log "Executing Wine's built-in x86-64 Windows cmd.exe under FEX."
+output=$("$FEXBASH" -c "$GUEST_COMMAND" 2>&1) || fail "Wine could not execute its built-in Windows PE: $output"
+printf '%s\n' "$output"
+grep -Fqx 'FEX_GUEST_ARCH=x86_64' <<< "$output" || fail "FEX guest did not report x86_64."
+grep -Eq '^WINE_GUEST_VERSION=wine-9\.' <<< "$output" || fail "Wine 9.x version marker is missing."
+grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' <<< "$output" || fail "Windows PE version banner is missing."
+log "PASS: Wine executed its built-in Windows cmd.exe PE under FEX."
+log "This does not test Direct3D 12, VKD3D-Proton, game launch, or GTA VI."
+PESMOKE
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-windows-pe-smoke"
+
+cat > "$ROOTFS/usr/local/bin/vexrock-runtime-check" <<'CHECK'
+#!/usr/bin/env bash
+set -u
+
+printf '%s\n' 'VexRock runtime capability report'
+printf 'Host: '
+. /etc/os-release
+printf '%s (%s)\n' "${PRETTY_NAME:-unknown}" "${VERSION_CODENAME:-unknown}"
+printf 'Architecture: '
+dpkg --print-architecture
+printf '\nRuntime policy:\n'
+if [ -r /etc/vexrock/runtime-policy.conf ]; then
+  # shellcheck source=/dev/null
+  . /etc/vexrock/runtime-policy.conf
+  printf '  FEX host: %s\n' "${VEXROCK_FEX:-unknown}"
+  printf '  x86-64 guest RootFS: %s\n' "${VEXROCK_FEX_ROOTFS:-unknown}"
+else
+  printf '  MISSING  /etc/vexrock/runtime-policy.conf\n'
+fi
+
+printf '\nTool availability:\n'
+for tool in FEX FEXBash FEXLoader FEXRootFSFetcher FEXServer patchelf readelf ldd sudo mount umount mountpoint chroot vexrock-setup-fex-rootfs vexrock-fex-guest-chroot vexrock-install-guest-wine vexrock-wine-smoke vexrock-windows-pe-smoke wine wine64 gamemoderun vulkaninfo; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    printf '  PRESENT  %s\n' "$tool"
+  else
+    printf '  MISSING  %s\n' "$tool"
+  fi
+done
+
+printf '\nFEX guest RootFS status:\n'
+if command -v vexrock-setup-fex-rootfs >/dev/null 2>&1 && vexrock-setup-fex-rootfs --status; then
+  printf '  READY  per-user Ubuntu 24.04 x86-64 guest\n'
+else
+  printf '  ACTION  run vexrock-setup-fex-rootfs as the gaming user\n'
+fi
+
+printf '\\nFEX guest package-management status:\\n'
+if command -v vexrock-fex-guest-chroot >/dev/null 2>&1 && vexrock-fex-guest-chroot --status; then
+  printf '  READY  official FEX chroot dependencies available\\n'
+else
+  printf '  ACTION  inspect missing host tools or guest chroot.py dependencies\\n'
+fi
+
+printf '\nVulkan device/driver summary:\n'
+if command -v vulkaninfo >/dev/null 2>&1; then
+  vulkaninfo --summary
+  result=$?
+  if [ "$result" -ne 0 ]; then
+    printf 'ERROR: Vulkan enumeration failed with exit code %s\n' "$result" >&2
+    exit "$result"
+  fi
+else
+  printf 'ERROR: vulkaninfo is not installed\n' >&2
+  exit 1
+fi
+
+printf '\nThis report does not validate mesh shaders, VKD3D-Proton feature limits, KFD/HIP execution, or game compatibility.\n'
+CHECK
+chmod 0755 "$ROOTFS/usr/local/bin/vexrock-runtime-check"
+
+log "Installed VexRock diagnostic layer for release=$RELEASE family=$LINUXFAMILY board=$BOARD desktop=$BUILD_DESKTOP."
+log "Installed FEX ARM64 host/WoW64 modules, writable guest setup, and official chroot.py package-management wrapper; ARM64EC Wine, Windows Wine/Proton, and VKD3D-Proton remain pending separate qualification."
