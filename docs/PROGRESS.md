@@ -698,3 +698,10 @@ The two extracted artifacts are validation evidence only. This does not authoriz
 - Replaced only the embedded `PESMOKE` heredoc in `scripts/vexrock-customize-image.sh` with the exact tracked `scripts/vexrock-windows-pe-smoke.sh` contents. The customizer fixture already performs a byte-for-byte comparison between the embedded installed command and tracked source; it remains enabled and was not relaxed.
 - Added the PE/CLI scripts, relevant package/RootFS helpers, the customizer and their shell fixtures to the focused FEX workflow's path filters. A change to one of these runtime helpers must now schedule both the normal shell validation and the native ARM64 FEX/Wine workflow.
 - The FEX run [#50522298717](https://github.com/HelaFaye/VexRock/actions/runs/50522298717) was started on the prior head and does not validate this embedded-helper fix. Current validation branch head after the correction is `857f0009399ce232d9c08c8376ad89642ec84dd3`; a new exact-head run is required.
+
+
+## 2026-12-19 — pre-create Wine prefix drive mappings
+
+The detailed run [#50522423500](https://github.com/HelaFaye/VexRock/actions/runs/50522423500) proves that Wine 9.0's package manifests and the x86_64/i386 `kernel32.dll` files are present and readable in the guest. The loader then tries the expected PE paths through `Z:\\usr\\lib\\...`, but the new prefix's `dosdevices/z:` mapping is not yet available during the first `wineboot --init` loader bootstrap. This is distinct from a missing package or a wrong `WINEDLLPATH`.
+
+The disposable PE smoke prefix now creates the standard `dosdevices/c:` relative link to `../drive_c` and `dosdevices/z:` root link to `/` before invoking `wineboot-stable --init`. It verifies that Z: resolves to the guest root and that the Z:-mapped amd64 and i386 `kernel32.dll` paths are readable. The image-customizer embedded helper is synchronized byte-for-byte with the tracked script, and the shell fixture asserts these mappings are established. This is a source-backed hypothesis to test, not a claimed fix: the focused native ARM64 FEX/Wine rerun must execute cmd.exe and print its Windows version banner before the PE gate can pass.
