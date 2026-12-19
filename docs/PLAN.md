@@ -59,6 +59,7 @@
 - [x] Integrate the VexRock image build entry point with the pinned `mi50-arm` builder through the verified downstream overlay contract (`scripts/build-vexrock-image.sh`). Keep Armbian/kernel/firmware source pins owned by the shared core rather than introducing a competing VexRock AMDGPU/KFD stack.
 - [x] Add the VexRock downstream user-space customizer, build wrapper, and fixture tests. The package set includes Vulkan diagnostics, XWayland, GameMode, squashfs-tools, and version-pinned FEX ARM64 host packages; per-user x86-64 guest provisioning is implemented and tested with a mock fetcher; Windows Wine/Proton and VKD3D-Proton remain pending qualification.
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, and current Armbian board metadata; run script checks on x64 and native ARM64 GitHub-hosted runners.
+- [ ] Run the pinned RK3588 DDR parameter extractor in x86_64 and ARM64 userspace under QEMU; treat this strictly as extractor portability/reproducibility, not emulation of RK3588 DDR firmware.
 - [ ] Add cross-builds or kernel configuration/build checks after the Armbian framework and patch baseline are pinned.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.
