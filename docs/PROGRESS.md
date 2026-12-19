@@ -7,7 +7,7 @@
 - Corrected the next PE-smoke candidate to pass the package-discovered `x86_64-windows` and `i386-windows` directories themselves through `WINEDLLPATH`, print the selected paths, and keep the image-customizer embedded copy byte-for-byte synchronized with the source script.
 - Updated fixture assertions to require the exact architecture-specific directories. Fresh x64/ARM64 CI and the real Wine PE smoke are pending; no Windows PE or OpenEra CLI launch success is claimed.
 - Updated the separate OpenEra CLI Wine helper to use the same package-derived `x86_64-windows` and `i386-windows` PE builtin directories as the generic Windows-PE smoke. It now logs the resolved paths; fixture assertions check those exact directories. Corrected escaped newline output in the CLI helper. The fresh PR #13 exact-head run is queued; neither PE nor CLI execution is green yet.
-- OpenEra PR #16 adds native C++ lowering and regression coverage for both `ds_mskor_b32` and `ds_mskor_rtn_b32`; the non-return form does not write VDST, while the `_rtn` form returns the pre-operation value. VexRock CI now has a dedicated MSVC + C++ Core Check + Catch2 job pinned to the exact PR head; its result is pending.
+- OpenEra PR #16 adds native C++ lowering and regression coverage for both `ds_mskor_b32` and `ds_mskor_rtn_b32`; the non-return form does not write VDST, while the `_rtn` form returns the pre-operation value. A fixture review caught that DS instruction operands are raw 8-bit VGPR indices, not VOP source-code values; corrected the new test to use raw indices at exact head `2b586be4c145031db3fcff6994376ed0947c84d1`. VexRock's dedicated Windows MSVC + C++ Core Check + Catch2 job now pins that correction; its result is pending.
 
 ## 2026-12-15 — Initial repository audit
 
