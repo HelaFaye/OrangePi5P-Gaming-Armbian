@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-19 — LDS byte/halfword store candidate
+
+- OpenEra PR #18 adds `ds_write_b8` translation and changes byte/halfword masked stores to a compare-exchange retry loop so adjacent subword writes do not clobber each other through separate atomic AND/OR operations.
+- Catch2 covers `ds_write_b8`, `ds_write_b16`, and `ds_write_b16_d16_hi`, including the byte/halfword masks and high-half source extraction.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #18 head `a4fa14ef99c28332957dfabb1c7109e9e9468dad`; exact-head CI and DXC result are pending.
+
 ## 2026-12-19 — Parallel LDS compare-store candidate
 
 - OpenEra PR #17 adds native C++ lowering for `ds_cmpst_b32` while preserving the existing `ds_cmpst_rtn_b32` return behavior; Catch2 coverage verifies that only the return encoding writes VDST.
