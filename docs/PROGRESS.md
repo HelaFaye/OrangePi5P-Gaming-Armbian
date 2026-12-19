@@ -546,3 +546,13 @@ Exact-head workflow [50009634035](https://github.com/HelaFaye/OrangePi5P-Gaming-
 - both jobs uploaded separate baseline extraction evidence artifacts with checksums recorded by GitHub.
 
 The two extracted artifacts are validation evidence only. This does not authorize redistributing the proprietary DDR binary, prove Rockchip agreement coverage for another platform, establish RowHammer mitigation, or qualify physical RK3588 memory safety. Do not modify or package the firmware as part of this PR.
+
+
+## 2026-12-19 — licensing closeout candidate integration
+
+- Integrated VexRock licensing closeout PR #7, head `6121fdc7e5089d4018171db696207195c745c7ca`, into `integration/all-open-prs-20261219` using a two-parent candidate-branch commit. This is candidate-only and does not merge into `main`.
+- Expanded `docs/LICENSING.md` to distinguish proposed Apache-2.0 coverage for rights-cleared VexRock-owned work from Armbian GPL-2.0, Linux-derived GPL-2.0-only code, U-Boot file-level conditions, the Rockchip DDR binary agreement, the separate extractor source license, per-file firmware terms, distribution package licenses, and the independent `mi50-arm` project scope.
+- The policy remains an inventory/recommendation: no operative root license, bulk SPDX declaration, Rockchip binary, AMD firmware, image SBOM, or release notice bundle was added.
+- Updated the repository identifier in the licensing document to the canonical `HelaFaye/VexRock` repository name.
+- PR #8's read-only DDR audit source is present in this candidate branch from the earlier integration commit. The original PR remains open because GitHub rejected retargeting it after finding no new commits between its head and the candidate base; do not report that PR as merged.
+- No DDR firmware was changed or packaged. The x86-64 and ARM64/QEMU extraction checks validate the read-only userspace extractor and pinned inputs only, not RK3588 DRAM behavior or physical RowHammer mitigation.
