@@ -142,3 +142,15 @@ A release must not be described as MI50-supported until the exact target has pas
 
 - [x] Remove the inaccurate `noexcept` contract from best-effort cleanup while retaining internal exception containment.
 - [ ] Re-run MSVC + C++ Core Check + Catch2 at `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
+
+
+## 2026-12-18 — LocalProfileStore integration
+
+- [x] Add a persistent OpenEra-local profile catalog with stable UUIDv4 IDs.
+- [x] Validate display labels and profile IDs before storage/path construction.
+- [x] Persist explicit selected-profile state atomically.
+- [x] Add Catch2 tests for persistence, enumeration, selection, validation, and corruption.
+- [x] Add an independent VexRock Windows MSVC + C++ Core Check candidate job at `2eb401d38c8c38a59ae53fa1ceba8cd3d61d7fa0`.
+- [ ] Pass the new LocalProfileStore Windows build and Catch2 suite.
+- [ ] Pass the updated LocalSaveStore candidate `1e96f5e11ca67b4e6504fe74de383ebcdde85016` and the updated DS_PERMUTE candidate `f7edeb50be8434f1cc3123a4623bbef6e93db657`.
+- [ ] Integrate LocalProfileStore as the profile namespace provider for LocalSaveStore only after both PRs pass review and CI.
