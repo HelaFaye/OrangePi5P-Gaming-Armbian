@@ -497,6 +497,45 @@ jobs:
           ctest --test-dir build --output-on-failure --no-tests=error -C Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+  openera-focused-regressions-windows-build:
+    name: Build and test OpenEra focused regression candidates (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - candidate: wave32-logical-subwaves
+            ref: 5d7db1fb3d2eb7225b8a074df360c4c0d13db061
+            path: OpenEra-Wave32Regression
+          - candidate: null-analytics-output
+            ref: af57dfa539e45c9d8cfa83184c8daac055d15ba2
+            path: OpenEra-AnalyticsRegression
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra regression candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: ${{ matrix.ref }}
+          path: ${{ matrix.path }}
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: ${{ matrix.path }}
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   openera-vop3-cmpx-windows-build:
     name: Build and test OpenEra VOP3 cmpx candidate (Windows x64)
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
