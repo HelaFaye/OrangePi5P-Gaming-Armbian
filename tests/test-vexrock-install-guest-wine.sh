@@ -29,7 +29,7 @@ grep -Fq -- '--command ' "$VEXROCK_WINE_LOG" || fail "Wine installation was not 
 grep -Fq "WINE_VERSION='9.0~repack-4build3'" "$VEXROCK_WINE_COMMAND" || fail "Wine version was not explicitly pinned"
 grep -Fq 'dpkg --add-architecture i386' "$VEXROCK_WINE_COMMAND" || fail "Wine i386 multiarch is not enabled"
 grep -Fq '"wine32:i386=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "pinned wine32:i386 runtime package request missing"
-grep -Fq "dpkg-query -W -f='${Version}' 'wine32:i386'" "$VEXROCK_WINE_COMMAND" || fail "Wine i386 package version is not verified"
+grep -Fq "dpkg-query -W -f='\${Version}' 'wine32:i386'" "$VEXROCK_WINE_COMMAND" || fail "Wine i386 package version is not verified"
 grep -Fq '"wine=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "pinned Wine standard-suite package request missing"
 grep -Fq '"wine64=$WINE_VERSION"' "$VEXROCK_WINE_COMMAND" || fail "pinned wine64 package request missing"
 grep -Fq 'command -v wine-stable' "$VEXROCK_WINE_COMMAND" || fail "packaged Wine command wrapper is not validated"
