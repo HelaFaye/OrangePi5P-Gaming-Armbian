@@ -64,6 +64,48 @@ wine_version=$(printf '%s\n' "$wine_output" | grep -Eo 'wine-9\.[0-9]+' | tail -
   exit 58
 }
 
+wine64_kernel32=$(dpkg-query -L libwine:amd64 | awk '$0 ~ /\/x86_64-windows\/kernel32\.dll$/ { print; exit }')
+wine32_kernel32=$(dpkg-query -L libwine:i386 | awk '$0 ~ /\/i386-windows\/kernel32\.dll$/ { print; exit }')
+[ -n "$wine64_kernel32" ] || {
+  echo "libwine:amd64 does not expose its x86_64 builtin kernel32.dll" >&2
+  exit 72
+}
+[ -n "$wine32_kernel32" ] || {
+  echo "libwine:i386 does not expose its i386 builtin kernel32.dll" >&2
+  exit 73
+}
+wine64_suffix='/x86_64-windows/kernel32.dll'
+wine32_suffix='/i386-windows/kernel32.dll'
+case "$wine64_kernel32" in
+  *"$wine64_suffix") wine64_dll_root=${wine64_kernel32%"$wine64_suffix"} ;;
+  *) echo "unexpected x86_64 Wine builtin DLL path: $wine64_kernel32" >&2; exit 74 ;;
+esac
+case "$wine32_kernel32" in
+  *"$wine32_suffix") wine32_dll_root=${wine32_kernel32%"$wine32_suffix"} ;;
+  *) echo "unexpected i386 Wine builtin DLL path: $wine32_kernel32" >&2; exit 75 ;;
+esac
+[ -d "$wine64_dll_root/x86_64-unix" ] || {
+  echo "Wine x86_64 Unix builtin directory is missing: $wine64_dll_root/x86_64-unix" >&2
+  exit 76
+}
+[ -d "$wine32_dll_root/i386-unix" ] || {
+  echo "Wine i386 Unix builtin directory is missing: $wine32_dll_root/i386-unix" >&2
+  exit 77
+}
+for dll in kernel32.dll kernelbase.dll ntdll.dll; do
+  [ -f "$wine64_dll_root/x86_64-windows/$dll" ] || {
+    echo "Wine x86_64 builtin is missing: $wine64_dll_root/x86_64-windows/$dll" >&2
+    exit 78
+  }
+  [ -f "$wine32_dll_root/i386-windows/$dll" ] || {
+    echo "Wine i386 builtin is missing: $wine32_dll_root/i386-windows/$dll" >&2
+    exit 79
+  }
+done
+# WINEDLLPATH is a colon-separated list of installation roots; Wine resolves
+# the x86_64-windows/i386-windows and matching Unix subdirectories from them.
+export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
+
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
 preserve_prefix=0
 cleanup() {
@@ -127,6 +169,7 @@ printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
 printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
 printf 'WINE_COMMAND=%s\n' "$wine_command"
+printf 'WINEDLLPATH=%s\n' "$WINEDLLPATH"
 printf 'WINDOWS_PE_BANNER=%s\n' "$cmd_banner"
 GUEST
 )
