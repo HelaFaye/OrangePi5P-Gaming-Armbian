@@ -67,3 +67,8 @@ MI50 gfx906 is not an RDNA2 GPU. OpenEra's RDNA2-to-DXIL recompiler does not by 
 ## Current result
 
 No local GTA VI execution path is currently demonstrated. OpenEra is a concrete upstream research candidate, but its Windows x64 host assumptions, early GameCore API coverage, incomplete D3D12.x translation, MI50 graphics gap, and encrypted-package exclusion are significant blockers. The next bounded experiment is the focused exact-head workflow: build/test OpenEra `94d9e20af5ddf04fd8ec5bc4037f1588d0a4b5d5` with MSVC + C++ Core Check, then run the native ARM64 FEX guest, Wine version, built-in Windows PE, and OpenEra CLI `--help` gates in order. A successful CLI smoke would still prove process startup only; graphics, GameCore title loading, physical-board behavior, and GTA VI remain separate unqualified gates.
+
+
+## 2026-12-19 — Wine 9.0 PE loader path correction
+
+Wine 9.0 uses `WINEDLLPATH` for Unix-side builtin library search, but its PE builtin fallback separately reads `WINEDLLDIR0`, `WINEDLLDIR1`, and subsequent numbered roots, appending the architecture-specific PE directory to each. The previous candidate supplied the package roots through `WINEDLLPATH` but omitted the PE-specific environment variables; Wine consequently failed to locate `kernel32.dll` during prefix initialization. The updated smoke exports the amd64 and i386 package roots through both interfaces. It must be rerun on native ARM64 before Windows PE or OpenEra CLI startup can be claimed.

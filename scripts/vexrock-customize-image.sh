@@ -751,11 +751,14 @@ for dll in kernel32.dll kernelbase.dll ntdll.dll; do
     exit 79
   }
 done
-# WINEDLLPATH entries are installation/package roots. Wine's loader
-# appends the target architecture's PE and Unix subdirectories itself.
-# The package roots are discovered from libwine:amd64 and libwine:i386 above.
+# WINEDLLPATH feeds Wine's Unix builtin-library lookup.
+# The PE builtin loader uses WINEDLLDIR<n> and appends its PE architecture
+# directory (x86_64-windows or i386-windows) to each root.
 export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
-printf 'WINE_BUILTIN_DLL_ROOTS=%s\n' "$WINEDLLPATH"
+export WINEDLLDIR0="$wine64_dll_root"
+export WINEDLLDIR1="$wine32_dll_root"
+printf 'WINEDLLPATH=%s\n' "$WINEDLLPATH"
+printf 'WINE_BUILTIN_DLL_DIRS=%s\n' "$WINEDLLDIR0:$WINEDLLDIR1"
 
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
 preserve_prefix=0

@@ -1,3 +1,10 @@
+## 2026-12-19 — Wine 9 PE builtin directory search follow-up
+
+- Native ARM64 FEX run [#50519439982](https://github.com/HelaFaye/VexRock/actions/runs/50519439982), with OpenEra `e8bfac353779d4bb6e95e1916d9599f379332912`, passed the Windows x64 build/CTest, provisioned the pinned Ubuntu 24.04 x86-64 guest, installed Wine 9.0 amd64 and i386 packages, and passed the Wine version smoke. The generic Windows PE smoke then failed during prefix initialization because Wine could not locate builtin `kernel32.dll`; OpenEra CLI was correctly not attempted.
+- Verified Wine 9.0 source: `WINEDLLPATH` feeds the Unix loader's shared-library lookup, whereas the PE builtin fallback loop reads `WINEDLLDIR0`, `WINEDLLDIR1`, ... and appends the PE architecture subdirectory itself (`x86_64-windows` or `i386-windows`). The previous candidate set only `WINEDLLPATH`; it did not populate the PE loader roots.
+- Updated the PE smoke, OpenEra CLI smoke and embedded image-customizer PE helper to export `WINEDLLDIR0` from `libwine:amd64` and `WINEDLLDIR1` from `libwine:i386`, while retaining `WINEDLLPATH` for Unix libraries. Fixtures now require both interfaces and the reported PE-root pair.
+- This is a source-backed correction awaiting a fresh native ARM64 run; Windows PE execution and OpenEra CLI startup are still unpassed. No D3D12/VKD3D-Proton, MI50, physical board or GTA VI qualification is claimed.
+
 ## 2026-12-19 — OpenEra exact-head pin corrected after syntax regression
 
 - OpenEra integration head `7bd6b543f59daa315edca238f5f23e4b3733c11d` attempted to add the explicit `noexcept` guarantee to the private save-update constructor but duplicated the specifier on its definition. Clang-CL run [#50518862041](https://github.com/HelaFaye/OpenEra/actions/runs/50518862041) stopped at the syntax error; its MSVC and clang-tidy jobs were left running.

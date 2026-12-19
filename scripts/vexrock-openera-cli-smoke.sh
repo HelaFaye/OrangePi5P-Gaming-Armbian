@@ -91,9 +91,12 @@ for dll in kernel32.dll kernelbase.dll ntdll.dll; do
     exit 79
   }
 done
-# WINEDLLPATH takes package/search roots; Wine appends its architecture
-# specific PE and Unix directories while resolving builtin modules.
+# WINEDLLPATH feeds Wine's Unix builtin-library lookup.
+# The PE builtin loader uses WINEDLLDIR<n> and appends its PE architecture
+# directory (x86_64-windows or i386-windows) to each root.
 export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
+export WINEDLLDIR0="$wine64_dll_root"
+export WINEDLLDIR1="$wine32_dll_root"
 
 wine_prefix=$(mktemp -d /tmp/vexrock-openera-wine.XXXXXX)
 preserve_prefix=0
@@ -137,6 +140,7 @@ printf '%s\n' "$output" | grep -Fq 'openera run <title folder>' || {
 printf 'FEX_GUEST_ARCH=%s\n' "$guest_arch"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
 printf 'WINEDLLPATH=%s\n' "$WINEDLLPATH"
+printf 'WINE_BUILTIN_DLL_DIRS=%s\n' "$WINEDLLDIR0:$WINEDLLDIR1"
 printf 'OPENERA_CLI_HELP=passed\n'
 GUEST
 )
