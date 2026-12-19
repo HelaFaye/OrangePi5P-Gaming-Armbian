@@ -8,6 +8,15 @@ on:
       - "docs/GTA-VI-FEASIBILITY.md"
       - "docs/PLAN.md"
       - "docs/PROGRESS.md"
+      - "scripts/vexrock-windows-pe-smoke.sh"
+      - "scripts/vexrock-openera-cli-smoke.sh"
+      - "scripts/vexrock-install-guest-wine.sh"
+      - "scripts/vexrock-setup-fex-rootfs.sh"
+      - "scripts/vexrock-fex-guest-chroot.sh"
+      - "scripts/vexrock-customize-image.sh"
+      - "tests/test-vexrock-windows-pe-smoke.sh"
+      - "tests/test-vexrock-openera-cli-smoke.sh"
+      - "tests/test-vexrock-install-guest-wine.sh"
   workflow_dispatch:
 
 permissions:
