@@ -657,3 +657,10 @@ The two extracted artifacts are validation evidence only. This does not authoriz
 - Updated this PR's Windows build input to exact OpenEra aggregate candidate `7bd6b543f59daa315edca238f5f23e4b3733c11d`. This includes all integrated work and the new Core Check/test corrections.
 - The Windows build must pass before the dependent native ARM64 FEX + Wine CLI launch job runs. The earlier failure and skipped FEX job are not a validation pass.
 - The new exact-head workflow run is required; this change does not qualify a game title, MI50 hardware, D3D12/VKD3D-Proton, or production distro image.
+
+
+### OpenEra aggregate validation pin correction
+
+- The intermediate OpenEra candidate `7bd6b543f59daa315edca238f5f23e4b3733c11d` had a duplicate `noexcept` token in the out-of-line `LocalSaveStore::Update` constructor definition from concurrent changes. OpenEra fixed it in `e8bfac353779d4bb6e95e1916d9599f379332912`; the header and definition now each have one `noexcept`.
+- Updated the combined OpenEra Windows build input in this validation branch to `e8bfac353779d4bb6e95e1916d9599f379332912`. Re-run Windows build and CTest on this exact pin before attempting the dependent ARM64 FEX/Wine CLI smoke.
+- The prior run against the older pin was superseded; its failure is not evidence about this updated candidate.
