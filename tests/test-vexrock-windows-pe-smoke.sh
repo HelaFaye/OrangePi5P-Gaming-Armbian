@@ -54,7 +54,8 @@ grep -Fq "grep -Eo 'wine-9" "$VEXROCK_PE_SMOKE_COMMAND" || fail "PE smoke does n
 sh -n "$VEXROCK_PE_SMOKE_COMMAND" || fail "guest PE command is not valid POSIX shell"
 if grep -Fq '<<<' "$VEXROCK_PE_SMOKE_COMMAND"; then fail "guest command uses Bash-only here-string syntax"; fi
 grep -Fq 'WINEARCH=win64' "$VEXROCK_PE_SMOKE_COMMAND" || fail "64-bit Wine prefix is not forced"
-grep -Fq 'WINEDEBUG=+loaddll,+module,+seh' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine loader diagnostics are not enabled"
+grep -Fq 'WINEDEBUG=+file,+loaddll,+module,+seh' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine file and loader diagnostics are not enabled"
+grep -Fq 'print_builtin_lookup_trace' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine builtin lookup failures are not traced"
 grep -Fq -- '--init' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix initialisation is missing"
 grep -Fq 'WINE_PREFIX_PRESERVED=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "failed prefix preservation is missing"
 grep -Fq 'wineserver-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine server cleanup wrapper is not used"
