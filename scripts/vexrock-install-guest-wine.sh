@@ -18,19 +18,28 @@ CHROOT=${VEXROCK_FEX_CHROOT:-vexrock-fex-guest-chroot}
 command -v "$CHROOT" >/dev/null 2>&1 || fail "vexrock-fex-guest-chroot is missing."
 "$CHROOT" --check || fail "the writable x86-64 FEX guest is not ready."
 
-# Ubuntu Noble's official amd64 Wine standard-suite and 64-bit loader version.
-# This is a baseline Wine runtime for the FEX x86-64 guest, not Proton and not
-# the ARM64EC/WoW64 DLL package installed on the host.
+# Ubuntu Noble's official amd64 Wine standard-suite and matching i386 loader.
+# Wine's wine64 package recommends wine32; --no-install-recommends intentionally
+# omits recommendations, so request the i386 loader explicitly. This is the
+# x86-64 FEX guest runtime, not Proton or the ARM64EC/WoW64 host DLL package.
 WINE_VERSION="9.0~repack-4build3"
 GUEST_COMMAND=$(cat <<'GUEST'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 WINE_VERSION='9.0~repack-4build3'
+dpkg --add-architecture i386
 apt-get update
 apt-get install -y --no-install-recommends \
   "wine=$WINE_VERSION" \
   "wine64=$WINE_VERSION" \
-  "wine64-preloader=$WINE_VERSION"
+  "wine64-preloader=$WINE_VERSION" \
+  "wine32:i386=$WINE_VERSION"
+
+wine32_version=$(dpkg-query -W -f='${Version}' 'wine32:i386')
+[[ "$wine32_version" == "$WINE_VERSION" ]] || {
+  echo "Wine i386 loader version mismatch: $wine32_version" >&2
+  exit 1
+}
 
 wine_binary=$(dpkg-query -L wine64 | awk '$0 == "/usr/lib/wine/wine64" {print; exit}')
 [[ -n "$wine_binary" && -x "$wine_binary" ]] || {
@@ -59,10 +68,11 @@ wine_version=$(grep -Eo 'wine-9\.[0-9]+' <<< "$wine_output" | tail -n 1)
 printf 'WINE_COMMAND=%s\n' "$wine_command"
 printf 'WINEBOOT_BINARY=%s\n' "$wineboot_binary"
 printf 'WINE_GUEST_VERSION=%s\n' "$wine_version"
+printf 'WINE32_GUEST_VERSION=%s\n' "$wine32_version"
 GUEST
 )
 
-log "Installing Ubuntu Noble amd64 Wine standard suite and wine64 loader $WINE_VERSION inside the guest."
+log "Installing pinned Wine 9.0 amd64 + i386 loaders inside the writable x86-64 guest."
 "$CHROOT" --command "$GUEST_COMMAND"
 log "PASS: the guest package command completed and its wine64 loader reported a version."
 log "This does not install Proton, VKD3D-Proton, Steam, or qualify any Windows application."
