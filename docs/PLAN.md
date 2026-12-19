@@ -42,7 +42,7 @@
 - [x] Add `vexrock-fex-smoke` to run `FEXBash -c` against the configured guest and require `uname -m` to report `x86_64`; fixture tests cover the wrapper. Actual execution against the downloaded guest on Orange Pi remains a hardware/user-space validation step.
 - [x] Add `vexrock-fex-guest-chroot` using FEX's official `chroot.py` package-management path, and `vexrock-install-guest-wine` to install pinned Ubuntu Noble amd64 `wine` standard-suite, `wine64`, and `wine64-preloader` in the writable guest. Fixture tests validate command delegation and status propagation; actual guest package download/install and execution run through ARM64 CI.
 - [x] Add `vexrock-wine-smoke` to run the installed x86-64 `wine64 --version` under FEX and require a Wine 9.x result. This validates Wine startup only; a real Windows PE launch and D3D12 test remain pending on the board.
-- [x] Add `vexrock-windows-pe-smoke` to run Wine's built-in `cmd.exe /c ver` under FEX and require a `Microsoft Windows` version banner. The CI fixture is mocked. First real run found that Wine's temporary prefix needed explicit initialization; the smoke now invokes `wineboot-stable --init` before PE execution, pending exact-head CI. No Windows PE success is claimed yet.
+- [x] Add `vexrock-windows-pe-smoke` to run Wine's built-in `cmd.exe /c ver` under FEX and require a `Microsoft Windows` version banner. The CI fixture is mocked. The first real ARM64 run exposed a null builtin DLL search path. A follow-up candidate now uses the exact package-discovered `x86_64-windows` and `i386-windows` builtin directories in `WINEDLLPATH`; the fresh native ARM64 result is pending. No Windows PE success is claimed yet.
 - [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. Validate the exact RootFS mount and run a synthetic x86-64 Linux program under FEX, then pin/test Windows Wine/Proton.
 - [x] Confirm the intended target is local Xbox Series X|S GameCore, not Windows PC; retain FEX/Wine as generic Windows-PE groundwork only.
 - [x] Audit OpenEra at immutable commit `4512c123b1c4330e91daa361ebd2cc5c04b63573`; record its Windows x64 host limitation, early GameCore API/graphics coverage, GPL-3.0 provenance, and unencrypted-only XVC parser boundary in [GTA-VI feasibility](GTA-VI-FEASIBILITY.md).
@@ -80,6 +80,7 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Preserve the failed prefix and collect Wine loader diagnostics so a remaining `kernel32.dll` failure can be classified from the actual prefix and module-load trace.
 - [x] Extend fixture tests to check wrapper use, 64-bit prefix selection, and diagnostic retention.
 - [ ] Re-run the real FEX/Wine PE test on native ARM64 CI at the new immutable branch head. The wrapper correction is a hypothesis to test, not a demonstrated fix.
+- [x] Align the standalone OpenEra CLI smoke helper to the exact same amd64/i386 builtin PE directories in `WINEDLLPATH`; add fixture assertions and correct log newlines. The actual CLI launch remains gated on a passing Windows-PE smoke.
 
 
 ## 2026-12-18 — Additional OpenEra and Wine test gates
@@ -219,6 +220,8 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add the wave32 logical-subwave and null analytics output regression candidates.
 - [x] Add separate immutable Windows candidate jobs for OpenEra PRs #14 and #15; exact-head results are pending.
 - [x] Confirm exact-head VexRock run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835) passed the Windows OpenEra candidate jobs then wired for PRs #1–13, both shell matrices, workflow lint, and Armbian board metadata.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #16 at immutable SHA `2b586be4c145031db3fcff6994376ed0947c84d1`.
+- [ ] Pass the corrected OpenEra PR #16 DS_MSKOR candidate at `984d6a088b33499ef56aeb0cf7468bfc7a72a15d` through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
 - [ ] Rerun the real ARM64 FEX/Wine Windows-PE smoke after package-derived amd64/i386 Wine builtin roots are exported through `WINEDLLPATH`.
 - [ ] Only after the Windows-PE smoke passes, rerun OpenEra CLI `--help` under FEX + Wine. This still proves process startup only.
 - [ ] Keep MI50 physical hardware, Vulkan/D3D12/VKD3D-Proton, authorized GameCore title input, and GTA VI compatibility as independent unqualified gates.
