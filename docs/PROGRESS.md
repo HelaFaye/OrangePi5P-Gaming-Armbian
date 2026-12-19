@@ -1,3 +1,10 @@
+## 2026-12-19 — OpenEra exact-head LDS regression follow-up
+
+- The previous dedicated validation [#50514525764](https://github.com/HelaFaye/VexRock/actions/runs/50514525764) built OpenEra `f15543036b4a47299fbb46667b97d756a177e121`. Windows MSVC/Core Check completed the build and CTest but the suite reported 360/362 passed. The two failures were translator string assertions: subword output used decimal masks where the tests expected hexadecimal tokens, and the legacy counter test expected base LDS encodings to write VDST despite the GFX10 operand grammar.
+- OpenEra corrected both issues and advanced the integration candidate to `e6a710de7ecc7250780393c422b1a2a6f1ed10c8`. VexRock's focused downstream workflow is now pinned to that immutable SHA. The next Windows build/CTest and dependent FEX/Wine/PE/CLI smoke run are pending.
+- Earlier exact-head validation attempts remain preserved as diagnostic evidence. Workflow concurrency is keyed by the pull-request head SHA and `cancel-in-progress: false`.
+- No physical Orange Pi/MI50, D3D12/VKD3D-Proton, GameCore title, or GTA VI qualification is claimed.
+
 ## 2026-12-19 — OpenEra combined candidate refreshed after compiler and LDS corrections
 
 - OpenEra's combined PR #22 advanced from `a70adbc9a7102c4b1cacf2f3f44c8deecdd37802` through the public-ISA/LLVM LDS VDST correction at `c3d34e33aef9ee656981df2ceb6b56d99b1b41a5`, then fixed the Clang-CL warning-as-error for `Manifest::Blobs` with explicit `.Blobs = {}` initialization.
