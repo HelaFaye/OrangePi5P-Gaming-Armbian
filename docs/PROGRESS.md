@@ -390,3 +390,12 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - Added explicit `ds_nop` handling to the unsigned LDS atomic candidate. It emits no shader operation rather than being reported unsupported.
 - Added `ds_nop` to the unsigned atomic translator test program.
 - Updated immutable candidate to `1fc70eac285a60e64463a3753f9f61d2b55ddfb4`.
+
+
+## 2026-12-19 — FEX + Wine Windows-PE validation
+
+- The VexRock native ARM64 hosted-runner job successfully provisioned the official Ubuntu 24.04 x86-64 FEX guest, ran an x86-64 Linux guest command, installed the pinned Ubuntu Noble Wine 9.0 packages, and passed the Wine version smoke.
+- The first Windows-PE smoke failed during 64-bit prefix initialisation. Wine explicitly reported that `wine32` was missing; `kernel32.dll`, `kernelbase.dll`, and `ntdll.dll` were consequently absent from the incomplete prefix. OpenEra CLI staging and launch were correctly skipped after this failure.
+- Root cause: Noble's `wine64` package recommends the matching `wine32` loader, while the guest installer uses `--no-install-recommends` and had requested only the amd64 packages. Ubuntu Noble publishes `wine32` at the same pinned `9.0~repack-4build3` version.
+- Corrected the guest installer to enable i386 multiarch, explicitly install the matching `wine32:i386` package, and verify its installed version. The Windows-PE smoke now fails early with a precise missing/mismatched-package diagnostic. Added regression assertions and updated the setup documentation.
+- The exact-head rerun is required before marking the Windows-PE and OpenEra-under-Wine/FEX gates green. This test does not qualify Direct3D 12, VKD3D-Proton, a game, or GTA VI.
