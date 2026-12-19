@@ -388,7 +388,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: f7edeb50be8434f1cc3123a4623bbef6e93db657
+          ref: 4b3c63b5177b630f09d7da184e482c32483d884e
           path: OpenEra-DsPermute
 
       - name: Configure, build and test with MSVC + C++ Core Check
