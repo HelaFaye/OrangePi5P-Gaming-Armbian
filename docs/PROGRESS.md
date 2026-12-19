@@ -304,3 +304,13 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - VexRock run [#50251825834](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50251825834) passed board metadata, workflow lint, and both Linux shell matrices. Its Windows save-store job compiled through earlier diagnostics but then failed on bounded file-size casts and raw pointer arithmetic in chunked reads/writes.
 - Updated the local backend to use a checked non-negative file length represented with a same-width bit cast and bounded spans for chunked ReadFile/WriteFile calls. The next exact candidate is `64a29d0cd9c96feec92a7d104dd064614ba86337`.
 - VexRock's independent DS_WRAP_RTN_B32 candidate job remains pinned at `50fa0b43297afb5fb52a1c052905154f3e79c219`.
+
+
+## 2026-12-18 — Parallel LDS shader ports and FEX guest-shell correction
+
+- OpenEra PR #5 now pins the corrected `ds_wrap_rtn_b32` test: DS operand and destination fields are 8-bit VGPR indices, so its fixture now uses raw indices instead of VOP source-code encodings. The returned VGPR assertion also matches OpenEra's active-lane guard.
+- OpenEra PR #6 adds `ds_add_rtn_f32` translation using an LDS compare-exchange retry loop and pre-operation return value. Its independent Windows validation candidate is `3c79efa1eb90d5de610c1330fb2cee6aab5faff2`.
+- The DS_WRAP_RTN_B32 CI candidate is independently pinned at `f034b6851ad18df681b10fc58393eccd0b0aa6e7`; the local save-store CI candidate is `64a29d0cd9c96feec92a7d104dd064614ba86337`.
+- The FEX guest executes command strings through `/bin/sh`, not Bash. Wine version parsing and OpenEra CLI output checks now use POSIX `printf | grep` pipelines. The Wine, PE, and CLI fixture tests capture each guest command, reject here-string syntax, and run `sh -n` over it.
+- The image customizer's embedded Wine and PE helpers are synchronized byte-for-byte with their tracked scripts.
+- The previous CI workflow had a duplicate `openera-ds-wrap-windows-build` YAML job key, which prevented GitHub from creating usable job runs. Removed the duplicate and added a separate DS_ADD job. New pull-request validation is required before treating these changes as tested.
