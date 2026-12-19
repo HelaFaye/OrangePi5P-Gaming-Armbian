@@ -47,7 +47,7 @@ wine_output=$("$wine_command" --version 2>&1) || {
   echo "wine-stable could not report its version" >&2
   exit 66
 }
-wine_version=$(grep -Eo 'wine-9\.[0-9]+' <<< "$wine_output" | tail -n 1)
+wine_version=$(printf '%s\\n' "$wine_output" | grep -Eo 'wine-9\\.[0-9]+' | tail -n 1)
 [ -n "$wine_version" ] || {
   echo "unexpected Wine version output: $wine_output" >&2
   exit 67
@@ -81,12 +81,12 @@ output=$("$wine_command" ./openera.exe --help 2>&1) || {
   printf '%s\n' "$output" >&2
   exit 69
 }
-grep -Fq 'Usage:' <<< "$output" || {
+printf '%s\\n' "$output" | grep -Fq 'Usage:' || {
   echo "OpenEra CLI help banner is missing" >&2
   printf '%s\n' "$output" >&2
   exit 70
 }
-grep -Fq 'openera run <title folder>' <<< "$output" || {
+printf '%s\\n' "$output" | grep -Fq 'openera run <title folder>' || {
   echo "OpenEra run usage line is missing" >&2
   printf '%s\n' "$output" >&2
   exit 71
