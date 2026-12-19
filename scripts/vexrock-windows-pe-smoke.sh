@@ -102,13 +102,48 @@ for dll in kernel32.dll kernelbase.dll ntdll.dll; do
     exit 79
   }
 done
-# WINEDLLPATH entries are installation/package roots. Wine's loader
-# appends the target architecture's PE and Unix subdirectories itself.
-# The package roots are discovered from libwine:amd64 and libwine:i386 above.
+# WINEDLLPATH feeds Wine's Unix builtin-library lookup.
+# The PE builtin loader uses WINEDLLDIR<n> and appends its PE architecture
+# directory (x86_64-windows or i386-windows) to each root.
 export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
-printf 'WINE_BUILTIN_DLL_ROOTS=%s\n' "$WINEDLLPATH"
+export WINEDLLDIR0="$wine64_dll_root"
+export WINEDLLDIR1="$wine32_dll_root"
+printf 'WINEDLLPATH=%s\n' "$WINEDLLPATH"
+printf 'WINE_BUILTIN_DLL_DIRS=%s\n' "$WINEDLLDIR0:$WINEDLLDIR1"
 
 wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
+
+# Wine's PE loader can be asked to resolve builtin files through the prefix's
+# Z: drive before wineboot has completed its first-run drive setup. Pre-create
+# the standard C: and Z: links so those first PE lookups can reach the guest's
+# package files. The links are confined to this disposable prefix.
+mkdir -p "$wine_prefix/dosdevices" "$wine_prefix/drive_c"
+ln -sfn ../drive_c "$wine_prefix/dosdevices/c:"
+ln -sfn ../../.. "$wine_prefix/dosdevices/z:"
+printf 'WINE_PACKAGE_X64_KERNEL32=%s\n' "$wine64_kernel32"
+printf 'WINE_PACKAGE_I386_KERNEL32=%s\n' "$wine32_kernel32"
+printf 'WINE_PREFIX=%s\n' "$wine_prefix"
+printf 'WINE_PREFIX_Z_LINK=%s\n' "$(readlink "$wine_prefix/dosdevices/z:" || true)"
+printf 'WINE_PREFIX_Z_DRIVE=%s\n' "$(readlink -f "$wine_prefix/dosdevices/z:" || true)"
+printf 'WINE_PREFIX_Z_X64_FILE=%s\n' "$(readlink -m "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll")"
+printf 'WINE_PREFIX_Z_I386_FILE=%s\n' "$(readlink -m "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll")"
+ls -ld "$wine_prefix" "$wine_prefix/dosdevices" "$wine_prefix/dosdevices/z:" \
+  /usr /usr/lib /usr/lib/x86_64-linux-gnu /usr/lib/i386-linux-gnu >&2
+stat -Lc 'WINE_PACKAGE_STAT=%a %u:%g %s %n' "$wine64_kernel32" "$wine32_kernel32" >&2
+[ "$(readlink -f "$wine_prefix/dosdevices/z:")" = / ] || {
+  echo "Wine prefix Z: drive does not resolve to the guest root" >&2
+  exit 80
+}
+[ -r "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll" ] || {
+  echo "Wine prefix Z: drive cannot read the x86_64 kernel32.dll package file" >&2
+  stat -L "$wine_prefix/dosdevices/z:/usr/lib/x86_64-linux-gnu/wine/x86_64-windows/kernel32.dll" >&2 || true
+  exit 81
+}
+[ -r "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll" ] || {
+  echo "Wine prefix Z: drive cannot read the i386 kernel32.dll package file" >&2
+  stat -L "$wine_prefix/dosdevices/z:/usr/lib/i386-linux-gnu/wine/i386-windows/kernel32.dll" >&2 || true
+  exit 82
+}
 preserve_prefix=0
 cleanup() {
   status=$?
@@ -138,13 +173,21 @@ trap cleanup EXIT
 # Force a clean 64-bit prefix and retain loader diagnostics when startup fails.
 export WINEPREFIX="$wine_prefix"
 export WINEARCH=win64
-export WINEDEBUG=+loaddll,+module,+seh
+export WINEDEBUG=+file,+loaddll,+module,+seh
+
+print_builtin_lookup_trace() {
+  log_file=$1
+  echo "Wine builtin DLL lookup trace (package roots and kernel32 paths):" >&2
+  grep -Ei 'kernel32|kernelbase|ntdll|x86_64-windows|i386-windows|x86_64-unix|i386-unix|WINEDLLDIR|status=c0000135|err:module|open.*wine' \
+    "$log_file" | tail -n 180 >&2 || true
+}
 
 if "$wineboot_binary" --init > "$wine_prefix/wineboot.log" 2>&1; then
   :
 else
   preserve_prefix=1
   echo "wineboot-stable failed while initialising the 64-bit prefix" >&2
+  print_builtin_lookup_trace "$wine_prefix/wineboot.log"
   tail -n 100 "$wine_prefix/wineboot.log" >&2 || true
   exit 54
 fi
@@ -156,6 +199,7 @@ if "$wine_command" cmd /c ver > "$wine_prefix/cmd.log" 2>&1; then
 else
   preserve_prefix=1
   echo "wine-stable could not execute its built-in Windows cmd.exe" >&2
+  print_builtin_lookup_trace "$wine_prefix/cmd.log"
   tail -n 120 "$wine_prefix/cmd.log" >&2 || true
   exit 55
 fi
