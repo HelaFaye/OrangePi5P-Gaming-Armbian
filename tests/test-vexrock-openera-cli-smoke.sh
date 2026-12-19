@@ -32,6 +32,7 @@ grep -Fqx 'OPENERA_CLI_HELP=passed' "$TMP/out" || fail "OpenEra CLI help marker 
 grep -Fq 'wine-stable' "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "packaged Wine command wrapper is not used"
 grep -Fq "dpkg-query -L libwine:amd64" "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "amd64 Wine builtin package paths are not discovered"
 grep -Fq "dpkg-query -L libwine:i386" "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "i386 Wine builtin package paths are not discovered"
+grep -Fq 'export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"' "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "Wine builtin DLL search path must use package roots"
 grep -Fq 'WINEDLLPATH=' "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "Wine builtin DLL search path is not configured"
 grep -Fq 'x86_64-windows/kernel32.dll' "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "amd64 Wine kernel32 is not validated"
 grep -Fq 'i386-windows/kernel32.dll' "$VEXROCK_OPENERA_SMOKE_COMMAND" || fail "i386 Wine kernel32 is not validated"
