@@ -375,3 +375,11 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - The corrected DS_PERMUTE/BPERMUTE candidate compiled through its prior missing-lane-width issue but then Core Check reported C4189 for the now-obsolete `width` local in `EmitDs`.
 - Removed only the stale declaration; the separate lane-width calculation used by `EmitValuSpecial` remains intact for `v_writelane_b32`.
 - New immutable candidate: `4b3c63b5177b630f09d7da184e482c32483d884e`.
+
+
+## 2026-12-18 — Unsigned LDS 32-bit arithmetic atomics
+
+- OpenEra PR #10 adds `ds_sub_u32`, `ds_sub_rtn_u32`, `ds_rsub_u32`, `ds_rsub_rtn_u32`, `ds_inc_u32`, `ds_inc_rtn_u32`, `ds_dec_u32`, and `ds_dec_rtn_u32`.
+- All variants use an LDS compare-exchange retry loop; RTN forms return the pre-operation word, and non-RTN forms do not write a destination VGPR.
+- INC and DEC use the exact unsigned threshold/underflow rules from AMD's public ISA table.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `98cafda99b7cd2dc54ae9a1b1ec7978825206a83`.
