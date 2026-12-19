@@ -477,6 +477,93 @@ jobs:
           ctest --test-dir build --output-on-failure --no-tests=error -C Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+  openera-ds-mskor-windows-build:
+    name: Build and test OpenEra DS_MSKOR LDS atomic candidate (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra DS_MSKOR candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: 49418e648eee82ad6bb4ef6d038e353519da0233
+          path: OpenEra-DsMskor
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: OpenEra-DsMskor
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  openera-ds-cmpst-windows-build:
+    name: Build and test OpenEra DS_CMPST LDS candidate (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra DS_CMPST candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: ba24512e1a9ede2ebdd8824afbc5e47c0536b446
+          path: OpenEra-DsCmpst
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: OpenEra-DsCmpst
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  openera-ds-subword-stores-windows-build:
+    name: Build and test OpenEra LDS subword-store candidate (Windows x64)
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    runs-on: windows-latest
+    steps:
+      - name: Check out pinned OpenEra LDS subword-store candidate
+        uses: actions/checkout@v7
+        with:
+          repository: HelaFaye/OpenEra
+          ref: a4fa14ef99c28332957dfabb1c7109e9e9468dad
+          path: OpenEra-LdsSubwordStores
+
+      - name: Configure, build and test with MSVC + C++ Core Check
+        shell: pwsh
+        working-directory: OpenEra-LdsSubwordStores
+        run: |
+          . .github/scripts/Enter-VsDevShell.ps1
+          $output = cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1
+          $output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not ($output -match 'C\+\+ Core Check: enabled')) {
+              Write-Error 'C++ Core Check is not enabled.'
+              exit 1
+          }
+          cmake --build build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build --output-on-failure --no-tests=error -C Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   openera-xasync-lifetime-windows-build:
     name: Build and test OpenEra XAsync lifetime candidate (Windows x64)
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')

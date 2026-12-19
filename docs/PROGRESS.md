@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-12-19 — LDS byte/halfword store candidate
+
+- OpenEra PR #18 adds `ds_write_b8` translation and changes byte/halfword masked stores to a compare-exchange retry loop so adjacent subword writes do not clobber each other through separate atomic AND/OR operations.
+- Catch2 covers `ds_write_b8`, `ds_write_b16`, and `ds_write_b16_d16_hi`, including the byte/halfword masks and high-half source extraction.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #18 head `a4fa14ef99c28332957dfabb1c7109e9e9468dad`; exact-head CI and DXC result are pending.
+
+## 2026-12-19 — Parallel LDS compare-store candidate
+
+- OpenEra PR #17 adds native C++ lowering for `ds_cmpst_b32` while preserving the existing `ds_cmpst_rtn_b32` return behavior; Catch2 coverage verifies that only the return encoding writes VDST.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #17 head `ba24512e1a9ede2ebdd8824afbc5e47c0536b446`.
+- This job is intentionally in a separate VexRock PR from the Wine/D S_MSKOR follow-up so its CI run does not cancel the in-flight PR #13 run. The new exact-head CI result is pending.
+
+## 2026-12-19 — Wine builtin DLL search-path follow-up
+
+- Rechecked VexRock exact-head CI run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835): all wired OpenEra Windows MSVC/C++ Core Check/Catch2 jobs, both Linux shell matrices, workflow lint, and Armbian board metadata passed.
+- The native ARM64 FEX job still fails at Wine's builtin `kernel32.dll` lookup before any OpenEra binary is staged or launched. Its Wine trace reports the DLL search path as null.
+- Corrected the next PE-smoke candidate to pass the package-discovered `x86_64-windows` and `i386-windows` directories themselves through `WINEDLLPATH`, print the selected paths, and keep the image-customizer embedded copy byte-for-byte synchronized with the source script.
+- Updated fixture assertions to require the exact architecture-specific directories. Fresh x64/ARM64 CI and the real Wine PE smoke are pending; no Windows PE or OpenEra CLI launch success is claimed.
+- OpenEra PR #16 adds native C++ lowering and regression coverage for both `ds_mskor_b32` and `ds_mskor_rtn_b32`; the non-return form does not write VDST, while the `_rtn` form returns the pre-operation value. VexRock CI now has a dedicated MSVC + C++ Core Check + Catch2 job pinned to the exact PR head; its result is pending.
+
 ## 2026-12-15 — Initial repository audit
 
 - GitHub contents API reported the repository empty.
