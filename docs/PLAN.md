@@ -42,7 +42,7 @@
 - [x] Add `vexrock-fex-smoke` to run `FEXBash -c` against the configured guest and require `uname -m` to report `x86_64`; fixture tests cover the wrapper. Actual execution against the downloaded guest on Orange Pi remains a hardware/user-space validation step.
 - [x] Add `vexrock-fex-guest-chroot` using FEX's official `chroot.py` package-management path, and `vexrock-install-guest-wine` to install pinned Ubuntu Noble amd64 `wine` standard-suite, `wine64`, and `wine64-preloader` in the writable guest. Fixture tests validate command delegation and status propagation; actual guest package download/install and execution run through ARM64 CI.
 - [x] Add `vexrock-wine-smoke` to run the installed x86-64 `wine64 --version` under FEX and require a Wine 9.x result. This validates Wine startup only; a real Windows PE launch and D3D12 test remain pending on the board.
-- [x] Add `vexrock-windows-pe-smoke` to run Wine's built-in `cmd.exe /c ver` under FEX and require a `Microsoft Windows` version banner. The CI fixture is mocked. First real run found that Wine's temporary prefix needed explicit initialization; the smoke now invokes `wineboot-stable --init` before PE execution, pending exact-head CI. No Windows PE success is claimed yet.
+- [x] Add `vexrock-windows-pe-smoke` to run Wine's built-in `cmd.exe /c ver` under FEX and require a `Microsoft Windows` version banner. The CI fixture is mocked. Inspection of Wine 9's Unix loader shows that each `WINEDLLPATH` entry is a package/search prefix: Wine appends architecture-specific `*-windows` and `*-unix` subdirectories itself. The current candidate therefore exports the discovered amd64/i386 package roots, while separately verifying the PE files and both architecture directories. The previous attempt incorrectly supplied the `*-windows` subdirectories directly. The fresh native ARM64 result is pending; no Windows PE success is claimed.
 - [ ] Test Gamescope, xemu, FEX, and any Proton/Wine path individually; record architecture/thunk requirements and limitations. Validate the exact RootFS mount and run a synthetic x86-64 Linux program under FEX, then pin/test Windows Wine/Proton.
 - [x] Confirm the intended target is local Xbox Series X|S GameCore, not Windows PC; retain FEX/Wine as generic Windows-PE groundwork only.
 - [x] Audit OpenEra at immutable commit `4512c123b1c4330e91daa361ebd2cc5c04b63573`; record its Windows x64 host limitation, early GameCore API/graphics coverage, GPL-3.0 provenance, and unencrypted-only XVC parser boundary in [GTA-VI feasibility](GTA-VI-FEASIBILITY.md).
@@ -219,6 +219,20 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add the wave32 logical-subwave and null analytics output regression candidates.
 - [x] Add separate immutable Windows candidate jobs for OpenEra PRs #14 and #15; exact-head results are pending.
 - [x] Confirm exact-head VexRock run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835) passed the Windows OpenEra candidate jobs then wired for PRs #1–13, both shell matrices, workflow lint, and Armbian board metadata.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #16 at immutable SHA `49418e648eee82ad6bb4ef6d038e353519da0233`.
+- [ ] Pass the OpenEra PR #16 `DS_MSKOR_B32`/`DS_MSKOR_RTN_B32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
+- [x] Add a separate VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #17 at immutable SHA `357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54`.
+- [ ] Pass the OpenEra PR #17 `DS_CMPST_B32`/`DS_CMPST_RTN_B32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #18 at immutable SHA `674b540d77b9df7b6cf1eb80e294993a03341372`.
+- [ ] Pass the OpenEra PR #18 `DS_WRITE_B8`/`DS_WRITE_B16` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #19 at immutable SHA `2e99dbd9c5bad4f85e71fc7432099198624c1b88`.
+- [ ] Pass the OpenEra PR #19 `DS_READ_I8/U8/I16/U16` and D16 candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #20 at immutable SHA `0a74ba811cefc1b5f57ad17e8102dead064fd269`.
+- [ ] Pass the OpenEra PR #20 `DS_SUB_U32`/`DS_SUB_RTN_U32` candidate through Windows MSVC + C++ Core Check + Catch2; compile generated HLSL with DXC when available.
+- [x] Refresh the VexRock DS_MSKOR Windows job to the corrected OpenEra PR #16 head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d` (raw DS register indices and invalid-operand guards).
+- [ ] Pass the refreshed OpenEra PR #16 candidate through Windows MSVC + C++ Core Check + Catch2.
+- [x] Add a dedicated VexRock Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21 at immutable SHA `238f50e9ebc929c7ce2140fad523becd78a451a9`.
+- [ ] Pass the OpenEra PR #21 `DS_RSUB_U32`, `DS_INC_U32`, `DS_DEC_U32` and `_RTN` candidate through Windows MSVC + C++ Core Check + Catch2.
 - [ ] Rerun the real ARM64 FEX/Wine Windows-PE smoke after package-derived amd64/i386 Wine builtin roots are exported through `WINEDLLPATH`.
 - [ ] Only after the Windows-PE smoke passes, rerun OpenEra CLI `--help` under FEX + Wine. This still proves process startup only.
 - [ ] Keep MI50 physical hardware, Vulkan/D3D12/VKD3D-Proton, authorized GameCore title input, and GTA VI compatibility as independent unqualified gates.
