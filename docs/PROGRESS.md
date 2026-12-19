@@ -689,3 +689,12 @@ The two extracted artifacts are validation evidence only. This does not authoriz
 - Updated only the combined OpenEra fork job's immutable checkout pin in `.github/workflows/ci.yml` from `6abea58...` to `e8bfac...`. The per-feature Windows jobs remain pinned to their respective individual PR heads so they continue to test those isolated changes.
 - Fresh VexRock integration CI on the updated branch head is required before the aggregate candidate can be marked green. No source-test assertions were relaxed.
 - Separately, VexRock PR #20 remains a draft validation branch. Its first ARM64 FEX/Wine run passed x86-64 guest startup and Wine 9.0 version checks but failed Windows PE prefix initialization because builtin `kernel32.dll` was not found; the OpenEra CLI stage was skipped. The follow-up adds Wine 9 PE search-root configuration and is awaiting native validation. This is not yet integrated into this platform candidate.
+
+
+
+## 2026-12-19 — synchronize embedded PE smoke after exact-head shell regression
+
+- Focused validation head `7d51ff9091a95a37d9c30ea81de4a28a5c33eb79` correctly failed both x86-64 and ARM64 shell matrices in [CI #50522298729](https://github.com/HelaFaye/VexRock/actions/runs/50522298729): the image customizer's embedded `vexrock-windows-pe-smoke` helper did not match the newly instrumented tracked helper. Shell syntax, ShellCheck, other script tests, workflow lint and board metadata had passed.
+- Replaced only the embedded `PESMOKE` heredoc in `scripts/vexrock-customize-image.sh` with the exact tracked `scripts/vexrock-windows-pe-smoke.sh` contents. The customizer fixture already performs a byte-for-byte comparison between the embedded installed command and tracked source; it remains enabled and was not relaxed.
+- Added the PE/CLI scripts, relevant package/RootFS helpers, the customizer and their shell fixtures to the focused FEX workflow's path filters. A change to one of these runtime helpers must now schedule both the normal shell validation and the native ARM64 FEX/Wine workflow.
+- The FEX run [#50522298717](https://github.com/HelaFaye/VexRock/actions/runs/50522298717) was started on the prior head and does not validate this embedded-helper fix. Current validation branch head after the correction is `857f0009399ce232d9c08c8376ad89642ec84dd3`; a new exact-head run is required.
