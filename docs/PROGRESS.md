@@ -382,4 +382,11 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 - OpenEra PR #10 adds `ds_sub_u32`, `ds_sub_rtn_u32`, `ds_rsub_u32`, `ds_rsub_rtn_u32`, `ds_inc_u32`, `ds_inc_rtn_u32`, `ds_dec_u32`, and `ds_dec_rtn_u32`.
 - All variants use an LDS compare-exchange retry loop; RTN forms return the pre-operation word, and non-RTN forms do not write a destination VGPR.
 - INC and DEC use the exact unsigned threshold/underflow rules from AMD's public ISA table.
-- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `98cafda99b7cd2dc54ae9a1b1ec7978825206a83`.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned at `1fc70eac285a60e64463a3753f9f61d2b55ddfb4`.
+
+
+## 2026-12-18 — DS_NOP addition to unsigned LDS atomics
+
+- Added explicit `ds_nop` handling to the unsigned LDS atomic candidate. It emits no shader operation rather than being reported unsupported.
+- Added `ds_nop` to the unsigned atomic translator test program.
+- Updated immutable candidate to `1fc70eac285a60e64463a3753f9f61d2b55ddfb4`.
