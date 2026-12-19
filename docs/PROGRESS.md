@@ -1,17 +1,19 @@
 # Progress
 
-## 2026-12-19 — latest branch heads after documentation handoff
+## 2026-12-19 — latest exact branch and workflow status
 
-- Current VexRock focused-validation branch head is `3f5222ec552c37cf284e159374c1cbbfafbac0ea`. The source/script candidate was last changed at `4a5bed3536588aac6be7721a8ef27af6d301e6f0`; the commits after that are documentation-only (plan/progress/feasibility/landscape/handoff).
-- The docs-only push triggered fresh validation on the current branch head: general CI [#50527614345](https://github.com/HelaFaye/VexRock/actions/runs/50527614345) passed workflow lint, Armbian board metadata, and x86-64 + ARM64 script test matrices. OpenEra per-feature build jobs were skipped by the docs-only path filter.
-- Focused native FEX/Wine workflow [#50527614339](https://github.com/HelaFaye/VexRock/actions/runs/50527614339) is in progress. At the last poll the Windows x64 OpenEra prerequisite was still running. It still checks out OpenEra `e8bfac353779d4bb6e95e1916d9599f379332912`, not PR #23's later source head.
-- OpenEra PR #23's current branch head is `1ea0d2a52764d6ce1aa8752337ce4832f2ee4119`. Its source changes at `62ac30b9d691bf2f9aef8ad548c4d0ce5d9762cb` passed all four CI jobs in [#50524036681](https://github.com/HelaFaye/OpenEra/actions/runs/50524036681); docs-only branch updates triggered [#50527284910](https://github.com/HelaFaye/OpenEra/actions/runs/50527284910), which was still running at last poll.
-- OpenEra PR #24 remains at `494154f9809d3295be6876827f7f76b7bcb97ffc`, based on PR #23's older `62ac30b...` commit. It is 46 commits ahead / 2 behind the current #23 head and is currently non-mergeable. It needs a normal forward sync after #23's new CI, then formatter completion and a fresh exact-head run.
+- Current VexRock focused-validation branch head: `392b87585639166e35f9e97debd7a7872afb72f4`. The source/script candidate was last changed at `4a5bed3536588aac6be7721a8ef27af6d301e6f0`; commits after that are documentation-only.
+- General CI [#50527715278](https://github.com/HelaFaye/VexRock/actions/runs/50527715278) is running on this branch head. At last poll, workflow lint, Armbian board metadata, and x86-64 shell/script tests passed; ARM64 shell/script tests were still in progress. OpenEra individual candidate builds were skipped by the docs-only path filter.
+- Focused native FEX/Wine workflow [#50527715395](https://github.com/HelaFaye/VexRock/actions/runs/50527715395) is also running on this branch head. The Windows x64 OpenEra build with MSVC + C++ Core Check is the active prerequisite; the ARM64 FEX job has not yet started.
+- The focused workflow still checks out OpenEra `e8bfac353779d4bb6e95e1916d9599f379332912`, not PR #23's current branch head `1ea0d2a52764d6ce1aa8752337ce4832f2ee4119`. After this run completes, update the pin and rerun before claiming the latest profile/save code was tested under Wine/FEX.
+- OpenEra PR #23 source head `62ac30b9d691bf2f9aef8ad548c4d0ce5d9762cb` passed all four jobs in [#50524036681](https://github.com/HelaFaye/OpenEra/actions/runs/50524036681). The docs-only update moved the branch to `1ea0d2a...`; [#50527284910](https://github.com/HelaFaye/OpenEra/actions/runs/50527284910) remains in progress at last poll.
+- OpenEra PR #24 remains at `494154f9809d3295be6876827f7f76b7bcb97ffc`, based on the older PR #23 head `62ac30b...`. It is 46 commits ahead / 2 behind the current PR #23 head and is currently non-mergeable. Sync it after PR #23's current CI, finish formatting, and rerun exact-head checks.
 - Full handoff and external project comparison: [`docs/HANDOFF-2026-12-19.md`](HANDOFF-2026-12-19.md) and [`docs/ARM64-COMPATIBILITY-LANDSCAPE.md`](ARM64-COMPATIBILITY-LANDSCAPE.md).
 
-The older records below are retained as history. Their earlier branch-head and in-progress labels are superseded by this current status.
+The older records below are retained as history. Their earlier branch-head and in-progress labels are superseded by this status.
 
 ---
+
 
 ## 2026-12-19 — Wine 9 PE builtin directory search follow-up
 
