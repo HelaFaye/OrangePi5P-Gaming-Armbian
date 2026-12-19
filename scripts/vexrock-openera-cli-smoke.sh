@@ -91,7 +91,19 @@ for dll in kernel32.dll kernelbase.dll ntdll.dll; do
     exit 79
   }
 done
-export WINEDLLPATH="$wine64_dll_root:$wine32_dll_root${WINEDLLPATH:+:$WINEDLLPATH}"
+# WINEDLLPATH lists the directories containing Wine's builtin PE DLLs.
+wine64_windows="$wine64_dll_root/x86_64-windows"
+wine32_windows="$wine32_dll_root/i386-windows"
+[ -d "$wine64_windows" ] || {
+  echo "Wine x86_64 PE builtin directory is missing: $wine64_windows" >&2
+  exit 80
+}
+[ -d "$wine32_windows" ] || {
+  echo "Wine i386 PE builtin directory is missing: $wine32_windows" >&2
+  exit 81
+}
+export WINEDLLPATH="$wine64_windows:$wine32_windows${WINEDLLPATH:+:$WINEDLLPATH}"
+printf 'WINE_BUILTIN_DLL_DIRS=%s\\n' "$WINEDLLPATH"
 
 wine_prefix=$(mktemp -d /tmp/vexrock-openera-wine.XXXXXX)
 preserve_prefix=0
