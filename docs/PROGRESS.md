@@ -1,3 +1,10 @@
+## 2026-12-19 — OpenEra exact-head save/LDS test follow-up
+
+- The combined OpenEra [PR #22](https://github.com/HelaFaye/OpenEra/pull/22) now points to corrected source SHA `94d9e20af5ddf04fd8ec5bc4037f1588d0a4b5d5`. This includes the explicit `noexcept` declaration fix, the save-update move-ownership test corrected to retain the original container identity, and the parenthesized LDS reverse-subtract output assertion.
+- The preceding OpenEra head `360b8a41bd63a3e633e8ffb0782e08a92c7febde` had passed clang-format/clang-tidy and compatibility docs; Windows CTest then failed two assertions (one move-assignment expectation and one HLSL string spelling), while MSVC C++ Core Check reported C26440 for the private Update constructor. The corrected constructor signature and test assertions are now in the current head. The new exact-head aggregate run is queued.
+- VexRock's focused downstream workflow is repinned to the same immutable OpenEra SHA. It will rebuild/test on Windows, then only on success run the native ARM64 FEX/Wine/Windows-PE/OpenEra CLI chain.
+- No FEX/Wine success, Vulkan device result, D3D12/VKD3D-Proton compatibility, GameCore title, MI50 or physical Orange Pi qualification is claimed.
+
 ## 2026-12-19 — OpenEra exact-head LDS regression follow-up
 
 - The previous dedicated validation [#50514525764](https://github.com/HelaFaye/VexRock/actions/runs/50514525764) built OpenEra `f15543036b4a47299fbb46667b97d756a177e121`. Windows MSVC/Core Check completed the build and CTest but the suite reported 360/362 passed. The two failures were translator string assertions: subword output used decimal masks where the tests expected hexadecimal tokens, and the legacy counter test expected base LDS encodings to write VDST despite the GFX10 operand grammar.
