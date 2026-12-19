@@ -768,7 +768,7 @@ wine_prefix=$(mktemp -d /tmp/vexrock-wine-pe.XXXXXX)
 # package files. The links are confined to this disposable prefix.
 mkdir -p "$wine_prefix/dosdevices" "$wine_prefix/drive_c"
 ln -sfn ../drive_c "$wine_prefix/dosdevices/c:"
-ln -sfn / "$wine_prefix/dosdevices/z:"
+ln -sfn ../../.. "$wine_prefix/dosdevices/z:"
 printf 'WINE_PACKAGE_X64_KERNEL32=%s\n' "$wine64_kernel32"
 printf 'WINE_PACKAGE_I386_KERNEL32=%s\n' "$wine32_kernel32"
 printf 'WINE_PREFIX=%s\n' "$wine_prefix"
