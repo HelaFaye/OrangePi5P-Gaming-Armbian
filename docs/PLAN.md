@@ -80,7 +80,7 @@ A release must not be described as MI50-supported until the exact target has pas
 ## 2026-12-18 — Additional OpenEra and Wine test gates
 
 - [x] Keep the Wine wrapper for PE execution and parse the version token independently of Ubuntu's optional `wine32` warning.
-- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
+- [x] Add VexRock Windows MSVC + C++ Core Check + Catch2 validation for the OpenEra local save-store candidate at immutable SHA `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
 - [ ] Run the new exact-head VexRock CI and resolve any OpenEra compilation/test failures.
 - [ ] Re-run the native ARM64 Wine startup and built-in Windows PE test; only after both pass, continue to the OpenEra CLI `--help` launch. These are distinct gates.
 
@@ -92,7 +92,7 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add a fixture test covering wrapper use, prefix initialization, architecture/version markers, and CLI help output.
 - [x] Validate presence of the guest's three Wine wrappers before staging OpenEra.
 - [ ] Re-run the native ARM64 PE and OpenEra CLI smokes after all preceding Windows and Wine gates pass.
-- [ ] Complete MSVC + C++ Core Check + Catch2 validation for OpenEra local save-store candidate `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
+- [ ] Complete MSVC + C++ Core Check + Catch2 validation for OpenEra local save-store candidate `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
 
 
 ## 2026-12-18 — OpenEra LDS instruction follow-up
@@ -102,14 +102,14 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add a dedicated VexRock Windows CI build/test job pinned to `50fa0b43297afb5fb52a1c052905154f3e79c219`.
 - [ ] Pass MSVC + C++ Core Check + full Catch2 suite for OpenEra PR #5.
 - [ ] Continue the remaining LDS instruction audit only after checking exact semantics and translator memory model.
-- [ ] Keep the save-store candidate at its independent immutable pin `58f86fc24fcac701951700c28607bd6f7dcaaaaa` while its compile gate is resolved.
+- [ ] Keep the save-store candidate at its independent immutable pin `779a3589cece7f7d5df249ff6e1fda83609d6eea` while its compile gate is resolved.
 
 
 ## 2026-12-18 — Save-store file I/O follow-up
 
 - [x] Replace unchecked pointer arithmetic in chunked file I/O with bounded `std::span::subspan` views.
 - [x] Replace flagged signed/unsigned file-length casts with a same-width bit-preserving conversion after rejecting negative file sizes.
-- [ ] Validate the updated save-store candidate `58f86fc24fcac701951700c28607bd6f7dcaaaaa` with MSVC + C++ Core Check + Catch2.
+- [ ] Validate the updated save-store candidate `779a3589cece7f7d5df249ff6e1fda83609d6eea` with MSVC + C++ Core Check + Catch2.
 - [ ] Keep the DS_WRAP_RTN_B32 test job pinned independently at `50fa0b43297afb5fb52a1c052905154f3e79c219`.
 
 
@@ -126,7 +126,7 @@ A release must not be described as MI50-supported until the exact target has pas
 ## 2026-12-18 — SCID marker Core Check follow-up
 
 - [x] Document and narrowly suppress the fixed-width SCID length conversion after the constructor's 128-byte validation bound.
-- [ ] Re-run MSVC + C++ Core Check + Catch2 at `58f86fc24fcac701951700c28607bd6f7dcaaaaa`.
+- [ ] Re-run MSVC + C++ Core Check + Catch2 at `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
 
 
 ## 2026-12-18 — DS_PERMUTE validation
@@ -136,3 +136,9 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Add wave32/wave64 translator tests and a separate Windows CI candidate job.
 - [ ] Pass MSVC + C++ Core Check + Catch2 for OpenEra PR #7; compile HLSL with DXC when present.
 - [ ] Validate all LDS candidate PRs with the same exact-head VexRock workflow.
+
+
+## 2026-12-18 — Cleanup exception contract
+
+- [x] Remove the inaccurate `noexcept` contract from best-effort cleanup while retaining internal exception containment.
+- [ ] Re-run MSVC + C++ Core Check + Catch2 at `779a3589cece7f7d5df249ff6e1fda83609d6eea`.
