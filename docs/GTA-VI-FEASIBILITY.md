@@ -72,3 +72,32 @@ No local GTA VI execution path is currently demonstrated. OpenEra is a concrete 
 ## 2026-12-19 — Wine 9.0 PE loader path correction
 
 Wine 9.0 uses `WINEDLLPATH` for Unix-side builtin library search, but its PE builtin fallback separately reads `WINEDLLDIR0`, `WINEDLLDIR1`, and subsequent numbered roots, appending the architecture-specific PE directory to each. The previous candidate supplied the package roots through `WINEDLLPATH` but omitted the PE-specific environment variables; Wine consequently failed to locate `kernel32.dll` during prefix initialization. The updated smoke exports the amd64 and i386 package roots through both interfaces. It must be rerun on native ARM64 before Windows PE or OpenEra CLI startup can be claimed.
+
+
+## 2026-12-19 — updated architecture comparison and execution status
+
+The external landscape review is recorded in [ARM64-COMPATIBILITY-LANDSCAPE.md](ARM64-COMPATIBILITY-LANDSCAPE.md). It found:
+- Highball/highball-engine as an Apple-Silicon/macOS engineering analogue for pinned Wine/renderer manifests, compatibility evidence, and x86-64 Windows renderer DLL integration.
+- Hangover as the closest open Linux/ARM64 native-Wine + FEX architecture to evaluate in a separate branch.
+- CodeWeavers' CrossOver ARM64 Linux preview as public evidence of Wine ARM64 + FEX on Ampere/NVIDIA hardware, but not evidence for RK3588/MI50.
+- No direct public Xbox Series X|S/GameCore counterpart among the projects reviewed. Xenia and xemu target earlier Xbox generations.
+
+### Updated VexRock validation evidence
+
+- OpenEra PR #22 baseline e8bfac353779d4bb6e95e1916d9599f379332912 passed its exact-head four-job Windows CI in [#50519210500](https://github.com/HelaFaye/OpenEra/actions/runs/50519210500).
+- OpenEra PR #23 source head 62ac30b9d691bf2f9aef8ad548c4d0ce5d9762cb passed MSVC/Core Check, Clang-CL, CTest, compatibility docs, clang-format and clang-tidy in [#50524036681](https://github.com/HelaFaye/OpenEra/actions/runs/50524036681). A subsequent docs-only commit moved PR #23 to 1ea0d2a52764d6ce1aa8752337ce4832f2ee4119; exact-head CI [#50527284910](https://github.com/HelaFaye/OpenEra/actions/runs/50527284910) is active and must finish before describing the branch head itself as green.
+- OpenEra PR #24's physical-page candidate had passed both compiler/test suites, clang-tidy and compatibility docs at 05b84ba...; clang-format alone failed in five files. A follow-up formatting commit exists at 494154f..., but PR #24 is now two commits behind the current PR #23 base and GitHub reports it non-mergeable. Sync the branch to the current PR #23 base, finish formatting, and rerun exact-head CI before merging.
+- VexRock PR #19 aggregate head d50b746... passed the Windows OpenEra build, both shell test matrices, workflow lint, Armbian metadata, pinned Armbian profile, and read-only DDR audit; the dependent Wine PE stage failed and OpenEra CLI was skipped. Its pinned AMDGPU/KFD cross-build passed [#50521540261](https://github.com/HelaFaye/VexRock/actions/runs/50521540261). None of this proves physical MI50 operation.
+- VexRock PR #20 code head 4a5bed... passed general shell/metadata CI in [#50526905998](https://github.com/HelaFaye/VexRock/actions/runs/50526905998); focused FEX run [#50526906029](https://github.com/HelaFaye/VexRock/actions/runs/50526906029) remains in progress. Documentation updates then advanced the branch to 2cd1892... and triggered another focused run [#50527342962](https://github.com/HelaFaye/VexRock/actions/runs/50527342962), also in progress at the last poll. The focused workflow's immutable OpenEra checkout is still e8bfac..., so PR #23's later source changes still need downstream validation.
+
+A successful FEX/Wine command smoke or OpenEra --help result would remain only process-start evidence. It would not qualify title imports, Xbox Gaming Runtime services, D3D12.x, Vulkan/VKD3D-Proton, MI50, or GTA VI.
+
+### Target-specific graphics constraints
+
+- Keep the Mali-G610 and MI50 as distinct Vulkan devices and compare their actual driver-reported API version, extension set, descriptor-indexing limits, feature structures, and memory properties.
+- VKD3D-Proton's pinned release requirements must be checked exactly, including the Vulkan 1.3 baseline and descriptor indexing. Do not install Proton/VKD3D-Proton as part of the distro by assumption.
+- MI50 gfx906 is not RDNA2. A successful OpenEra build or RADV enumeration is not proof the target's translated D3D12 workload works.
+
+### Next research/engineering decision
+
+Run a bounded Hangover/native ARM64 Wine + FEX experiment as a separate branch after the current Wine PE workflow has produced a clean failure/pass record. Do not discard the x86-64 guest route or change image policy until the native ARM64 path has been built, run through an original Windows PE smoke, and measured on the actual Orange Pi 5 Plus.
