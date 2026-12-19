@@ -141,13 +141,21 @@ trap cleanup EXIT
 # Force a clean 64-bit prefix and retain loader diagnostics when startup fails.
 export WINEPREFIX="$wine_prefix"
 export WINEARCH=win64
-export WINEDEBUG=+loaddll,+module,+seh
+export WINEDEBUG=+file,+loaddll,+module,+seh
+
+print_builtin_lookup_trace() {
+  log_file=$1
+  echo "Wine builtin DLL lookup trace (package roots and kernel32 paths):" >&2
+  grep -Ei 'kernel32|kernelbase|ntdll|x86_64-windows|i386-windows|x86_64-unix|i386-unix|WINEDLLDIR|status=c0000135|err:module|open.*wine' \
+    "$log_file" | tail -n 180 >&2 || true
+}
 
 if "$wineboot_binary" --init > "$wine_prefix/wineboot.log" 2>&1; then
   :
 else
   preserve_prefix=1
   echo "wineboot-stable failed while initialising the 64-bit prefix" >&2
+  print_builtin_lookup_trace "$wine_prefix/wineboot.log"
   tail -n 100 "$wine_prefix/wineboot.log" >&2 || true
   exit 54
 fi
@@ -159,6 +167,7 @@ if "$wine_command" cmd /c ver > "$wine_prefix/cmd.log" 2>&1; then
 else
   preserve_prefix=1
   echo "wine-stable could not execute its built-in Windows cmd.exe" >&2
+  print_builtin_lookup_trace "$wine_prefix/cmd.log"
   tail -n 120 "$wine_prefix/cmd.log" >&2 || true
   exit 55
 fi
