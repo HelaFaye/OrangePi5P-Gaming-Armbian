@@ -1,36 +1,44 @@
 # Progress
 
+## 2026-12-19 — DS assembler fixture corrections and exact-head CI pins
+
+- Corrected OpenEra PRs #17–21 to pass raw 8-bit VGPR indices to the DS instruction assembler instead of VOP-encoded `V(n)` operands. Added operand-specific translator assertions so a malformed fixture cannot falsely validate only the presence of an atomic intrinsic.
+- Updated VexRock Windows candidate jobs to immutable corrected heads: PR #17 `357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54`; PR #18 `674b540d77b9df7b6cf1eb80e294993a03341372`; PR #19 `2e99dbd9c5bad4f85e71fc7432099198624c1b88`; PR #20 `0a74ba811cefc1b5f57ad17e8102dead064fd269`; PR #21 `238f50e9ebc929c7ce2140fad523becd78a451a9`. PR #16 remains pinned to corrected head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d`.
+- Confirmed the VexRock Wine PE script and OpenEra CLI helper pass package/search roots in `WINEDLLPATH`. Wine's loader adds the PE/Unix architecture subdirectories itself; passing `x86_64-windows`/`i386-windows` as the roots was the earlier incorrect hypothesis. The real ARM64 PE smoke remains unpassed and is still the next execution gate.
+- Rechecked that the image-customizer's embedded PE smoke remains byte-for-byte identical to the tracked script; fixture assertions check the package-root path form.
+- Exact-head Windows and FEX/Wine results for the corrected pins are pending; no game launch or MI50 hardware qualification is claimed.
+
 ## 2026-12-19 — Wine loader path correction and LDS atomic follow-up
 
 - Inspected Wine 9.0 `dlls/ntdll/unix/loader.c`: `WINEDLLPATH` values are search prefixes; the loader itself appends the PE machine directory (for example `/x86_64-windows` or `/i386-windows`) and the matching Unix directory. Therefore the `*-windows` child directories must not be passed as the path roots.
 - Corrected the PE smoke to pass the `libwine:amd64` and `libwine:i386` package roots, while retaining explicit validation of their PE builtin files and architecture directories. The previous candidate's architecture-subdirectory value was incorrect; this is a source-backed correction to test next, not a claim the FEX/Wine launch now works.
 - The Wine trace `load_dll looking for kernel32.dll in (null)` is the Windows loader's per-DLL search-path argument; it does not by itself prove that the process environment's `WINEDLLPATH` is unset. The preserved-prefix/log capture remains in place.
 - Refreshed the OpenEra DS_MSKOR Windows job to PR #16's corrected head `984d6a088b33499ef56aeb0cf7468bfc7a72a15d` after the original candidate's Catch2 fixture failed because it encoded DS VGPR operands incorrectly.
-- Added a Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21's `DS_RSUB`/`DS_INC`/`DS_DEC` atomic variants, pinned to `ac9263d46171712a5f23c6a4f641d92aa163ddf4`.
+- Added a Windows MSVC + C++ Core Check + Catch2 job for OpenEra PR #21's `DS_RSUB`/`DS_INC`/`DS_DEC` atomic variants, pinned to `238f50e9ebc929c7ce2140fad523becd78a451a9`.
 - Fresh x86/ARM64 shell matrices, PE smoke, OpenEra #16/#21 Windows jobs, and the native FEX/Wine path remain pending on this branch.
 
 ## 2026-12-19 — LDS unsigned subtraction candidate
 
 - OpenEra PR #20 adds atomic lowering for `ds_sub_u32` and `ds_sub_rtn_u32` by adding the modulo-2^32 two's-complement operand with `InterlockedAdd`; only the `_rtn` form writes the pre-operation value to VDST.
 - Catch2 covers both decoder/translator paths, checks the unsigned subtraction expression, and verifies the VDST return-mode difference.
-- Added a VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #20 head `aec225112c4f574520c10df16764dd610e4593d6`; exact-head build/test and DXC results are pending.
+- Added a VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #20 head `0a74ba811cefc1b5f57ad17e8102dead064fd269`; exact-head build/test and DXC results are pending.
 
 ## 2026-12-19 — LDS narrow-read candidate
 
 - OpenEra PR #19 adds signed and unsigned byte/halfword LDS reads for the existing RDNA2 opcode-table entries, including lower/upper D16 variants. Signed forms sign-extend; unsigned forms zero-extend; D16 forms preserve the untouched half of the destination VGPR.
 - Catch2 covers byte and halfword, signed and unsigned, and both D16 destination halves through the public decoder/translator path.
-- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #19 head `9748cbb0d38a1df80f43a22c7e07f95284822673`; the exact-head run and DXC result are pending.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #19 head `2e99dbd9c5bad4f85e71fc7432099198624c1b88`; the exact-head run and DXC result are pending.
 
 ## 2026-12-19 — LDS byte/halfword store candidate
 
 - OpenEra PR #18 adds `ds_write_b8` translation and changes byte/halfword masked stores to a compare-exchange retry loop so adjacent subword writes do not clobber each other through separate atomic AND/OR operations.
 - Catch2 covers `ds_write_b8`, `ds_write_b16`, and `ds_write_b16_d16_hi`, including the byte/halfword masks and high-half source extraction.
-- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #18 head `a4fa14ef99c28332957dfabb1c7109e9e9468dad`; exact-head CI and DXC result are pending.
+- Added a separate VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #18 head `674b540d77b9df7b6cf1eb80e294993a03341372`; exact-head CI and DXC result are pending.
 
 ## 2026-12-19 — Parallel LDS compare-store candidate
 
 - OpenEra PR #17 adds native C++ lowering for `ds_cmpst_b32` while preserving the existing `ds_cmpst_rtn_b32` return behavior; Catch2 coverage verifies that only the return encoding writes VDST.
-- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #17 head `ba24512e1a9ede2ebdd8824afbc5e47c0536b446`.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #17 head `357b98c1a9f74e4f52ce4a4bfeb6e858c222eb54`.
 - This job is intentionally in a separate VexRock PR from the Wine/D S_MSKOR follow-up so its CI run does not cancel the in-flight PR #13 run. The new exact-head CI result is pending.
 
 ## 2026-12-19 — Wine builtin DLL search-path follow-up
