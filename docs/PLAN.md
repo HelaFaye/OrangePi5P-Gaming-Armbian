@@ -80,6 +80,7 @@ A release must not be described as MI50-supported until the exact target has pas
 - [x] Preserve the failed prefix and collect Wine loader diagnostics so a remaining `kernel32.dll` failure can be classified from the actual prefix and module-load trace.
 - [x] Extend fixture tests to check wrapper use, 64-bit prefix selection, and diagnostic retention.
 - [ ] Re-run the real FEX/Wine PE test on native ARM64 CI at the new immutable branch head. The wrapper correction is a hypothesis to test, not a demonstrated fix.
+- [x] Align the standalone OpenEra CLI smoke helper to the exact same amd64/i386 builtin PE directories in `WINEDLLPATH`; add fixture assertions and correct log newlines. The actual CLI launch remains gated on a passing Windows-PE smoke.
 
 
 ## 2026-12-18 — Additional OpenEra and Wine test gates
