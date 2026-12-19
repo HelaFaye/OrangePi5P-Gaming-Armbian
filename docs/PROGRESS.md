@@ -360,3 +360,11 @@ Refreshed VexRock's licensing policy and third-party inventory to identify curre
 
 - The first Windows compile reached the profile catalog and reported C26497 on the pure `IsHex` predicate. Marked it `constexpr`; no runtime semantics changed.
 - The next immutable profile candidate is `9c88d52a11056ac27f95bb262d3d5a87432d23ef`.
+
+
+## 2026-12-18 — LDS D16 masked subword variants
+
+- Expanded OpenEra PR #9 to include `ds_read_u8_d16`, `ds_read_u8_d16_hi`, `ds_read_i8_d16`, `ds_read_i8_d16_hi`, `ds_read_u16_d16`, `ds_read_u16_d16_hi`, and `ds_write_b8_d16_hi`.
+- D16 loads update only the selected low/high 16-bit half of the destination VGPR. The high-half byte store sources DATA[23:16] and uses the same atomic byte-merge loop.
+- Added tests that assert untouched destination halves are preserved. Semantics referenced from the RDNA2 and AMD MI200 public LDS tables.
+- Current LDS subword candidate pin: `0d10d71d7213c5ff818359a3c0c10ed40dbab0dd`.
