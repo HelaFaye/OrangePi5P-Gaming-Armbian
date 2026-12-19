@@ -155,3 +155,19 @@ This is pinned-source AArch64 cross-build evidence only. No bootable Armbian ima
 - PR #2 remains stacked on PR #1. Its branch has now incorporated the synchronized PR #1 head `0a1351fc58769e201573ba197b4a4b75dcf11c1a` via a two-parent merge commit; the customization hook remains a separate change.
 - Exact-head CI run [50004684039](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50004684039) passed on head `558cfe420c48ec7b0f141db6da4b5ed06610e31e`: x64 ShellCheck/tests, native ARM64 ShellCheck/tests, actionlint, and current Armbian board metadata validation.
 - No full image build or physical Orange Pi/MI50 test has been performed. CI validates the hook and fixture behavior only.
+
+## 2026-12-17 — Establish VexRock dependency on the shared mi50-arm core
+
+- Confirmed the ownership boundary: `HelaFaye/mi50-arm` is the common RK3588/MI50 platform core; VexRock is the downstream Orange Pi gaming distribution. Kernel/AMDGPU/KFD/coherency/firmware/ROCm platform work belongs in the core; gaming desktop packages, FEX/Wine/Proton, VKD3D-Proton, controllers, launchers, and per-game configuration belong in VexRock.
+- Added `.gitmodules` and the immutable `platform/mi50-arm` gitlink, pinned to core main commit `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5`. Added `userpatches/config/platform-core.lock` and `scripts/validate-platform-core.sh` / `tests/test-platform-core.sh` to cross-check the gitlink, lock, submodule URL, and checked-out SHA.
+- Updated CI to initialize the pinned submodule and run the pin-validation test on x86-64 and native ARM64 runners.
+- Documented the downstream boundary and image-build limitation in `docs/PLATFORM-CORE.md`. The core currently provides a platform base image; VexRock still needs a reviewed downstream overlay contract before it can produce a complete gaming image.
+- Deliberately did not import VexRock PR #10's separate RK35xx vendor kernel path. It must be reconciled with the shared core before any image-build integration; no duplicate AMDGPU/KFD patch stack is intended.
+- This branch has not yet passed its new exact-head CI. No VexRock gaming image has been built, and no physical Orange Pi/MI50 or GTA VI test has been performed.
+
+### Exact-head CI — VexRock core pin
+
+- The first run of the new branch exposed a ShellCheck warning: the parsed gitlink path was not used. The validator was tightened to compare the path as well as gitlink mode, type and SHA.
+- Final exact-head workflow run [50215915390](https://github.com/HelaFaye/OrangePi5P-Gaming-Armbian/actions/runs/50215915390) (run #76) passed all four jobs at commit `480b1bf4b745c1b269972bc2fd91a8feba47cabf`: x86-64 shell lint/tests, native ARM64 shell lint/tests, workflow lint, and live Armbian board metadata.
+- Both native architectures checked out `platform/mi50-arm` at the immutable lock SHA and passed `tests/test-platform-core.sh`.
+- The evidence is limited to repository metadata and script CI. It is not a platform image build, board boot, PCIe/AMDGPU/Vulkan/KFD test, or game execution.

@@ -55,3 +55,5 @@ Do not treat a successful preflight, image build, or CI run as PCIe, graphics, o
 
 
 The project is named **VexRock**; the GitHub repository slug remains `OrangePi5P-Gaming-Armbian`. Licensing scope and upstream provenance are tracked in [docs/LICENSING.md](docs/LICENSING.md) and [docs/THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md). No root license has been adopted.
+
+The reusable MI50 platform base is provided by the pinned `mi50-arm` core; VexRock must not maintain a competing AMDGPU/KFD kernel stack. The gaming distribution still needs to consume the reviewed downstream image contract and pass the exact integrated image-build and runtime gates. The current source pin is recorded in `docs/PLATFORM-CORE.md` and `userpatches/config/platform-core.lock`.

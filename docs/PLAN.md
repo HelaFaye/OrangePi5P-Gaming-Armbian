@@ -1,6 +1,7 @@
 # Implementation plan
 
 ## Phase 0 — Establish evidence and constraints
+- [x] Establish the shared platform-core boundary and pin `HelaFaye/mi50-arm` at immutable commit `6ba8629ca3b32f0c9fbafc56a79c9eb2625786b5` as `platform/mi50-arm`; CI verifies the gitlink and initialized submodule SHA.
 
 - [x] Establish repository instructions and a documentation-only baseline.
 - [x] Record the target architecture and explicit non-qualification status.
@@ -33,6 +34,7 @@
 - [ ] Establish CPU fallback and deterministic device selection.
 
 ## Phase 3 — Gaming and desktop integration
+- [ ] Add a reviewed downstream VexRock overlay contract to the `mi50-arm` image builder; VexRock owns gaming packages/configuration while the core owns kernel, AMDGPU/KFD, firmware, coherency, and shared ROCm/Vulkan platform integration.
 
 - [ ] Validate the RK3588 iGPU desktop path without the MI50.
 - [ ] Validate MI50 display output only if the exact flashed VBIOS and board wiring support it.
@@ -47,6 +49,7 @@
 - [x] Add CI for Bash syntax, ShellCheck, script smoke tests, GitHub Actions linting, current and pinned Armbian board metadata, build-profile tests, build-preflight tests, and AMDGPU/KFD config-hook fixture tests; run script checks on x64 and native ARM64 GitHub-hosted runners.
 - [x] Add the pinned kernel `olddefconfig` job and validate the resolved final `.config`; keep full image builds separate from the light CI path.
 - [x] Add a pinned-source AArch64 kernel/Image/module cross-build after the Kconfig job; CI asserts the AMDGPU module artifact is produced.
+- [ ] Integrate the VexRock image build with the pinned `mi50-arm` image builder through a reviewed, hash-verified downstream overlay contract. Keep Armbian/kernel/firmware source pins owned by the shared core rather than introducing a competing VexRock AMDGPU/KFD stack.
 - [ ] Publish build manifest, checksums, SBOM/package inventory, and test report.
 - [ ] Keep physical PCIe, graphics, compute, thermals, and application qualification as explicit hardware test requirements.
 
