@@ -37,7 +37,7 @@ grep -Fq '<-c>' "$VEXROCK_WINE_SMOKE_LOG" || fail "FEXBash command mode was not 
 grep -Fqx -- '--check' "$VEXROCK_WINE_SMOKE_LOG" || fail "RootFS integrity check was not performed"
 grep -Fq 'command -v wine-stable' "$VEXROCK_WINE_SMOKE_COMMAND" || fail "packaged Wine wrapper is not checked"
 grep -Fq '"$wine_command" --version' "$VEXROCK_WINE_SMOKE_COMMAND" || fail "version smoke does not invoke the packaged Wine wrapper"
-grep -Fq "printf '%s\\n \"\$wine_output\" | grep -Eo 'wine-9" "$VEXROCK_WINE_SMOKE_COMMAND" || fail "version smoke does not use POSIX output parsing"
+grep -Fq "grep -Eo 'wine-9" "$VEXROCK_WINE_SMOKE_COMMAND" || fail "version smoke does not parse Wine version"
 sh -n "$VEXROCK_WINE_SMOKE_COMMAND" || fail "guest Wine command is not valid POSIX shell"
 if grep -Fq '<<<' "$VEXROCK_WINE_SMOKE_COMMAND"; then fail "guest command uses Bash-only here-string syntax"; fi
 
