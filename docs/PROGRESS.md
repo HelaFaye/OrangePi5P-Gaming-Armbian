@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-19 — Parallel LDS compare-store candidate
+
+- OpenEra PR #17 adds native C++ lowering for `ds_cmpst_b32` while preserving the existing `ds_cmpst_rtn_b32` return behavior; Catch2 coverage verifies that only the return encoding writes VDST.
+- Added an independent VexRock Windows MSVC + C++ Core Check + Catch2 job pinned to PR #17 head `ba24512e1a9ede2ebdd8824afbc5e47c0536b446`.
+- This job is intentionally in a separate VexRock PR from the Wine/D S_MSKOR follow-up so its CI run does not cancel the in-flight PR #13 run. The new exact-head CI result is pending.
+
 ## 2026-12-19 — Wine builtin DLL search-path follow-up
 
 - Rechecked VexRock exact-head CI run [#50467472835](https://github.com/HelaFaye/VexRock/actions/runs/50467472835): all wired OpenEra Windows MSVC/C++ Core Check/Catch2 jobs, both Linux shell matrices, workflow lint, and Armbian board metadata passed.
