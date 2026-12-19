@@ -56,6 +56,10 @@ if grep -Fq '<<<' "$VEXROCK_PE_SMOKE_COMMAND"; then fail "guest command uses Bas
 grep -Fq 'WINEARCH=win64' "$VEXROCK_PE_SMOKE_COMMAND" || fail "64-bit Wine prefix is not forced"
 grep -Fq 'WINEDEBUG=+file,+loaddll,+module,+seh' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine file and loader diagnostics are not enabled"
 grep -Fq 'print_builtin_lookup_trace' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine builtin lookup failures are not traced"
+grep -Fq 'ln -sfn / "$wine_prefix/dosdevices/z:"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Z: prefix drive is not initialized before PE startup"
+grep -Fq 'ln -sfn ../drive_c "$wine_prefix/dosdevices/c:"' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine C: prefix drive is not initialized before PE startup"
+grep -Fq 'WINE_PREFIX_Z_DRIVE=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine Z: root mapping is not reported"
+
 grep -Fq -- '--init' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix initialisation is missing"
 grep -Fq 'WINE_PREFIX_PRESERVED=' "$VEXROCK_PE_SMOKE_COMMAND" || fail "failed prefix preservation is missing"
 grep -Fq 'wineserver-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine server cleanup wrapper is not used"
