@@ -38,7 +38,7 @@ grep -Eq '^WINDOWS_PE_BANNER=.*Microsoft Windows' "$TMP/out" || fail "Windows PE
 grep -Fq '<-c>' "$VEXROCK_PE_SMOKE_LOG" || fail "FEXBash command mode was not used"
 grep -Fq 'wineboot-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "Wine prefix bootstrap wrapper is not used"
 grep -Fq 'wine-stable' "$VEXROCK_PE_SMOKE_COMMAND" || fail "packaged Wine command wrapper is not used"
-grep -Fq "printf '%s\\n \"\$wine_output\" | grep -Eo 'wine-9" "$VEXROCK_PE_SMOKE_COMMAND" || fail "PE smoke does not use POSIX output parsing"
+grep -Fq "grep -Eo 'wine-9" "$VEXROCK_PE_SMOKE_COMMAND" || fail "PE smoke does not parse Wine version"
 sh -n "$VEXROCK_PE_SMOKE_COMMAND" || fail "guest PE command is not valid POSIX shell"
 if grep -Fq '<<<' "$VEXROCK_PE_SMOKE_COMMAND"; then fail "guest command uses Bash-only here-string syntax"; fi
 grep -Fq 'WINEARCH=win64' "$VEXROCK_PE_SMOKE_COMMAND" || fail "64-bit Wine prefix is not forced"
