@@ -147,14 +147,14 @@ jobs:
   # package, title folder, key, or proprietary payload is supplied.
   openera-windows-build:
     name: Build and test OpenEra fork candidate (Windows x64)
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'feature/vexrock-') || github.head_ref == 'integration/all-open-prs-20261219')
     runs-on: windows-latest
     steps:
       - name: Check out pinned OpenEra fork candidate
         uses: actions/checkout@v7
         with:
           repository: HelaFaye/OpenEra
-          ref: ffc3f41df928c45e1605ac642acf305b11805229
+          ref: 65bb1faefd14a20b67b95ba621847b61717d3724
           path: OpenEra
 
       - name: Build and test with MSVC
@@ -188,7 +188,7 @@ jobs:
 
   openera-arm64-fex-smoke:
     name: Launch OpenEra CLI under FEX + Wine (ARM64)
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feature/vexrock-')
+    if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'feature/vexrock-') || github.head_ref == 'integration/all-open-prs-20261219')
     needs: openera-windows-build
     runs-on: ubuntu-24.04-arm
     steps:
